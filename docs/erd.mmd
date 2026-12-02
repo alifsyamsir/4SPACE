@@ -1,0 +1,86 @@
+erDiagram
+    guests ||--o{ reservations : "owns"
+    users ||--o{ reservations : "creates"
+    reservations ||--|{ reservation_details : "contains"
+    room_types ||--o{ rooms : "categorizes"
+    rooms ||--o{ reservation_details : "booked in"
+    reservations ||--o{ payments : "has"
+    users ||--o{ payments : "records"
+
+    users {
+        bigint id PK
+        varchar full_name
+        varchar username UK
+        varchar password_hash
+        varchar role
+        boolean is_active
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    guests {
+        bigint id PK
+        varchar full_name
+        varchar identity_number UK
+        varchar phone
+        varchar email "nullable"
+        text address "nullable"
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    room_types {
+        bigint id PK
+        varchar name UK
+        text description "nullable"
+        smallint capacity
+        numeric price_per_night
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    rooms {
+        bigint id PK
+        bigint room_type_id FK
+        varchar room_number UK
+        smallint floor
+        varchar status
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    reservations {
+        bigint id PK
+        varchar reservation_code UK
+        bigint guest_id FK
+        bigint created_by FK
+        date check_in_date
+        date check_out_date
+        smallint guest_count
+        varchar status
+        numeric total_amount
+        text notes "nullable"
+        text cancellation_reason "nullable"
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    reservation_details {
+        bigint id PK
+        bigint reservation_id FK "unique with room_id"
+        bigint room_id FK "unique with reservation_id"
+        numeric price_per_night "snapshot IDR"
+        timestamptz created_at
+    }
+
+    payments {
+        bigint id PK
+        bigint reservation_id FK
+        bigint recorded_by FK
+        varchar transaction_type
+        date payment_date
+        numeric amount
+        varchar payment_method
+        text notes "nullable"
+        timestamptz created_at
+    }

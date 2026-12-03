@@ -2,12 +2,30 @@ import { NextResponse } from 'next/server';
 import { COOKIE_NAME, verifySession } from '@/lib/token';
 
 // Jalur API yang boleh diakses tanpa login.
-const PUBLIC_PATHS = ['/api/auth/login', '/api/auth/logout'];
+const PUBLIC_API_PATHS = ['/api/auth/login', '/api/auth/logout'];
 
 // Jalur API khusus Admin (route handler tetap memeriksa ulang peran).
-const ADMIN_PREFIXES = ['/api/users', '/api/reports'];
+const ADMIN_API_PREFIXES = ['/api/users', '/api/reports'];
 
-function deny(status, message) {
+// Jalur halaman terproteksi dan khusus Admin.
+const PROTECTED_PAGE_PREFIXES = [
+    '/dashboard',
+    '/ketersediaan',
+    '/reservasi',
+    '/pembayaran',
+    '/tamu',
+    '/kamar',
+    '/tipe-kamar',
+    '/laporan',
+    '/pengguna',
+];
+const ADMIN_PAGE_PREFIXES = ['/laporan', '/pengguna'];
+
+function matchesPrefix(pathname, prefixes) {
+    return prefixes.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
+}
+
+function denyApi(status, message) {
     return NextResponse.json({ success: false, message }, { status });
 }
 
@@ -15,20 +33,49 @@ function deny(status, message) {
 // middleware.js dan nama fungsi menjadi "middleware".
 export async function proxy(request) {
     const { pathname } = request.nextUrl;
-    if (PUBLIC_PATHS.includes(pathname)) return NextResponse.next();
+    const isApi = pathname.startsWith('/api/');
 
-    const payload = await verifySession(request.cookies.get(COOKIE_NAME)?.value);
-    if (!payload) return deny(401, 'Sesi tidak valid. Silakan login kembali.');
+    if (isApi) {
+        if (PUBLIC_API_PATHS.includes(pathname)) return NextResponse.next();
 
-    const adminOnly = ADMIN_PREFIXES.some(
-        (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
-    );
-    if (adminOnly && payload.role !== 'admin') {
-        return deny(403, 'Anda tidak memiliki akses ke sumber daya ini.');
+        const payload = await verifySession(request.cookies.get(COOKIE_NAME)?.value);
+        if (!payload) return denyApi(401, 'Sesi tidak valid. Silakan login kembali.');
+
+        if (matchesPrefix(pathname, ADMIN_API_PREFIXES) && payload.role !== 'admin') {
+            return denyApi(403, 'Anda tidak memiliki akses ke sumber daya ini.');
+        }
+        return NextResponse.next();
     }
+
+    if (matchesPrefix(pathname, PROTECTED_PAGE_PREFIXES)) {
+        const payload = await verifySession(request.cookies.get(COOKIE_NAME)?.value);
+        if (!payload) {
+            const loginUrl = new URL('/login', request.url);
+            loginUrl.searchParams.set('redirect', pathname);
+            return NextResponse.redirect(loginUrl);
+        }
+
+        if (matchesPrefix(pathname, ADMIN_PAGE_PREFIXES) && payload.role !== 'admin') {
+            const dashboardUrl = new URL('/dashboard', request.url);
+            dashboardUrl.searchParams.set('error', 'forbidden');
+            return NextResponse.redirect(dashboardUrl);
+        }
+    }
+
     return NextResponse.next();
 }
 
 export const config = {
-    matcher: ['/api/:path*'],
+    matcher: [
+        '/api/:path*',
+        '/dashboard/:path*',
+        '/ketersediaan/:path*',
+        '/reservasi/:path*',
+        '/pembayaran/:path*',
+        '/tamu/:path*',
+        '/kamar/:path*',
+        '/tipe-kamar/:path*',
+        '/laporan/:path*',
+        '/pengguna/:path*',
+    ],
 };

@@ -29,12 +29,13 @@ CREATE TABLE users (
 
     CONSTRAINT pk_users PRIMARY KEY (id),
     CONSTRAINT uq_users_username UNIQUE (username),
-    CONSTRAINT ck_users_role CHECK (role IN ('admin', 'resepsionis')),
+    CONSTRAINT ck_users_role CHECK (role IN ('admin', 'resepsionis', 'tamu')),
     CONSTRAINT ck_users_username_not_blank CHECK (LENGTH(TRIM(username)) > 0)
 );
 
 CREATE TABLE guests (
     id BIGINT GENERATED ALWAYS AS IDENTITY,
+    user_id BIGINT NULL,
     full_name VARCHAR(120) NOT NULL,
     identity_number VARCHAR(50) NOT NULL,
     phone VARCHAR(25) NOT NULL,
@@ -44,6 +45,11 @@ CREATE TABLE guests (
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
 
     CONSTRAINT pk_guests PRIMARY KEY (id),
+    CONSTRAINT fk_guests_user FOREIGN KEY (user_id)
+        REFERENCES users (id)
+        ON DELETE SET NULL
+        ON UPDATE RESTRICT,
+    CONSTRAINT uq_guests_user_id UNIQUE (user_id),
     CONSTRAINT uq_guests_identity_number UNIQUE (identity_number),
     CONSTRAINT ck_guests_required_not_blank CHECK (
         LENGTH(TRIM(full_name)) > 0
@@ -100,6 +106,14 @@ CREATE TABLE reservations (
     check_out_date DATE NOT NULL,
     guest_count SMALLINT NOT NULL,
     status VARCHAR(20) NOT NULL DEFAULT 'dipesan',
+    booking_validation_status VARCHAR(20) NOT NULL DEFAULT 'disetujui',
+    booking_validated_by BIGINT NULL,
+    booking_validated_at TIMESTAMPTZ NULL,
+    booking_validation_note TEXT NULL,
+    checkin_request_status VARCHAR(20) NOT NULL DEFAULT 'belum_konfirmasi',
+    checkin_requested_at TIMESTAMPTZ NULL,
+    checkout_request_status VARCHAR(20) NOT NULL DEFAULT 'belum_konfirmasi',
+    checkout_requested_at TIMESTAMPTZ NULL,
     total_amount NUMERIC(12,0) NOT NULL,
     notes TEXT NULL,
     cancellation_reason TEXT NULL,
@@ -116,10 +130,23 @@ CREATE TABLE reservations (
         REFERENCES users (id)
         ON DELETE RESTRICT
         ON UPDATE RESTRICT,
+    CONSTRAINT fk_reservations_booking_validated_by FOREIGN KEY (booking_validated_by)
+        REFERENCES users (id)
+        ON DELETE RESTRICT
+        ON UPDATE RESTRICT,
     CONSTRAINT ck_reservations_dates CHECK (check_out_date > check_in_date),
     CONSTRAINT ck_reservations_guest_count CHECK (guest_count > 0),
     CONSTRAINT ck_reservations_status CHECK (
         status IN ('dipesan', 'check_in', 'selesai', 'dibatalkan')
+    ),
+    CONSTRAINT ck_reservations_booking_validation_status CHECK (
+        booking_validation_status IN ('menunggu', 'disetujui', 'ditolak')
+    ),
+    CONSTRAINT ck_reservations_checkin_request_status CHECK (
+        checkin_request_status IN ('belum_konfirmasi', 'menunggu_validasi', 'disetujui', 'ditolak')
+    ),
+    CONSTRAINT ck_reservations_checkout_request_status CHECK (
+        checkout_request_status IN ('belum_konfirmasi', 'menunggu_validasi', 'disetujui', 'ditolak')
     ),
     CONSTRAINT ck_reservations_total_amount CHECK (total_amount > 0)
 );
@@ -157,6 +184,10 @@ CREATE TABLE payments (
     reservation_id BIGINT NOT NULL,
     recorded_by BIGINT NOT NULL,
     transaction_type VARCHAR(20) NOT NULL DEFAULT 'pembayaran',
+    validation_status VARCHAR(20) NOT NULL DEFAULT 'tervalidasi',
+    validated_by BIGINT NULL,
+    validated_at TIMESTAMPTZ NULL,
+    validation_note TEXT NULL,
     payment_date DATE NOT NULL DEFAULT CURRENT_DATE,
     amount NUMERIC(12,0) NOT NULL,
     payment_method VARCHAR(30) NOT NULL,
@@ -172,7 +203,14 @@ CREATE TABLE payments (
         REFERENCES users (id)
         ON DELETE RESTRICT
         ON UPDATE RESTRICT,
+    CONSTRAINT fk_payments_validated_by FOREIGN KEY (validated_by)
+        REFERENCES users (id)
+        ON DELETE RESTRICT
+        ON UPDATE RESTRICT,
     CONSTRAINT ck_payments_type CHECK (transaction_type IN ('pembayaran', 'refund')),
+    CONSTRAINT ck_payments_validation_status CHECK (
+        validation_status IN ('menunggu', 'tervalidasi', 'ditolak')
+    ),
     CONSTRAINT ck_payments_amount CHECK (amount > 0),
     CONSTRAINT ck_payments_method CHECK (
         payment_method IN ('tunai', 'transfer_bank', 'qris_edc')
@@ -238,9 +276,13 @@ WITH payment_totals AS (
         r.id AS reservation_id,
         r.total_amount,
         COALESCE(
-            SUM(p.amount) FILTER (WHERE p.transaction_type = 'pembayaran'),
+            SUM(p.amount) FILTER (WHERE p.transaction_type = 'pembayaran' AND p.validation_status = 'tervalidasi'),
             0
         )::NUMERIC(12,0) AS total_paid,
+        COALESCE(
+            SUM(p.amount) FILTER (WHERE p.transaction_type = 'pembayaran' AND p.validation_status = 'menunggu'),
+            0
+        )::NUMERIC(12,0) AS pending_payment_amount,
         COALESCE(
             SUM(p.amount) FILTER (WHERE p.transaction_type = 'refund'),
             0
@@ -254,6 +296,7 @@ SELECT
     reservation_id,
     total_amount,
     total_paid,
+    pending_payment_amount,
     total_refunded,
     (total_paid - total_refunded)::NUMERIC(12,0) AS net_paid,
     (total_amount - (total_paid - total_refunded))::NUMERIC(12,0) AS remaining_balance,

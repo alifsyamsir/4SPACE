@@ -1,8 +1,8 @@
 # 4SPACE — Sistem Reservasi Hotel & Homestay
 
-**4SPACE** adalah aplikasi web operasional internal untuk pengelolaan hotel dan homestay berskala kecil. Aplikasi ini dirancang untuk membantu **Admin** dan **Resepsionis** mengelola data tamu, inventaris kamar, pengecekan ketersediaan bebas bentrok (*anti-double booking*), reservasi multi-kamar, pembayaran bertahap hingga *refund*, operasional *check-in* / *check-out*, serta pemantauan dashboard dan laporan hunian maupun pendapatan.
+**4SPACE** adalah aplikasi web reservasi dan operasional hotel/homestay berskala kecil yang melayani **Guest (pengunjung baca-saja)**, **Tamu terdaftar** (booking kamar, pembayaran, konfirmasi *check-in*/*check-out*), **Resepsionis** (validasi booking, pembayaran, dan *check-in*/*check-out*), serta **Admin** (manajemen penuh, pengguna, dan laporan).
 
-> **Catatan:** Seluruh operasi dilakukan oleh petugas internal melalui antarmuka web (tidak ada portal pemesanan mandiri untuk tamu).
+> **Catatan:** Pengunjung tanpa akun dapat melihat landing informasi hotel & ketersediaan di `/` secara *read-only*, sedangkan akun **Tamu** dapat mendaftar mandiri melalui `/register`.
 
 ---
 
@@ -25,6 +25,16 @@
 - Menampilkan informasi profil hotel, lokasi, jam *check-in*/*check-out*, kontak resepsionis, fasilitas utama, katalog tipe kamar, status kamar tersedia & seluruh unit kamar, serta daftar tamu yang sedang menginap (*check-in* aktif) secara **realtime** (auto-refresh setiap 10 detik + tombol segarkan manual).
 - Bersifat **hanya membaca (*read-only*)** dan melindungi privasi tamu (tidak menampilkan nomor identitas, telepon, email, alamat, maupun rincian tagihan).
 - Setiap tombol **Reservasi** pada mode Guest langsung mengarahkan pengunjung ke halaman `/login?redirect=/reservasi/baru`.
+
+### Portal Tamu Terdaftar (`/portal-tamu` & `/register` — Role `tamu`)
+- Pengunjung dapat membuat akun tamu baru secara mandiri di `/register` (`POST /api/auth/register`) atau masuk dengan akun tamu yang sudah terdaftar.
+- **Hak Akses Role `tamu`:**
+  - Mengajukan **booking kamar** baru (status validasi booking awal: `menunggu`).
+  - Melakukan **pembayaran** atas reservasi miliknya sendiri (status validasi pembayaran awal: `menunggu`).
+  - Mengirim **konfirmasi check-in** dan **konfirmasi check-out** kepada resepsionis.
+  - Melihat riwayat reservasi & pembayaran miliknya sendiri serta membatalkan booking berstatus `dipesan`.
+- **Validasi oleh Resepsionis (dan Admin):**
+  - Resepsionis memvalidasi **booking kamar** (`Setujui` / `Tolak`), **pembayaran** (`Validasi` / `Tolak`), serta **konfirmasi check-in** dan **konfirmasi check-out** langsung dari panel *Antrean Validasi Resepsionis* di `/dashboard`, `/reservasi/[id]`, maupun `/pembayaran`.
 
 ### Autentikasi & Keamanan Sesi
 - Login menggunakan **username** dan **password** yang di-hash dengan `bcryptjs`.
@@ -301,12 +311,25 @@ Setelah menjalankan `database/seed.sql`, Anda dapat langsung menguji seluruh fit
 
 ### Daftar Akun Login
 
+#### Akun Petugas Internal
 | Username | Password | Role | Status | Kegunaan Pengujian |
 | :--- | :--- | :--- | :--- | :--- |
 | `admin` | `Admin123!` | `admin` | Aktif | Akses penuh semua modul, termasuk `/laporan`, `/pengguna`, dan hapus fisik |
-| `resepsionis1` | `Resep123!` | `resepsionis` | Aktif | Pengujian operasional front-desk & pembatasan akses halaman Admin |
+| `resepsionis1` | `Resep123!` | `resepsionis` | Aktif | Pengujian operasional front-desk, validasi tamu, & pembatasan akses Admin |
 | `resepsionis2` | `Resep123!` | `resepsionis` | Aktif | Akun resepsionis alternatif untuk jejak petugas |
 | `staf_nonaktif` | `Nonaktif123!` | `resepsionis` | **Nonaktif** | Menguji penolakan login untuk akun nonaktif |
+
+#### Akun Tamu (Terhubung ke Data Dummy `guests`, Password: `Tamu123!`)
+| Username | Password | Nama Tamu | Role | Keterangan Data Dummy |
+| :--- | :--- | :--- | :--- | :--- |
+| `yuyu` | `Tamu123!` | yuyu gafar | `tamu` | Histori `RSV-SEED-001` & reservasi mendatang `RSV-SEED-008` |
+| `nita` | `Tamu123!` | Nita H. | `tamu` | Sedang `check_in` (`RSV-SEED-003`, status bayar `dp`) |
+| `zahwa` | `Tamu123!` | Zahwa dwi putri | `tamu` | Sedang `check_in` (`RSV-SEED-004`, `lunas`, konfirmasi check-out menunggu validasi) |
+| `nurhayu` | `Tamu123!` | Nurhayu Fiantika | `tamu` | `RSV-SEED-005` (`dipesan`, DP tervalidasi, konfirmasi check-in menunggu validasi) |
+| `anita` | `Tamu123!` | Anita Aminarti | `tamu` | `RSV-SEED-006` (`dipesan`, `belum_bayar`) |
+| `alim` | `Tamu123!` | Alim Naufal | `tamu` | `RSV-SEED-007` (`lunas`) & `RSV-SEED-010` (booking & pembayaran DP menunggu validasi) |
+| `alif` | `Tamu123!` | Alif Syamsir | `tamu` | Histori `RSV-SEED-002` & `RSV-SEED-009` (`dibatalkan` + refund) |
+| `rayyan` | `Tamu123!` | Rayyan Izdihar | `tamu` | Belum memiliki reservasi (siap uji booking pertama / hapus tamu) |
 
 ### Ringkasan Data Simulasi yang Tersedia
 - **4 Tipe Kamar:** `Standard` (Rp 300.000, kap. 2), `Superior` (Rp 400.000, kap. 2), `Deluxe` (Rp 550.000, kap. 3), `Family Suite` (Rp 800.000, kap. 4).

@@ -8,7 +8,7 @@ import { FieldErrors, readString } from '@/lib/validators';
 // Hash pembanding agar waktu respons tetap mirip walaupun username tidak ditemukan.
 const DUMMY_HASH = bcrypt.hashSync('dummy-password', 10);
 
-// FR-01: login
+// FR-01: login (admin, resepsionis, dan tamu)
 export const POST = route(async (request) => {
     const body = await readJson(request);
 
@@ -20,7 +20,11 @@ export const POST = route(async (request) => {
     errs.throwIfAny();
 
     const { rows } = await query(
-        'SELECT id, full_name, username, password_hash, role, is_active FROM users WHERE username = $1',
+        `SELECT u.id, u.full_name, u.username, u.password_hash, u.role, u.is_active,
+                g.id AS guest_id
+         FROM users u
+         LEFT JOIN guests g ON g.user_id = u.id
+         WHERE u.username = $1`,
         [username]
     );
     const user = rows[0];
@@ -33,7 +37,13 @@ export const POST = route(async (request) => {
 
     const token = await signSession(user);
     const response = ok(
-        { id: user.id, full_name: user.full_name, username: user.username, role: user.role },
+        {
+            id: user.id,
+            full_name: user.full_name,
+            username: user.username,
+            role: user.role,
+            guest_id: user.guest_id ?? null,
+        },
         'Login berhasil.'
     );
     response.cookies.set(COOKIE_NAME, token, sessionCookieOptions());

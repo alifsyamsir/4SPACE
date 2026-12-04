@@ -1,10 +1,15 @@
-import { ok, getIdParam, route } from '@/lib/http';
-import { requireAuth } from '@/lib/auth';
+import { ok, getIdParam, readJson, route } from '@/lib/http';
+import { STAFF_ROLES, requireAuth } from '@/lib/auth';
 import { checkOut } from '@/lib/services/reservations';
 
-// FR-14: proses check-out
+// FR-14: validasi / proses check-out oleh resepsionis atau admin
 export const POST = route(async (request, context) => {
-    await requireAuth(request);
+    await requireAuth(request, STAFF_ROLES);
     const id = await getIdParam(context);
-    return ok(await checkOut(id), 'Check-out berhasil.');
+    const body = await readJson(request, { optional: true });
+    const message =
+        body?.action === 'reject'
+            ? 'Permintaan check-out tamu ditolak.'
+            : 'Check-out berhasil divalidasi.';
+    return ok(await checkOut(id, body), message);
 });

@@ -6,11 +6,11 @@ import {
     updateReservation,
 } from '@/lib/services/reservations';
 
-// FR-10: detail reservasi
+// FR-10: detail reservasi (tamu hanya bisa melihat miliknya sendiri)
 export const GET = route(async (request, context) => {
-    await requireAuth(request);
+    const user = await requireAuth(request);
     const id = await getIdParam(context);
-    return ok(await getReservationDetail(id));
+    return ok(await getReservationDetail(id, undefined, user));
 });
 
 // FR-11: ubah reservasi (hanya status 'dipesan')

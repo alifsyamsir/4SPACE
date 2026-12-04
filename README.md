@@ -20,6 +20,12 @@
 
 ## 1. Fitur Utama
 
+### Portal Pengunjung / Mode Guest (`/`, `/guest` — Read-Only Tanpa Login)
+- Dapat diakses oleh pengunjung yang belum memiliki akun langsung di `/` atau melalui tombol **"Masuk sebagai Pengunjung (Guest)"** pada halaman `/login`.
+- Menampilkan informasi profil hotel, lokasi, jam *check-in*/*check-out*, kontak resepsionis, fasilitas utama, katalog tipe kamar, status kamar tersedia & seluruh unit kamar, serta daftar tamu yang sedang menginap (*check-in* aktif) secara **realtime** (auto-refresh setiap 10 detik + tombol segarkan manual).
+- Bersifat **hanya membaca (*read-only*)** dan melindungi privasi tamu (tidak menampilkan nomor identitas, telepon, email, alamat, maupun rincian tagihan).
+- Setiap tombol **Reservasi** pada mode Guest langsung mengarahkan pengunjung ke halaman `/login?redirect=/reservasi/baru`.
+
 ### Autentikasi & Keamanan Sesi
 - Login menggunakan **username** dan **password** yang di-hash dengan `bcryptjs`.
 - Sesi menggunakan **stateless signed JWT** (`jose`, HS256) yang disimpan di **HTTP-only cookie** (`session`) dengan masa berlaku 8 jam.
@@ -91,8 +97,9 @@ Frontend dibangun menggunakan **Next.js 16 (App Router)**, **React 19**, dan **T
 
 ### Struktur Direktori Frontend (`src/`)
 - **Halaman Publik & Root:**
-  - `src/app/page.js` — Mengarahkan (`/`) ke `/dashboard`.
-  - `src/app/login/page.js` — Halaman login petugas.
+  - `src/app/page.js` & `src/components/guest/GuestLandingClient.jsx` — Landing page publik (Mode Guest / Read-Only) untuk profil hotel, katalog tipe kamar, ketersediaan kamar, dan daftar tamu aktif secara realtime.
+  - `src/app/guest/page.js` — Mengarahkan (`/guest`) ke `/`.
+  - `src/app/login/page.js` — Halaman login petugas beserta tombol masuk ke mode Guest (`/`).
   - `src/app/layout.js` & `src/app/globals.css` — Root layout (`lang="id"`), pembungkus `ToastProvider` & `AuthProvider`, serta konfigurasi Tailwind CSS v4.
 - **Halaman Internal Terproteksi (`src/app/(app)/`):**
   - `layout.js` — Membungkus seluruh halaman internal dengan `RouteGuard` dan `SidebarLayout`.
@@ -136,6 +143,7 @@ Backend berjalan langsung di atas **Next.js Route Handlers** (`src/app/api/*`) t
 
 | Kelompok | Method & Endpoint | Deskripsi |
 | :--- | :--- | :--- |
+| **Publik (Guest)** | `GET /api/public/hotel-overview` | Informasi hotel, tipe kamar, kamar tersedia, & tamu aktif realtime (tanpa login) |
 | **Auth** | `POST /api/auth/login` | Login petugas dan set HTTP-only cookie sesi |
 | | `POST /api/auth/logout` | Hapus cookie sesi |
 | | `GET /api/auth/me` | Ambil profil pengguna yang sedang login |

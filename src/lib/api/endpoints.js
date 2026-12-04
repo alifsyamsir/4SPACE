@@ -7,6 +7,8 @@ import { apiClient } from './client';
 export const authApi = {
   login: (credentials) =>
     apiClient.post('/api/auth/login', credentials, { skipAuthRedirect: true }),
+  register: (payload) =>
+    apiClient.post('/api/auth/register', payload, { skipAuthRedirect: true }),
   logout: () => apiClient.post('/api/auth/logout', undefined, { skipAuthRedirect: true }),
   me: (options = {}) => apiClient.get('/api/auth/me', options),
 };
@@ -30,14 +32,18 @@ export const reservationsApi = {
   create: (payload) => apiClient.post('/api/reservations', payload),
   update: (id, payload) => apiClient.put(`/api/reservations/${id}`, payload),
   remove: (id) => apiClient.delete(`/api/reservations/${id}`),
-  checkIn: (id) => apiClient.post(`/api/reservations/${id}/check-in`),
-  checkOut: (id) => apiClient.post(`/api/reservations/${id}/check-out`),
+  validateBooking: (id, payload) => apiClient.post(`/api/reservations/${id}/validate-booking`, payload),
+  requestCheckIn: (id) => apiClient.post(`/api/reservations/${id}/request-check-in`),
+  requestCheckOut: (id) => apiClient.post(`/api/reservations/${id}/request-check-out`),
+  checkIn: (id, payload) => apiClient.post(`/api/reservations/${id}/check-in`, payload),
+  checkOut: (id, payload) => apiClient.post(`/api/reservations/${id}/check-out`, payload),
   cancel: (id, payload) => apiClient.post(`/api/reservations/${id}/cancel`, payload),
 };
 
 export const paymentsApi = {
   list: (params) => apiClient.get('/api/payments', { params }),
   create: (payload) => apiClient.post('/api/payments', payload),
+  validate: (id, payload) => apiClient.post(`/api/payments/${id}/validate`, payload),
 };
 
 export const guestsApi = {

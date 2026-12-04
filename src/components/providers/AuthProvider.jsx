@@ -84,6 +84,13 @@ export function AuthProvider({ children }) {
     return res;
   }, []);
 
+  const register = useCallback(async (payload) => {
+    const res = await authApi.register(payload);
+    setUser(res.data);
+    setIsLoading(false);
+    return res;
+  }, []);
+
   const logout = useCallback(async () => {
     try {
       await authApi.logout();
@@ -101,11 +108,14 @@ export function AuthProvider({ children }) {
       isAuthenticated: Boolean(user),
       isAdmin: user?.role === 'admin',
       isResepsionis: user?.role === 'resepsionis',
+      isTamu: user?.role === 'tamu',
+      isStaff: user?.role === 'admin' || user?.role === 'resepsionis',
       login,
+      register,
       logout,
       refreshUser,
     }),
-    [user, isLoading, login, logout, refreshUser]
+    [user, isLoading, login, register, logout, refreshUser]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

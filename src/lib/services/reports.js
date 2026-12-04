@@ -22,7 +22,8 @@ export async function getDashboard(user) {
     const scheduleSql = (condition) => `
         SELECT r.id, r.reservation_code, g.full_name AS guest_name, r.guest_count,
                r.check_in_date, r.check_out_date, r.status,
-               s.payment_status, s.remaining_balance,
+               r.booking_validation_status, r.checkin_request_status, r.checkout_request_status,
+               s.payment_status, s.remaining_balance, s.pending_payment_amount,
                ${ROOM_NUMBERS_SQL}
         FROM reservations r
         JOIN guests g ON g.id = r.guest_id
@@ -30,11 +31,32 @@ export async function getDashboard(user) {
         WHERE ${condition}
         ORDER BY r.id`;
 
-    const [roomRows, reservationRows, checkIns, checkOuts] = await Promise.all([
+    const [
+        roomRows,
+        reservationRows,
+        checkIns,
+        checkOuts,
+        pendingBookings,
+        pendingPayments,
+        pendingCheckIns,
+        pendingCheckOuts,
+    ] = await Promise.all([
         query('SELECT status, COUNT(*)::int AS total FROM rooms GROUP BY status'),
         query('SELECT status, COUNT(*)::int AS total FROM reservations GROUP BY status'),
-        query(scheduleSql("r.status = 'dipesan' AND r.check_in_date = $1::date"), [today]),
+        query(scheduleSql("r.status = 'dipesan' AND r.booking_validation_status = 'disetujui' AND r.check_in_date = $1::date"), [today]),
         query(scheduleSql("r.status = 'check_in' AND r.check_out_date = $1::date"), [today]),
+        query(scheduleSql("r.status = 'dipesan' AND r.booking_validation_status = 'menunggu'")),
+        query(`
+            SELECT p.id, p.reservation_id, r.reservation_code, g.full_name AS guest_name,
+                   p.payment_date, p.amount, p.payment_method, p.notes, p.created_at
+            FROM payments p
+            JOIN reservations r ON r.id = p.reservation_id
+            JOIN guests g ON g.id = r.guest_id
+            WHERE p.transaction_type = 'pembayaran' AND p.validation_status = 'menunggu'
+            ORDER BY p.created_at DESC, p.id DESC
+        `),
+        query(scheduleSql("r.status = 'dipesan' AND r.booking_validation_status = 'disetujui' AND r.checkin_request_status = 'menunggu_validasi'")),
+        query(scheduleSql("r.status = 'check_in' AND r.checkout_request_status = 'menunggu_validasi'")),
     ]);
 
     const rooms = countsToObject(roomRows.rows, ['tersedia', 'terisi', 'perawatan']);
@@ -55,12 +77,29 @@ export async function getDashboard(user) {
         occupancy_rate: occupancyRate,
         reservations,
         schedule_today: { check_in: checkIns.rows, check_out: checkOuts.rows },
+        pending_validations: {
+            counts: {
+                bookings: pendingBookings.rows.length,
+                payments: pendingPayments.rows.length,
+                check_ins: pendingCheckIns.rows.length,
+                check_outs: pendingCheckOuts.rows.length,
+                total:
+                    pendingBookings.rows.length +
+                    pendingPayments.rows.length +
+                    pendingCheckIns.rows.length +
+                    pendingCheckOuts.rows.length,
+            },
+            bookings: pendingBookings.rows,
+            payments: pendingPayments.rows,
+            check_ins: pendingCheckIns.rows,
+            check_outs: pendingCheckOuts.rows,
+        },
     };
 
     if (user.role === 'admin') {
         const period = monthRange(today);
         const cash = await query(
-            `SELECT COALESCE(SUM(amount) FILTER (WHERE transaction_type = 'pembayaran'), 0) AS total_payments,
+            `SELECT COALESCE(SUM(amount) FILTER (WHERE transaction_type = 'pembayaran' AND validation_status = 'tervalidasi'), 0) AS total_payments,
                     COALESCE(SUM(amount) FILTER (WHERE transaction_type = 'refund'), 0) AS total_refunds
              FROM payments
              WHERE payment_date BETWEEN $1::date AND $2::date`,
@@ -125,9 +164,9 @@ export async function getReport(searchParams) {
                AND r.check_out_date > $1::date`,
             [startDate, endDate, typeParam]
         ),
-        // Arus kas bersih berdasarkan tanggal transaksi
+        // Arus kas bersih berdasarkan tanggal transaksi (hanya pembayaran tervalidasi)
         query(
-            `SELECT COALESCE(SUM(amount) FILTER (WHERE transaction_type = 'pembayaran'), 0) AS total_payments,
+            `SELECT COALESCE(SUM(amount) FILTER (WHERE transaction_type = 'pembayaran' AND validation_status = 'tervalidasi'), 0) AS total_payments,
                     COALESCE(SUM(amount) FILTER (WHERE transaction_type = 'refund'), 0) AS total_refunds
              FROM payments
              WHERE payment_date BETWEEN $1::date AND $2::date`,

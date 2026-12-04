@@ -17,6 +17,22 @@ function getSafeRedirect(rawRedirect) {
   return rawRedirect;
 }
 
+function resolvePostLoginRoute(role, redirectTarget) {
+  if (role === 'tamu') {
+    if (redirectTarget.startsWith('/reservasi/baru')) {
+      return '/portal-tamu?tab=booking';
+    }
+    if (redirectTarget.startsWith('/portal-tamu')) {
+      return redirectTarget;
+    }
+    return '/portal-tamu';
+  }
+  if (redirectTarget.startsWith('/portal-tamu')) {
+    return '/dashboard';
+  }
+  return redirectTarget || '/dashboard';
+}
+
 function LoginForm() {
   const { user, isLoading: isAuthLoading, login } = useAuth();
   const router = useRouter();
@@ -34,7 +50,7 @@ function LoginForm() {
 
   useEffect(() => {
     if (!isAuthLoading && user) {
-      router.replace(redirectTarget);
+      router.replace(resolvePostLoginRoute(user.role, redirectTarget));
     }
   }, [isAuthLoading, user, router, redirectTarget]);
 
@@ -57,7 +73,7 @@ function LoginForm() {
     try {
       const res = await login({ username: username.trim(), password });
       toast.success(`Selamat datang, ${res.data?.full_name || res.data?.username}!`);
-      router.replace(redirectTarget);
+      router.replace(resolvePostLoginRoute(res.data?.role, redirectTarget));
     } catch (err) {
       const parsed = extractFormErrors(err);
       if (Object.keys(parsed.fieldErrors).length > 0) {
@@ -78,20 +94,20 @@ function LoginForm() {
             <IconBuilding className="h-6 w-6" />
           </div>
           <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-800">4SPACE</h1>
-          <p className="mt-1 text-sm text-slate-500">Sistem Manajemen Operasional Hotel &amp; Homestay</p>
+          <p className="mt-1 text-sm text-slate-500">Sistem Reservasi &amp; Operasional Hotel &amp; Homestay</p>
         </div>
 
         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
           <div className="mb-6">
             <h2 className="text-lg font-semibold text-slate-800">Masuk ke Sistem</h2>
             <p className="mt-1 text-sm text-slate-500">
-              Gunakan akun petugas yang terdaftar untuk mengakses meja operasional.
+              Masuk menggunakan akun Tamu, Resepsionis, atau Admin yang terdaftar.
             </p>
           </div>
 
           {redirectTarget.startsWith('/reservasi') && (
             <div className="mb-5 rounded-lg border border-indigo-200 bg-indigo-50 px-3.5 py-2.5 text-sm text-indigo-800">
-              Untuk melakukan reservasi kamar, silakan masuk terlebih dahulu menggunakan akun yang terdaftar.
+              Untuk melakukan reservasi kamar, silakan masuk menggunakan akun Tamu Anda atau buat akun baru.
             </div>
           )}
 
@@ -117,7 +133,7 @@ function LoginForm() {
                 type="text"
                 autoComplete="username"
                 autoFocus
-                placeholder="Masukkan username petugas"
+                placeholder="Masukkan username Anda"
                 value={username}
                 onChange={(e) => {
                   setUsername(e.target.value);
@@ -173,21 +189,27 @@ function LoginForm() {
             </button>
           </form>
 
-          <div className="mt-6 border-t border-slate-100 pt-5 text-center">
+          <div className="mt-6 space-y-2.5 border-t border-slate-100 pt-5 text-center">
             <p className="text-xs text-slate-500">
-              Belum memiliki akun? Jelajahi informasi hotel &amp; ketersediaan kamar dalam mode baca-saja.
+              Belum memiliki akun tamu untuk membooking kamar?
             </p>
             <Link
-              href="/"
-              className="mt-2.5 inline-flex w-full items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+              href="/register"
+              className="inline-flex w-full items-center justify-center rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-800"
             >
-              Masuk sebagai Pengunjung (Guest)
+              Daftar Akun Tamu Baru
+            </Link>
+            <Link
+              href="/"
+              className="inline-flex w-full items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+            >
+              Masuk sebagai Pengunjung (Guest · Read-Only)
             </Link>
           </div>
         </div>
 
         <p className="mt-6 text-center text-xs text-slate-400">
-          4SPACE Hospitality Management &middot; Akses Internal &amp; Portal Guest
+          4SPACE Hospitality Management &middot; Portal Tamu, Guest &amp; Operasional
         </p>
       </div>
     </div>

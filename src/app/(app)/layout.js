@@ -3,7 +3,7 @@ import SidebarLayout from '@/components/layout/SidebarLayout';
 
 export default function AppShellLayout({ children }) {
   return (
-    <RouteGuard>
+    <RouteGuard allowedRoles={['admin', 'resepsionis']}>
       <SidebarLayout>{children}</SidebarLayout>
     </RouteGuard>
   );

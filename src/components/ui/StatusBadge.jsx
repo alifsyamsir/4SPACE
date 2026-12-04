@@ -73,6 +73,59 @@ const STATUS_CONFIG = {
       label: 'Resepsionis',
       classes: 'bg-slate-100 text-slate-700 ring-slate-500/20',
     },
+    tamu: {
+      label: 'Tamu',
+      classes: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
+    },
+  },
+  // Validasi Booking (reservations.booking_validation_status)
+  booking_validation: {
+    menunggu: {
+      label: 'Menunggu Validasi',
+      classes: 'bg-amber-50 text-amber-700 ring-amber-600/20',
+    },
+    disetujui: {
+      label: 'Booking Disetujui',
+      classes: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
+    },
+    ditolak: {
+      label: 'Booking Ditolak',
+      classes: 'bg-rose-50 text-rose-700 ring-rose-600/20',
+    },
+  },
+  // Validasi Pembayaran (payments.validation_status)
+  payment_validation: {
+    menunggu: {
+      label: 'Menunggu Validasi',
+      classes: 'bg-amber-50 text-amber-700 ring-amber-600/20',
+    },
+    tervalidasi: {
+      label: 'Tervalidasi',
+      classes: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
+    },
+    ditolak: {
+      label: 'Ditolak',
+      classes: 'bg-rose-50 text-rose-700 ring-rose-600/20',
+    },
+  },
+  // Konfirmasi Check-in / Check-out Tamu
+  request_validation: {
+    belum_konfirmasi: {
+      label: 'Belum Konfirmasi',
+      classes: 'bg-slate-100 text-slate-600 ring-slate-500/20',
+    },
+    menunggu_validasi: {
+      label: 'Menunggu Validasi',
+      classes: 'bg-amber-50 text-amber-700 ring-amber-600/20',
+    },
+    disetujui: {
+      label: 'Divalidasi',
+      classes: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
+    },
+    ditolak: {
+      label: 'Ditolak',
+      classes: 'bg-rose-50 text-rose-700 ring-rose-600/20',
+    },
   },
   // Status Aktif Pengguna (users.is_active)
   active: {

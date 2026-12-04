@@ -26,12 +26,14 @@ export default function PembayaranPage() {
 
   const [search, setSearch] = useState('');
   const [transactionType, setTransactionType] = useState('');
+  const [validationStatus, setValidationStatus] = useState('');
   const [paymentMethod, setPaymentMethod] = useState('');
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
   const [page, setPage] = useState(1);
 
   const [paymentModalOpen, setPaymentModalOpen] = useState(false);
+  const [validatingId, setValidatingId] = useState(null);
 
   const loadPayments = useCallback(async () => {
     setIsLoading(true);
@@ -39,6 +41,7 @@ export default function PembayaranPage() {
       const res = await paymentsApi.list({
         search: search.trim() || undefined,
         transaction_type: transactionType || undefined,
+        validation_status: validationStatus || undefined,
         payment_method: paymentMethod || undefined,
         date_from: dateFrom || undefined,
         date_to: dateTo || undefined,
@@ -52,7 +55,7 @@ export default function PembayaranPage() {
     } finally {
       setIsLoading(false);
     }
-  }, [search, transactionType, paymentMethod, dateFrom, dateTo, page, toast]);
+  }, [search, transactionType, validationStatus, paymentMethod, dateFrom, dateTo, page, toast]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -64,10 +67,24 @@ export default function PembayaranPage() {
   const handleResetFilters = () => {
     setSearch('');
     setTransactionType('');
+    setValidationStatus('');
     setPaymentMethod('');
     setDateFrom('');
     setDateTo('');
     setPage(1);
+  };
+
+  const handleValidatePayment = async (paymentId, action) => {
+    setValidatingId(paymentId);
+    try {
+      const res = await paymentsApi.validate(paymentId, { action });
+      toast.success(res.message || 'Status pembayaran diperbarui.');
+      await loadPayments();
+    } catch (err) {
+      toast.error(extractFormErrors(err).message);
+    } finally {
+      setValidatingId(null);
+    }
   };
 
   const columns = [
@@ -124,18 +141,68 @@ export default function PembayaranPage() {
       },
     },
     {
+      key: 'validation_status',
+      label: 'Validasi',
+      render: (row) => <StatusBadge type="payment_validation" value={row.validation_status} />,
+    },
+    {
       key: 'recorded_by_name',
-      label: 'Petugas',
-      render: (row) => <span className="text-slate-700">{row.recorded_by_name}</span>,
+      label: 'Penginput / Validasi',
+      render: (row) => (
+        <div>
+          <p className="text-slate-700">{row.recorded_by_name}</p>
+          {row.validated_by_name && (
+            <p className="text-[11px] text-slate-400">Oleh: {row.validated_by_name}</p>
+          )}
+        </div>
+      ),
     },
     {
       key: 'notes',
       label: 'Catatan',
       render: (row) => (
         <span className="line-clamp-1 max-w-xs text-xs text-slate-500">
-          {row.notes || '-'}
+          {row.validation_note || row.notes || '-'}
         </span>
       ),
+    },
+    {
+      key: 'actions',
+      label: 'Aksi',
+      align: 'right',
+      render: (row) => {
+        if (row.transaction_type !== 'pembayaran' || row.validation_status !== 'menunggu') {
+          return (
+            <Link
+              href={`/reservasi/${row.reservation_id}`}
+              className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50"
+            >
+              Reservasi
+            </Link>
+          );
+        }
+        const busy = validatingId === row.id;
+        return (
+          <div className="flex items-center justify-end gap-1.5">
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => handleValidatePayment(row.id, 'approve')}
+              className="rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+            >
+              Validasi
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => handleValidatePayment(row.id, 'reject')}
+              className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-50"
+            >
+              Tolak
+            </button>
+          </div>
+        );
+      },
     },
   ];
 
@@ -209,6 +276,24 @@ export default function PembayaranPage() {
         </div>
 
         <div className="grid grid-cols-1 gap-3 border-t border-slate-100 pt-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div>
+            <label className="mb-1 block text-xs font-medium text-slate-500">
+              Status Validasi
+            </label>
+            <SelectInput
+              name="validation_status"
+              value={validationStatus}
+              onChange={(e) => {
+                setValidationStatus(e.target.value);
+                setPage(1);
+              }}
+            >
+              <option value="">Semua Status Validasi</option>
+              <option value="menunggu">Menunggu Validasi</option>
+              <option value="tervalidasi">Tervalidasi</option>
+              <option value="ditolak">Ditolak</option>
+            </SelectInput>
+          </div>
           <div>
             <label className="mb-1 block text-xs font-medium text-slate-500">
               Transaksi Dari Tanggal

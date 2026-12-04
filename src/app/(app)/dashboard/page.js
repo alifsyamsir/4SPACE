@@ -66,6 +66,8 @@ export default function DashboardPage() {
 
   const [chartMode, setChartMode] = useState('occupancy');
   const [scheduleTab, setScheduleTab] = useState('check_in');
+  const [validationTab, setValidationTab] = useState('bookings'); // 'bookings' | 'payments' | 'check_ins' | 'check_outs'
+  const [validatingKey, setValidatingKey] = useState(null);
   const [actionDialog, setActionDialog] = useState(null); // { type: 'check_in' | 'check_out', row }
   const [isProcessingAction, setIsProcessingAction] = useState(false);
 
@@ -194,6 +196,37 @@ export default function DashboardPage() {
     } finally {
       setIsProcessingAction(false);
     }
+  };
+
+  const handleQuickValidation = async (kind, id, action) => {
+    const key = `${kind}-${id}`;
+    setValidatingKey(key);
+    try {
+      let res;
+      if (kind === 'booking') {
+        res = await reservationsApi.validateBooking(id, { action });
+      } else if (kind === 'payment') {
+        res = await paymentsApi.validate(id, { action });
+      } else if (kind === 'check_in') {
+        res = await reservationsApi.checkIn(id, { action });
+      } else if (kind === 'check_out') {
+        res = await reservationsApi.checkOut(id, { action });
+      }
+      toast.success(res?.message || 'Validasi berhasil diproses.');
+      loadDashboardData();
+    } catch (err) {
+      toast.error(extractFormErrors(err).message);
+    } finally {
+      setValidatingKey(null);
+    }
+  };
+
+  const pendingValidations = dashboard?.pending_validations || {
+    counts: { bookings: 0, payments: 0, check_ins: 0, check_outs: 0, total: 0 },
+    bookings: [],
+    payments: [],
+    check_ins: [],
+    check_outs: [],
   };
 
   const checkInList = dashboard?.schedule_today?.check_in || [];
@@ -497,6 +530,279 @@ export default function DashboardPage() {
           <RoomStatusDonutChart rooms={dashboard?.rooms} />
         </div>
       </div>
+
+      {/* Antrean Validasi Resepsionis (Booking, Pembayaran, Konfirmasi Check-in & Check-out Tamu) */}
+      <section className="mb-6 space-y-4 rounded-xl border border-amber-200/80 bg-white p-5 shadow-xs">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <div className="flex items-center gap-2">
+              <h2 className="text-base font-semibold text-slate-800">
+                Antrean Validasi Resepsionis
+              </h2>
+              <span className="inline-flex items-center rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800 ring-1 ring-inset ring-amber-600/20">
+                {pendingValidations.counts.total} menunggu
+              </span>
+            </div>
+            <p className="mt-0.5 text-xs text-slate-500">
+              Validasi booking kamar, pembayaran, serta konfirmasi check-in dan check-out yang diajukan oleh akun tamu.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1">
+            {[
+              { key: 'bookings', label: `Booking (${pendingValidations.counts.bookings})` },
+              { key: 'payments', label: `Pembayaran (${pendingValidations.counts.payments})` },
+              { key: 'check_ins', label: `Check-in (${pendingValidations.counts.check_ins})` },
+              { key: 'check_outs', label: `Check-out (${pendingValidations.counts.check_outs})` },
+            ].map((tab) => (
+              <button
+                key={tab.key}
+                type="button"
+                onClick={() => setValidationTab(tab.key)}
+                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                  validationTab === tab.key
+                    ? 'bg-slate-900 text-white shadow-xs'
+                    : 'text-slate-600 hover:bg-white'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {validationTab === 'bookings' && (
+          pendingValidations.bookings.length === 0 ? (
+            <p className="py-4 text-center text-xs text-slate-500">
+              Tidak ada booking tamu yang menunggu validasi.
+            </p>
+          ) : (
+            <div className="divide-y divide-slate-100">
+              {pendingValidations.bookings.map((row) => {
+                const busy = validatingKey === `booking-${row.id}`;
+                return (
+                  <div
+                    key={row.id}
+                    className="flex flex-col justify-between gap-3 py-3 sm:flex-row sm:items-center"
+                  >
+                    <div className="space-y-0.5 text-xs">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Link
+                          href={`/reservasi/${row.id}`}
+                          className="font-mono font-bold text-indigo-700 hover:underline"
+                        >
+                          {row.reservation_code}
+                        </Link>
+                        <span className="font-semibold text-slate-800">{row.guest_name}</span>
+                        <span className="text-slate-500">
+                          &middot; Kamar {(row.room_numbers || []).join(', ')}
+                        </span>
+                      </div>
+                      <p className="text-slate-500">
+                        {formatDateRangeID(row.check_in_date, row.check_out_date)} &middot;{' '}
+                        {row.guest_count} tamu
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => handleQuickValidation('booking', row.id, 'approve')}
+                        className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+                      >
+                        Setujui
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => handleQuickValidation('booking', row.id, 'reject')}
+                        className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-50"
+                      >
+                        Tolak
+                      </button>
+                      <Link
+                        href={`/reservasi/${row.id}`}
+                        className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50"
+                      >
+                        Detail
+                      </Link>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )
+        )}
+
+        {validationTab === 'payments' && (
+          pendingValidations.payments.length === 0 ? (
+            <p className="py-4 text-center text-xs text-slate-500">
+              Tidak ada pembayaran tamu yang menunggu validasi.
+            </p>
+          ) : (
+            <div className="divide-y divide-slate-100">
+              {pendingValidations.payments.map((p) => {
+                const busy = validatingKey === `payment-${p.id}`;
+                return (
+                  <div
+                    key={p.id}
+                    className="flex flex-col justify-between gap-3 py-3 sm:flex-row sm:items-center"
+                  >
+                    <div className="space-y-0.5 text-xs">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Link
+                          href={`/reservasi/${p.reservation_id}`}
+                          className="font-mono font-bold text-indigo-700 hover:underline"
+                        >
+                          {p.reservation_code}
+                        </Link>
+                        <span className="font-semibold text-slate-800">{p.guest_name}</span>
+                        <CurrencyText amount={p.amount} className="font-bold text-emerald-700" />
+                      </div>
+                      <p className="text-slate-500">
+                        Tanggal: {formatDateID(p.payment_date)} &middot; Metode: {p.payment_method}
+                        {p.notes ? ` · ${p.notes}` : ''}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => handleQuickValidation('payment', p.id, 'approve')}
+                        className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+                      >
+                        Validasi
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => handleQuickValidation('payment', p.id, 'reject')}
+                        className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-50"
+                      >
+                        Tolak
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )
+        )}
+
+        {validationTab === 'check_ins' && (
+          pendingValidations.check_ins.length === 0 ? (
+            <p className="py-4 text-center text-xs text-slate-500">
+              Tidak ada konfirmasi check-in tamu yang menunggu validasi.
+            </p>
+          ) : (
+            <div className="divide-y divide-slate-100">
+              {pendingValidations.check_ins.map((row) => {
+                const busy = validatingKey === `check_in-${row.id}`;
+                return (
+                  <div
+                    key={row.id}
+                    className="flex flex-col justify-between gap-3 py-3 sm:flex-row sm:items-center"
+                  >
+                    <div className="space-y-0.5 text-xs">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Link
+                          href={`/reservasi/${row.id}`}
+                          className="font-mono font-bold text-indigo-700 hover:underline"
+                        >
+                          {row.reservation_code}
+                        </Link>
+                        <span className="font-semibold text-slate-800">{row.guest_name}</span>
+                        <StatusBadge type="payment" value={row.payment_status} />
+                      </div>
+                      <p className="text-slate-500">
+                        Kamar {(row.room_numbers || []).join(', ')} &middot;{' '}
+                        {formatDateRangeID(row.check_in_date, row.check_out_date)}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => handleQuickValidation('check_in', row.id, 'approve')}
+                        className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+                      >
+                        Validasi Check-in
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => handleQuickValidation('check_in', row.id, 'reject')}
+                        className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-50"
+                      >
+                        Tolak
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )
+        )}
+
+        {validationTab === 'check_outs' && (
+          pendingValidations.check_outs.length === 0 ? (
+            <p className="py-4 text-center text-xs text-slate-500">
+              Tidak ada konfirmasi check-out tamu yang menunggu validasi.
+            </p>
+          ) : (
+            <div className="divide-y divide-slate-100">
+              {pendingValidations.check_outs.map((row) => {
+                const busy = validatingKey === `check_out-${row.id}`;
+                return (
+                  <div
+                    key={row.id}
+                    className="flex flex-col justify-between gap-3 py-3 sm:flex-row sm:items-center"
+                  >
+                    <div className="space-y-0.5 text-xs">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Link
+                          href={`/reservasi/${row.id}`}
+                          className="font-mono font-bold text-indigo-700 hover:underline"
+                        >
+                          {row.reservation_code}
+                        </Link>
+                        <span className="font-semibold text-slate-800">{row.guest_name}</span>
+                        <StatusBadge type="payment" value={row.payment_status} />
+                      </div>
+                      <p className="text-slate-500">
+                        Kamar {(row.room_numbers || []).join(', ')} &middot;{' '}
+                        {formatDateRangeID(row.check_in_date, row.check_out_date)}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => handleQuickValidation('check_out', row.id, 'approve')}
+                        className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+                      >
+                        Validasi Check-out
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => handleQuickValidation('check_out', row.id, 'reject')}
+                        className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-50"
+                      >
+                        Tolak
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )
+        )}
+      </section>
 
       {/* Baris 3 — Tabel Operasional Hari Ini */}
       <section className="space-y-4">

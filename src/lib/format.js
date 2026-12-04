@@ -17,6 +17,7 @@ export const PAYMENT_METHOD_LABELS = {
 export const ROLE_LABELS = {
   admin: 'Admin',
   resepsionis: 'Resepsionis',
+  tamu: 'Tamu',
 };
 
 /**

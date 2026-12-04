@@ -288,6 +288,7 @@ export default function PenggunaPage() {
             <option value="">Semua Peran</option>
             <option value="admin">Admin</option>
             <option value="resepsionis">Resepsionis</option>
+            <option value="tamu">Tamu</option>
           </SelectInput>
 
           <SelectInput
@@ -380,6 +381,7 @@ export default function PenggunaPage() {
                 >
                   <option value="resepsionis">Resepsionis</option>
                   <option value="admin">Admin</option>
+                  <option value="tamu">Tamu</option>
                 </SelectInput>
               </FormField>
 

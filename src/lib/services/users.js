@@ -11,7 +11,7 @@ import {
     queryEnum,
 } from '../validators.js';
 
-const ROLES = ['admin', 'resepsionis'];
+const ROLES = ['admin', 'resepsionis', 'tamu'];
 // password_hash sengaja tidak pernah dikirim ke client.
 const COLUMNS = 'id, full_name, username, role, is_active, created_at, updated_at';
 

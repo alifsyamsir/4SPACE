@@ -16,6 +16,8 @@ import {
 
 const RESERVATION_STATUSES = ['dipesan', 'check_in', 'selesai', 'dibatalkan'];
 const PAYMENT_STATUSES = ['belum_bayar', 'dp', 'lunas'];
+const BOOKING_VALIDATION_STATUSES = ['menunggu', 'disetujui', 'ditolak'];
+const REQUEST_STATUSES = ['belum_konfirmasi', 'menunggu_validasi', 'disetujui', 'ditolak'];
 
 const ROOM_NUMBERS_SQL = `
     COALESCE((SELECT json_agg(rm.room_number ORDER BY rm.room_number)
@@ -36,9 +38,17 @@ async function getSummary(db, reservationId) {
 }
 
 // FR-10: daftar, pencarian, dan filter reservasi (dengan paginasi).
-export async function listReservations(searchParams) {
+// Jika user.role === 'tamu', hanya mengembalikan reservasi milik tamu tersebut.
+export async function listReservations(searchParams, user) {
     const pagination = parsePagination(searchParams);
     const where = new Where();
+
+    if (user?.role === 'tamu') {
+        if (!user.guest_id) {
+            return { rows: [], meta: paginationMeta(pagination, 0) };
+        }
+        where.add('r.guest_id = ?', user.guest_id);
+    }
 
     const search = searchParams.get('search')?.trim();
     if (search) where.add('(r.reservation_code ILIKE ? OR g.full_name ILIKE ?)', `%${search}%`);
@@ -48,6 +58,30 @@ export async function listReservations(searchParams) {
 
     const paymentStatus = queryEnum(searchParams, 'payment_status', PAYMENT_STATUSES, 'Filter payment_status');
     if (paymentStatus) where.add('s.payment_status = ?', paymentStatus);
+
+    const bookingValidation = queryEnum(
+        searchParams,
+        'booking_validation_status',
+        BOOKING_VALIDATION_STATUSES,
+        'Filter booking_validation_status'
+    );
+    if (bookingValidation) where.add('r.booking_validation_status = ?', bookingValidation);
+
+    const checkInRequest = queryEnum(
+        searchParams,
+        'checkin_request_status',
+        REQUEST_STATUSES,
+        'Filter checkin_request_status'
+    );
+    if (checkInRequest) where.add('r.checkin_request_status = ?', checkInRequest);
+
+    const checkOutRequest = queryEnum(
+        searchParams,
+        'checkout_request_status',
+        REQUEST_STATUSES,
+        'Filter checkout_request_status'
+    );
+    if (checkOutRequest) where.add('r.checkout_request_status = ?', checkOutRequest);
 
     // Filter rentang tanggal berdasarkan tanggal check-in.
     const dateFrom = queryDate(searchParams, 'date_from', 'date_from');
@@ -68,38 +102,57 @@ export async function listReservations(searchParams) {
         `SELECT r.id, r.reservation_code, r.guest_id, g.full_name AS guest_name,
                 r.check_in_date, r.check_out_date,
                 (r.check_out_date - r.check_in_date) AS nights,
-                r.guest_count, r.status, r.total_amount,
-                s.total_paid, s.total_refunded, s.net_paid, s.remaining_balance, s.payment_status,
+                r.guest_count, r.status,
+                r.booking_validation_status, r.checkin_request_status, r.checkout_request_status,
+                r.total_amount, s.total_paid, s.pending_payment_amount,
+                s.total_refunded, s.net_paid, s.remaining_balance, s.payment_status,
                 ${ROOM_NUMBERS_SQL},
                 r.created_at
          ${from}
-         ORDER BY r.id DESC
+         ORDER BY
+            CASE
+                WHEN r.booking_validation_status = 'menunggu'
+                  OR r.checkin_request_status = 'menunggu_validasi'
+                  OR r.checkout_request_status = 'menunggu_validasi' THEN 0
+                ELSE 1
+            END,
+            r.id DESC
          LIMIT $${n + 1} OFFSET $${n + 2}`,
         [...where.values, pagination.limit, pagination.offset]
     );
     return { rows, meta: paginationMeta(pagination, count.rows[0].total) };
 }
 
-// Detail lengkap satu reservasi: tamu, kamar & subtotal, tagihan, riwayat pembayaran/refund.
-export async function getReservationDetail(id, db = pool) {
+// Detail lengkap satu reservasi: tamu, kamar & subtotal, tagihan, riwayat pembayaran/refund, status validasi.
+export async function getReservationDetail(id, db = pool, user = null) {
     const head = await db.query(
         `SELECT r.id, r.reservation_code, r.status, r.check_in_date, r.check_out_date,
                 (r.check_out_date - r.check_in_date) AS nights,
-                r.guest_count, r.notes, r.cancellation_reason, r.created_at, r.updated_at,
+                r.guest_count, r.notes, r.cancellation_reason,
+                r.booking_validation_status, r.booking_validated_by,
+                bv.full_name AS booking_validated_by_name, r.booking_validated_at, r.booking_validation_note,
+                r.checkin_request_status, r.checkin_requested_at,
+                r.checkout_request_status, r.checkout_requested_at,
+                r.created_at, r.updated_at,
                 g.id AS guest_id, g.full_name AS guest_name, g.identity_number AS guest_identity_number,
                 g.phone AS guest_phone, g.email AS guest_email,
-                u.id AS creator_id, u.full_name AS creator_name,
-                s.total_amount, s.total_paid, s.total_refunded, s.net_paid,
-                s.remaining_balance, s.payment_status
+                u.id AS creator_id, u.full_name AS creator_name, u.role AS creator_role,
+                s.total_amount, s.total_paid, s.pending_payment_amount,
+                s.total_refunded, s.net_paid, s.remaining_balance, s.payment_status
          FROM reservations r
          JOIN guests g ON g.id = r.guest_id
          JOIN users u ON u.id = r.created_by
+         LEFT JOIN users bv ON bv.id = r.booking_validated_by
          JOIN reservation_payment_summaries s ON s.reservation_id = r.id
          WHERE r.id = $1`,
         [id]
     );
     const r = head.rows[0];
     if (!r) throw new ApiError(404, 'Reservasi tidak ditemukan.');
+
+    if (user?.role === 'tamu' && r.guest_id !== user.guest_id) {
+        throw new ApiError(403, 'Anda tidak memiliki akses ke reservasi ini.');
+    }
 
     const rooms = await db.query(
         `SELECT rd.id, rd.room_id, rm.room_number, rm.floor, rm.status AS room_status,
@@ -117,10 +170,14 @@ export async function getReservationDetail(id, db = pool) {
     );
 
     const payments = await db.query(
-        `SELECT p.id, p.transaction_type, p.payment_date, p.amount, p.payment_method, p.notes,
+        `SELECT p.id, p.transaction_type, p.validation_status,
+                p.validated_by, pv.full_name AS validated_by_name,
+                p.validated_at, p.validation_note,
+                p.payment_date, p.amount, p.payment_method, p.notes,
                 p.recorded_by, u.full_name AS recorded_by_name, p.created_at
          FROM payments p
          JOIN users u ON u.id = p.recorded_by
+         LEFT JOIN users pv ON pv.id = p.validated_by
          WHERE p.reservation_id = $1
          ORDER BY p.payment_date, p.id`,
         [id]
@@ -130,6 +187,16 @@ export async function getReservationDetail(id, db = pool) {
         id: r.id,
         reservation_code: r.reservation_code,
         status: r.status,
+        booking_validation_status: r.booking_validation_status,
+        booking_validated_by: r.booking_validated_by
+            ? { id: r.booking_validated_by, full_name: r.booking_validated_by_name }
+            : null,
+        booking_validated_at: r.booking_validated_at,
+        booking_validation_note: r.booking_validation_note,
+        checkin_request_status: r.checkin_request_status,
+        checkin_requested_at: r.checkin_requested_at,
+        checkout_request_status: r.checkout_request_status,
+        checkout_requested_at: r.checkout_requested_at,
         check_in_date: r.check_in_date,
         check_out_date: r.check_out_date,
         nights: r.nights,
@@ -144,10 +211,11 @@ export async function getReservationDetail(id, db = pool) {
             phone: r.guest_phone,
             email: r.guest_email,
         },
-        created_by: { id: r.creator_id, full_name: r.creator_name },
+        created_by: { id: r.creator_id, full_name: r.creator_name, role: r.creator_role },
         billing: {
             total_amount: r.total_amount,
             total_paid: r.total_paid,
+            pending_payment_amount: r.pending_payment_amount,
             total_refunded: r.total_refunded,
             net_paid: r.net_paid,
             remaining_balance: r.remaining_balance,
@@ -164,8 +232,6 @@ export async function getReservationDetail(id, db = pool) {
 // Pembantu transaksi
 // ---------------------------------------------------------------------------
 
-// Mengunci baris kamar (urut ID menaik agar tidak deadlock), lalu memeriksa:
-// kamar ada, bukan perawatan (BR-03), kapasitas cukup (BR-06), dan tidak bertabrakan (BR-04, BR-16).
 async function lockAndCheckRooms(client, { roomIds, checkIn, checkOut, guestCount, excludeReservationId }) {
     const { rows: rooms } = await client.query(
         `SELECT rm.id, rm.room_number, rm.status, rt.capacity, rt.price_per_night
@@ -224,7 +290,6 @@ async function lockAndCheckRooms(client, { roomIds, checkIn, checkOut, guestCoun
 }
 
 async function generateReservationCode(client) {
-    // Kunci ringan agar dua transaksi bersamaan tidak mendapat nomor urut yang sama.
     await client.query("SELECT pg_advisory_xact_lock(hashtext('4space_reservation_code'))");
 
     const prefix = `RSV-${todayString().replaceAll('-', '')}-`;
@@ -239,16 +304,17 @@ async function generateReservationCode(client) {
 
 async function insertRefund(client, { reservationId, userId, amount, method, notes }) {
     const { rows } = await client.query(
-        `INSERT INTO payments (reservation_id, recorded_by, transaction_type, payment_date, amount, payment_method, notes)
-         VALUES ($1, $2, 'refund', $3::date, $4, $5, $6)
-         RETURNING id, transaction_type, payment_date, amount, payment_method, notes`,
+        `INSERT INTO payments
+            (reservation_id, recorded_by, transaction_type, validation_status,
+             validated_by, validated_at, payment_date, amount, payment_method, notes)
+         VALUES ($1, $2, 'refund', 'tervalidasi', $2, NOW(), $3::date, $4, $5, $6)
+         RETURNING id, transaction_type, validation_status, payment_date, amount, payment_method, notes`,
         [reservationId, userId, todayString(), amount, method, notes]
     );
     return rows[0];
 }
 
-// Membaca field reservasi (tipe data saja). Aturan lintas-field diperiksa di service.
-function readBookingFields(body, partial) {
+function readBookingFields(body, partial, { requireGuestId = true } = {}) {
     const errs = new FieldErrors();
     const fields = {
         check_in_date: readDate(errs, body, 'check_in_date', 'Tanggal check-in', { required: true, partial }),
@@ -257,7 +323,7 @@ function readBookingFields(body, partial) {
         room_ids: readIdArray(errs, body, 'room_ids', 'Daftar kamar', { required: true, partial }),
         notes: readString(errs, body, 'notes', 'Catatan'),
     };
-    if (!partial) {
+    if (!partial && requireGuestId) {
         fields.guest_id = readInteger(errs, body, 'guest_id', 'Tamu', { required: true, min: 1 });
     }
     errs.throwIfAny();
@@ -278,16 +344,23 @@ function assertDateRange(checkIn, checkOut, { checkPast }) {
 }
 
 // ---------------------------------------------------------------------------
-// FR-09: buat reservasi (single / multi-kamar)
+// FR-09: buat reservasi (petugas -> langsung disetujui; tamu -> menunggu validasi resepsionis)
 // ---------------------------------------------------------------------------
 
 export async function createReservation(user, body) {
-    const input = readBookingFields(body, false);
+    const isTamu = user.role === 'tamu';
+    if (isTamu && !user.guest_id) {
+        throw new ApiError(400, 'Akun tamu belum terhubung dengan profil data tamu.');
+    }
+
+    const input = readBookingFields(body, false, { requireGuestId: !isTamu });
+    const targetGuestId = isTamu ? user.guest_id : input.guest_id;
+
     assertDateRange(input.check_in_date, input.check_out_date, { checkPast: true });
     const nights = diffDays(input.check_in_date, input.check_out_date);
 
     const reservationId = await withTransaction(async (client) => {
-        const guest = await client.query('SELECT id FROM guests WHERE id = $1', [input.guest_id]);
+        const guest = await client.query('SELECT id FROM guests WHERE id = $1', [targetGuestId]);
         if (!guest.rows[0]) throw new ApiError(404, 'Tamu tidak ditemukan.');
 
         const rooms = await lockAndCheckRooms(client, {
@@ -297,23 +370,30 @@ export async function createReservation(user, body) {
             guestCount: input.guest_count,
         });
 
-        // Total dihitung di backend dari tarif terkini (snapshot harga, BR-08).
         const totalAmount = rooms.reduce((sum, room) => sum + room.price_per_night * nights, 0);
         const code = await generateReservationCode(client);
+
+        const bookingValidationStatus = isTamu ? 'menunggu' : 'disetujui';
+        const bookingValidatedBy = isTamu ? null : user.id;
+        const bookingValidatedAt = isTamu ? null : new Date().toISOString();
 
         const inserted = await client.query(
             `INSERT INTO reservations
                 (reservation_code, guest_id, created_by, check_in_date, check_out_date,
-                 guest_count, status, total_amount, notes)
-             VALUES ($1, $2, $3, $4::date, $5::date, $6, 'dipesan', $7, $8)
+                 guest_count, status, booking_validation_status, booking_validated_by,
+                 booking_validated_at, total_amount, notes)
+             VALUES ($1, $2, $3, $4::date, $5::date, $6, 'dipesan', $7, $8, $9, $10, $11)
              RETURNING id`,
             [
                 code,
-                input.guest_id,
+                targetGuestId,
                 user.id,
                 input.check_in_date,
                 input.check_out_date,
                 input.guest_count,
+                bookingValidationStatus,
+                bookingValidatedBy,
+                bookingValidatedAt,
                 totalAmount,
                 input.notes ?? null,
             ]
@@ -333,6 +413,89 @@ export async function createReservation(user, body) {
 }
 
 // ---------------------------------------------------------------------------
+// Validasi booking oleh Resepsionis / Admin
+// ---------------------------------------------------------------------------
+
+export async function validateBooking(id, user, body) {
+    const errs = new FieldErrors();
+    const action = readEnum(errs, body, 'action', 'Aksi validasi', ['approve', 'reject'], { required: true });
+    const note = readString(errs, body, 'note', 'Catatan validasi');
+    const refundMethod = readEnum(errs, body, 'refund_method', 'Metode refund', PAYMENT_METHODS);
+    errs.throwIfAny();
+
+    await withTransaction(async (client) => {
+        const current = await lockReservation(client, id);
+
+        if (current.status !== 'dipesan') {
+            throw new ApiError(
+                409,
+                `Booking berstatus '${current.status}' tidak dapat divalidasi.`
+            );
+        }
+        if (current.booking_validation_status !== 'menunggu') {
+            throw new ApiError(
+                409,
+                `Booking ini sudah berstatus validasi '${current.booking_validation_status}'.`
+            );
+        }
+
+        if (action === 'approve') {
+            await client.query(
+                `UPDATE reservations
+                 SET booking_validation_status = 'disetujui',
+                     booking_validated_by = $2,
+                     booking_validated_at = NOW(),
+                     booking_validation_note = $3,
+                     updated_at = NOW()
+                 WHERE id = $1`,
+                [id, user.id, note ?? null]
+            );
+        } else {
+            const summary = await getSummary(client, id);
+            if (summary.net_paid > 0) {
+                await insertRefund(client, {
+                    reservationId: id,
+                    userId: user.id,
+                    amount: summary.net_paid,
+                    method: refundMethod || 'transfer_bank',
+                    notes: `Refund otomatis penolakan booking ${current.reservation_code}`,
+                });
+            }
+
+            await client.query(
+                `UPDATE payments
+                 SET validation_status = 'ditolak',
+                     validated_by = $2,
+                     validated_at = NOW(),
+                     validation_note = COALESCE(validation_note, 'Otomatis ditolak karena booking ditolak resepsionis.')
+                 WHERE reservation_id = $1 AND validation_status = 'menunggu'`,
+                [id, user.id]
+            );
+
+            await client.query(
+                `UPDATE reservations
+                 SET booking_validation_status = 'ditolak',
+                     booking_validated_by = $2,
+                     booking_validated_at = NOW(),
+                     booking_validation_note = $3,
+                     status = 'dibatalkan',
+                     cancellation_reason = $4,
+                     updated_at = NOW()
+                 WHERE id = $1`,
+                [
+                    id,
+                    user.id,
+                    note ?? 'Booking ditolak oleh resepsionis.',
+                    note ?? 'Booking ditolak oleh resepsionis.',
+                ]
+            );
+        }
+    });
+
+    return getReservationDetail(id);
+}
+
+// ---------------------------------------------------------------------------
 // FR-11: ubah reservasi 'dipesan' (+ refund otomatis jika kelebihan bayar)
 // ---------------------------------------------------------------------------
 
@@ -348,6 +511,14 @@ export async function updateReservation(id, user, body) {
         const current = found.rows[0];
         if (!current) throw new ApiError(404, 'Reservasi tidak ditemukan.');
 
+        if (user.role === 'tamu' && current.guest_id !== user.guest_id) {
+            throw new ApiError(403, 'Anda tidak memiliki akses untuk mengubah reservasi ini.');
+        }
+
+        if (current.booking_validation_status === 'ditolak') {
+            throw new ApiError(409, 'Reservasi yang sudah ditolak tidak dapat diubah.');
+        }
+
         // BR-18
         if (current.status !== 'dipesan') {
             throw new ApiError(
@@ -360,7 +531,6 @@ export async function updateReservation(id, user, body) {
         const checkOut = input.check_out_date ?? current.check_out_date;
         const guestCount = input.guest_count ?? current.guest_count;
 
-        // BR-20 hanya diperiksa jika tanggal check-in memang diubah.
         assertDateRange(checkIn, checkOut, { checkPast: checkIn !== current.check_in_date });
 
         const existing = await client.query(
@@ -378,7 +548,6 @@ export async function updateReservation(id, user, body) {
             excludeReservationId: id,
         });
 
-        // Kamar yang dipertahankan memakai harga snapshot lama; kamar baru memakai tarif terkini (BR-08).
         const nights = diffDays(checkIn, checkOut);
         const priced = rooms.map((room) => ({
             room_id: room.id,
@@ -387,7 +556,6 @@ export async function updateReservation(id, user, body) {
         }));
         const totalAmount = priced.reduce((sum, room) => sum + room.price * nights, 0);
 
-        // BR-11 / BR-18: total baru lebih kecil dari dana bersih yang masuk -> refund selisihnya.
         const summary = await getSummary(client, id);
         let createdRefund = null;
         if (totalAmount < summary.net_paid) {
@@ -461,7 +629,103 @@ export async function deleteReservation(id) {
 }
 
 // ---------------------------------------------------------------------------
-// FR-13: check-in
+// Konfirmasi Check-in & Check-out oleh Tamu -> Menunggu Validasi Resepsionis
+// ---------------------------------------------------------------------------
+
+export async function requestCheckIn(id, user) {
+    await withTransaction(async (client) => {
+        const current = await lockReservation(client, id);
+        if (user.role === 'tamu' && current.guest_id !== user.guest_id) {
+            throw new ApiError(403, 'Anda hanya dapat mengonfirmasi reservasi milik Anda sendiri.');
+        }
+        if (current.status !== 'dipesan') {
+            throw new ApiError(
+                409,
+                `Konfirmasi check-in hanya dapat diajukan untuk reservasi berstatus 'dipesan'.`
+            );
+        }
+        if (current.booking_validation_status !== 'disetujui') {
+            throw new ApiError(
+                409,
+                'Booking kamar Anda harus divalidasi dan disetujui resepsionis terlebih dahulu.'
+            );
+        }
+        if (current.checkin_request_status === 'menunggu_validasi') {
+            throw new ApiError(409, 'Konfirmasi check-in sudah dikirim dan sedang menunggu validasi resepsionis.');
+        }
+
+        const summary = await getSummary(client, id);
+        if (summary.payment_status === 'belum_bayar') {
+            if (summary.pending_payment_amount > 0) {
+                throw new ApiError(
+                    409,
+                    'Pembayaran Anda masih menunggu validasi resepsionis sebelum check-in dapat dikonfirmasi.'
+                );
+            }
+            throw new ApiError(
+                409,
+                'Silakan lakukan pembayaran minimal DP terlebih dahulu sebelum mengonfirmasi check-in.'
+            );
+        }
+
+        await client.query(
+            `UPDATE reservations
+             SET checkin_request_status = 'menunggu_validasi',
+                 checkin_requested_at = NOW(),
+                 updated_at = NOW()
+             WHERE id = $1`,
+            [id]
+        );
+    });
+
+    return getReservationDetail(id);
+}
+
+export async function requestCheckOut(id, user) {
+    await withTransaction(async (client) => {
+        const current = await lockReservation(client, id);
+        if (user.role === 'tamu' && current.guest_id !== user.guest_id) {
+            throw new ApiError(403, 'Anda hanya dapat mengonfirmasi reservasi milik Anda sendiri.');
+        }
+        if (current.status !== 'check_in') {
+            throw new ApiError(
+                409,
+                `Konfirmasi check-out hanya dapat diajukan untuk reservasi berstatus 'check_in'.`
+            );
+        }
+        if (current.checkout_request_status === 'menunggu_validasi') {
+            throw new ApiError(409, 'Konfirmasi check-out sudah dikirim dan sedang menunggu validasi resepsionis.');
+        }
+
+        const summary = await getSummary(client, id);
+        if (summary.payment_status !== 'lunas') {
+            if (summary.pending_payment_amount > 0) {
+                throw new ApiError(
+                    409,
+                    'Pembayaran pelunasan Anda masih menunggu validasi resepsionis sebelum check-out dapat dikonfirmasi.'
+                );
+            }
+            throw new ApiError(
+                409,
+                `Sisa tagihan ${formatRupiah(summary.remaining_balance)} harus dilunasi sebelum mengonfirmasi check-out.`
+            );
+        }
+
+        await client.query(
+            `UPDATE reservations
+             SET checkout_request_status = 'menunggu_validasi',
+                 checkout_requested_at = NOW(),
+                 updated_at = NOW()
+             WHERE id = $1`,
+            [id]
+        );
+    });
+
+    return getReservationDetail(id);
+}
+
+// ---------------------------------------------------------------------------
+// FR-13 & FR-14: Validasi / Proses Check-in & Check-out oleh Resepsionis / Admin
 // ---------------------------------------------------------------------------
 
 async function lockReservationRooms(client, reservationId) {
@@ -483,17 +747,41 @@ async function lockReservation(client, id) {
     return rows[0];
 }
 
-export async function checkIn(id) {
+export async function checkIn(id, body = {}) {
+    const errs = new FieldErrors();
+    const action = readEnum(errs, body, 'action', 'Aksi validasi check-in', ['approve', 'reject']) ?? 'approve';
+    errs.throwIfAny();
+
     await withTransaction(async (client) => {
         const current = await lockReservation(client, id);
         if (current.status !== 'dipesan') {
             throw new ApiError(409, `Check-in hanya dapat dilakukan pada reservasi berstatus 'dipesan' (status saat ini: '${current.status}').`);
         }
 
+        if (current.booking_validation_status !== 'disetujui') {
+            throw new ApiError(
+                409,
+                'Check-in ditolak karena booking kamar belum disetujui oleh resepsionis.'
+            );
+        }
+
+        if (action === 'reject') {
+            if (current.checkin_request_status !== 'menunggu_validasi') {
+                throw new ApiError(409, 'Tidak ada permintaan check-in dari tamu yang menunggu validasi.');
+            }
+            await client.query(
+                `UPDATE reservations
+                 SET checkin_request_status = 'ditolak', updated_at = NOW()
+                 WHERE id = $1`,
+                [id]
+            );
+            return;
+        }
+
         // BR-19
         const summary = await getSummary(client, id);
         if (summary.payment_status === 'belum_bayar') {
-            throw new ApiError(409, 'Check-in ditolak karena belum ada pembayaran. Catat DP atau pelunasan terlebih dahulu.');
+            throw new ApiError(409, 'Check-in ditolak karena belum ada pembayaran tervalidasi. Validasi atau catat DP/pelunasan terlebih dahulu.');
         }
 
         const rooms = await lockReservationRooms(client, id);
@@ -505,7 +793,14 @@ export async function checkIn(id) {
             );
         }
 
-        await client.query("UPDATE reservations SET status = 'check_in', updated_at = NOW() WHERE id = $1", [id]);
+        await client.query(
+            `UPDATE reservations
+             SET status = 'check_in',
+                 checkin_request_status = 'disetujui',
+                 updated_at = NOW()
+             WHERE id = $1`,
+            [id]
+        );
         await client.query(
             "UPDATE rooms SET status = 'terisi', updated_at = NOW() WHERE id = ANY($1::bigint[])",
             [rooms.map((room) => room.id)]
@@ -514,15 +809,28 @@ export async function checkIn(id) {
     return getReservationDetail(id);
 }
 
-// ---------------------------------------------------------------------------
-// FR-14: check-out
-// ---------------------------------------------------------------------------
+export async function checkOut(id, body = {}) {
+    const errs = new FieldErrors();
+    const action = readEnum(errs, body, 'action', 'Aksi validasi check-out', ['approve', 'reject']) ?? 'approve';
+    errs.throwIfAny();
 
-export async function checkOut(id) {
     await withTransaction(async (client) => {
         const current = await lockReservation(client, id);
         if (current.status !== 'check_in') {
             throw new ApiError(409, `Check-out hanya dapat dilakukan pada reservasi berstatus 'check_in' (status saat ini: '${current.status}').`);
+        }
+
+        if (action === 'reject') {
+            if (current.checkout_request_status !== 'menunggu_validasi') {
+                throw new ApiError(409, 'Tidak ada permintaan check-out dari tamu yang menunggu validasi.');
+            }
+            await client.query(
+                `UPDATE reservations
+                 SET checkout_request_status = 'ditolak', updated_at = NOW()
+                 WHERE id = $1`,
+                [id]
+            );
+            return;
         }
 
         // BR-19
@@ -530,12 +838,19 @@ export async function checkOut(id) {
         if (summary.payment_status !== 'lunas') {
             throw new ApiError(
                 409,
-                `Check-out ditolak karena masih ada sisa tagihan ${formatRupiah(summary.remaining_balance)}. Lakukan pelunasan terlebih dahulu.`
+                `Check-out ditolak karena masih ada sisa tagihan tervalidasi ${formatRupiah(summary.remaining_balance)}. Lakukan atau validasi pelunasan terlebih dahulu.`
             );
         }
 
         const rooms = await lockReservationRooms(client, id);
-        await client.query("UPDATE reservations SET status = 'selesai', updated_at = NOW() WHERE id = $1", [id]);
+        await client.query(
+            `UPDATE reservations
+             SET status = 'selesai',
+                 checkout_request_status = 'disetujui',
+                 updated_at = NOW()
+             WHERE id = $1`,
+            [id]
+        );
         await client.query(
             "UPDATE rooms SET status = 'tersedia', updated_at = NOW() WHERE id = ANY($1::bigint[])",
             [rooms.map((room) => room.id)]
@@ -545,7 +860,7 @@ export async function checkOut(id) {
 }
 
 // ---------------------------------------------------------------------------
-// FR-15: pembatalan (+ refund penuh jika sudah ada pembayaran)
+// FR-15: pembatalan (+ refund penuh jika sudah ada pembayaran tervalidasi)
 // ---------------------------------------------------------------------------
 
 export async function cancelReservation(id, user, body) {
@@ -556,6 +871,10 @@ export async function cancelReservation(id, user, body) {
 
     const refund = await withTransaction(async (client) => {
         const current = await lockReservation(client, id);
+        if (user.role === 'tamu' && current.guest_id !== user.guest_id) {
+            throw new ApiError(403, 'Anda hanya dapat membatalkan reservasi milik Anda sendiri.');
+        }
+
         if (current.status !== 'dipesan') {
             throw new ApiError(409, `Reservasi berstatus '${current.status}' tidak dapat dibatalkan. Hanya reservasi berstatus 'dipesan' yang dapat dibatalkan.`);
         }
@@ -578,6 +897,14 @@ export async function cancelReservation(id, user, body) {
                 notes: `Refund otomatis pembatalan reservasi ${current.reservation_code}`,
             });
         }
+
+        await client.query(
+            `UPDATE payments
+             SET validation_status = 'ditolak',
+                 validation_note = COALESCE(validation_note, 'Otomatis dibatalkan karena reservasi dibatalkan.')
+             WHERE reservation_id = $1 AND validation_status = 'menunggu'`,
+            [id]
+        );
 
         await client.query(
             `UPDATE reservations

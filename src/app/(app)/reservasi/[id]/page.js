@@ -18,7 +18,7 @@ import {
   TextareaInput,
   getFieldError,
 } from '@/components/ui/FormField';
-import { reservationsApi } from '@/lib/api/endpoints';
+import { paymentsApi, reservationsApi } from '@/lib/api/endpoints';
 import { extractFormErrors } from '@/lib/api/client';
 import {
   PAYMENT_METHOD_OPTIONS,
@@ -91,7 +91,7 @@ export default function ReservationDetailPage() {
   const handleCheckIn = async () => {
     setIsProcessing(true);
     try {
-      const res = await reservationsApi.checkIn(reservationId);
+      const res = await reservationsApi.checkIn(reservationId, { action: 'approve' });
       setReservation(res.data);
       setCheckInOpen(false);
       toast.success(res.message || 'Check-in berhasil.');
@@ -102,13 +102,65 @@ export default function ReservationDetailPage() {
     }
   };
 
+  const handleRejectCheckInRequest = async () => {
+    setIsProcessing(true);
+    try {
+      const res = await reservationsApi.checkIn(reservationId, { action: 'reject' });
+      setReservation(res.data);
+      toast.success(res.message || 'Permintaan check-in tamu ditolak.');
+    } catch (err) {
+      toast.error(extractFormErrors(err).message);
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
   const handleCheckOut = async () => {
     setIsProcessing(true);
     try {
-      const res = await reservationsApi.checkOut(reservationId);
+      const res = await reservationsApi.checkOut(reservationId, { action: 'approve' });
       setReservation(res.data);
       setCheckOutOpen(false);
       toast.success(res.message || 'Check-out berhasil.');
+    } catch (err) {
+      toast.error(extractFormErrors(err).message);
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  const handleRejectCheckOutRequest = async () => {
+    setIsProcessing(true);
+    try {
+      const res = await reservationsApi.checkOut(reservationId, { action: 'reject' });
+      setReservation(res.data);
+      toast.success(res.message || 'Permintaan check-out tamu ditolak.');
+    } catch (err) {
+      toast.error(extractFormErrors(err).message);
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  const handleValidateBooking = async (action) => {
+    setIsProcessing(true);
+    try {
+      const res = await reservationsApi.validateBooking(reservationId, { action });
+      setReservation(res.data);
+      toast.success(res.message || 'Status booking diperbarui.');
+    } catch (err) {
+      toast.error(extractFormErrors(err).message);
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  const handleValidatePayment = async (paymentId, action) => {
+    setIsProcessing(true);
+    try {
+      const res = await paymentsApi.validate(paymentId, { action });
+      toast.success(res.message || 'Validasi pembayaran berhasil.');
+      triggerReload();
     } catch (err) {
       toast.error(extractFormErrors(err).message);
     } finally {
@@ -208,22 +260,30 @@ export default function ReservationDetailPage() {
 
   const isBooked = reservation.status === 'dipesan';
   const isCheckedIn = reservation.status === 'check_in';
+  const isBookingPending = reservation.booking_validation_status === 'menunggu';
+  const isBookingApproved = reservation.booking_validation_status === 'disetujui';
   const canRecordPayment =
-    ['dipesan', 'check_in'].includes(reservation.status) && paymentStatus !== 'lunas';
-  const canEdit = isBooked;
+    ['dipesan', 'check_in'].includes(reservation.status) &&
+    reservation.booking_validation_status !== 'ditolak' &&
+    paymentStatus !== 'lunas';
+  const canEdit = isBooked && reservation.booking_validation_status !== 'ditolak';
   const canCancel = isBooked;
   const canPhysicalDelete = isAdmin && isBooked && payments.length === 0;
 
   // Guardrails Check-in & Check-out
   const roomsNotReady = rooms.filter((rm) => rm.room_status !== 'tersedia');
+  const checkInBlockedByValidation = !isBookingApproved;
   const checkInBlockedByPayment = paymentStatus === 'belum_bayar';
   const checkInBlockedByRoom = roomsNotReady.length > 0;
-  const canCheckIn = isBooked && !checkInBlockedByPayment && !checkInBlockedByRoom;
-  const checkInTooltip = checkInBlockedByPayment
-    ? 'Minimal pembayaran DP diperlukan sebelum check-in'
-    : checkInBlockedByRoom
-      ? `Kamar ${roomsNotReady.map((r) => `${r.room_number} (${r.room_status})`).join(', ')} belum siap`
-      : 'Proses check-in tamu';
+  const canCheckIn =
+    isBooked && !checkInBlockedByValidation && !checkInBlockedByPayment && !checkInBlockedByRoom;
+  const checkInTooltip = checkInBlockedByValidation
+    ? 'Booking kamar harus divalidasi dan disetujui terlebih dahulu'
+    : checkInBlockedByPayment
+      ? 'Minimal pembayaran DP tervalidasi diperlukan sebelum check-in'
+      : checkInBlockedByRoom
+        ? `Kamar ${roomsNotReady.map((r) => `${r.room_number} (${r.room_status})`).join(', ')} belum siap`
+        : 'Proses check-in tamu';
 
   const canCheckOut = isCheckedIn && paymentStatus === 'lunas';
   const checkOutTooltip =
@@ -318,14 +378,51 @@ export default function ReservationDetailPage() {
       ),
     },
     {
+      key: 'validation_status',
+      label: 'Validasi',
+      render: (row) => <StatusBadge type="payment_validation" value={row.validation_status} />,
+    },
+    {
       key: 'recorded_by_name',
-      label: 'Petugas',
+      label: 'Penginput',
       render: (row) => <span className="text-slate-700">{row.recorded_by_name}</span>,
     },
     {
       key: 'notes',
       label: 'Catatan',
-      render: (row) => <span className="text-xs text-slate-500">{row.notes || '-'}</span>,
+      render: (row) => (
+        <span className="text-xs text-slate-500">{row.validation_note || row.notes || '-'}</span>
+      ),
+    },
+    {
+      key: 'actions',
+      label: 'Aksi',
+      align: 'right',
+      render: (row) => {
+        if (row.transaction_type !== 'pembayaran' || row.validation_status !== 'menunggu') {
+          return <span className="text-xs text-slate-400">-</span>;
+        }
+        return (
+          <div className="flex items-center justify-end gap-1.5">
+            <button
+              type="button"
+              disabled={isProcessing}
+              onClick={() => handleValidatePayment(row.id, 'approve')}
+              className="rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+            >
+              Validasi
+            </button>
+            <button
+              type="button"
+              disabled={isProcessing}
+              onClick={() => handleValidatePayment(row.id, 'reject')}
+              className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-50"
+            >
+              Tolak
+            </button>
+          </div>
+        );
+      },
     },
   ];
 
@@ -336,6 +433,7 @@ export default function ReservationDetailPage() {
           <span className="flex flex-wrap items-center gap-3">
             <span className="font-mono">{reservation.reservation_code}</span>
             <StatusBadge type="reservation" value={reservation.status} />
+            <StatusBadge type="booking_validation" value={reservation.booking_validation_status} />
             <StatusBadge type="payment" value={paymentStatus} />
           </span>
         }
@@ -483,6 +581,87 @@ export default function ReservationDetailPage() {
           </div>
         </div>
 
+        {/* Banner Validasi Booking Tamu & Konfirmasi Check-in / Check-out */}
+        {isBooked && isBookingPending && (
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-900">
+            <span>
+              <strong>Booking Baru dari Tamu:</strong> Reservasi ini diajukan oleh akun tamu dan menunggu validasi resepsionis sebelum check-in dapat diproses.
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={isProcessing}
+                onClick={() => handleValidateBooking('approve')}
+                className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+              >
+                Setujui Booking
+              </button>
+              <button
+                type="button"
+                disabled={isProcessing}
+                onClick={() => handleValidateBooking('reject')}
+                className="rounded-lg border border-rose-300 bg-white px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-50"
+              >
+                Tolak Booking
+              </button>
+            </div>
+          </div>
+        )}
+
+        {isBooked && reservation.checkin_request_status === 'menunggu_validasi' && (
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-3 text-xs text-emerald-900">
+            <span>
+              <strong>Konfirmasi Check-in dari Tamu:</strong> Tamu telah mengirim konfirmasi check-in dan menunggu validasi resepsionis.
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={!canCheckIn || isProcessing}
+                title={checkInTooltip}
+                onClick={() => setCheckInOpen(true)}
+                className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+              >
+                Validasi Check-in
+              </button>
+              <button
+                type="button"
+                disabled={isProcessing}
+                onClick={handleRejectCheckInRequest}
+                className="rounded-lg border border-rose-300 bg-white px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-50"
+              >
+                Tolak Permintaan
+              </button>
+            </div>
+          </div>
+        )}
+
+        {isCheckedIn && reservation.checkout_request_status === 'menunggu_validasi' && (
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-indigo-300 bg-indigo-50 px-4 py-3 text-xs text-indigo-900">
+            <span>
+              <strong>Konfirmasi Check-out dari Tamu:</strong> Tamu telah mengirim konfirmasi check-out dan menunggu validasi resepsionis.
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={!canCheckOut || isProcessing}
+                title={checkOutTooltip}
+                onClick={() => setCheckOutOpen(true)}
+                className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+              >
+                Validasi Check-out
+              </button>
+              <button
+                type="button"
+                disabled={isProcessing}
+                onClick={handleRejectCheckOutRequest}
+                className="rounded-lg border border-rose-300 bg-white px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-50"
+              >
+                Tolak Permintaan
+              </button>
+            </div>
+          </div>
+        )}
+
         {/* Guardrail Info Banners */}
         {isBooked && checkInBlockedByPayment && (
           <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-800">
@@ -586,9 +765,15 @@ export default function ReservationDetailPage() {
               />
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-slate-600">Total Pembayaran Masuk</span>
+              <span className="text-slate-600">Total Pembayaran Tervalidasi</span>
               <CurrencyText amount={billing?.total_paid} className="text-emerald-700" />
             </div>
+            {Number(billing?.pending_payment_amount || 0) > 0 && (
+              <div className="flex items-center justify-between text-amber-700">
+                <span>Menunggu Validasi Resepsionis</span>
+                <CurrencyText amount={billing?.pending_payment_amount} className="font-semibold" />
+              </div>
+            )}
             <div className="flex items-center justify-between">
               <span className="text-slate-600">Total Refund</span>
               <CurrencyText amount={billing?.total_refunded} className="text-rose-600" />

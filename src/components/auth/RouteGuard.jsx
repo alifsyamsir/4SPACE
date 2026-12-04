@@ -31,7 +31,7 @@ export default function RouteGuard({ allowedRoles, children }) {
         deniedNotifiedRef.current = true;
         toast.error('Akses ditolak. Anda tidak memiliki izin untuk membuka halaman tersebut.');
       }
-      router.replace('/dashboard');
+      router.replace(user.role === 'tamu' ? '/portal-tamu' : '/dashboard');
     }
   }, [isLoading, user, allowedRoles, pathname, router, toast]);
 

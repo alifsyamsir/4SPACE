@@ -382,9 +382,14 @@ export default function GuestLandingClient({ initialData, initialError = '' }) {
   };
 
   // Ketika pengunjung guest ingin melakukan reservasi -> langsung diarahkan ke laman login
+  // Jika sudah login sebagai tamu -> ke /portal-tamu?tab=booking; jika staf -> ke /reservasi/baru
   const handleReservationClick = () => {
     if (isAuthenticated) {
-      router.push('/reservasi/baru');
+      if (user?.role === 'tamu') {
+        router.push('/portal-tamu?tab=booking');
+      } else {
+        router.push('/reservasi/baru');
+      }
       return;
     }
     router.push('/login?redirect=/reservasi/baru');
@@ -411,7 +416,13 @@ export default function GuestLandingClient({ initialData, initialError = '' }) {
     });
   }, [allRooms, selectedRoomTypeId, minCapacity]);
 
-  const reservationHref = isAuthenticated ? '/reservasi/baru' : '/login?redirect=/reservasi/baru';
+  const reservationHref = isAuthenticated
+    ? user?.role === 'tamu'
+      ? '/portal-tamu?tab=booking'
+      : '/reservasi/baru'
+    : '/login?redirect=/reservasi/baru';
+  const accountPortalHref = user?.role === 'tamu' ? '/portal-tamu' : '/dashboard';
+  const accountPortalLabel = user?.role === 'tamu' ? 'Portal Tamu' : 'Dashboard';
 
   const navLinks = [
     { href: '#tentang-hotel', label: 'Tentang Hotel' },
@@ -461,21 +472,27 @@ export default function GuestLandingClient({ initialData, initialError = '' }) {
             {isAuthenticated ? (
               <>
                 <Link
-                  href="/dashboard"
+                  href={accountPortalHref}
                   className="tactile-press hidden rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 sm:inline-flex"
                 >
-                  Dashboard
+                  {accountPortalLabel}
                 </Link>
                 <TactileActionButton
                   onClick={handleReservationClick}
                   className="px-3.5 py-2 text-xs sm:px-4 sm:text-sm"
                 >
-                  <span>Buat Reservasi</span>
+                  <span>{user?.role === 'tamu' ? 'Booking Kamar' : 'Buat Reservasi'}</span>
                   <IconArrowRight className="h-4 w-4" />
                 </TactileActionButton>
               </>
             ) : (
               <>
+                <Link
+                  href="/register"
+                  className="tactile-press hidden rounded-xl border border-stone-300 bg-stone-50 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-stone-100 lg:inline-flex"
+                >
+                  Daftar Tamu
+                </Link>
                 <Link
                   href="/login"
                   className="tactile-press hidden rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 sm:inline-flex"
@@ -519,12 +536,21 @@ export default function GuestLandingClient({ initialData, initialError = '' }) {
               ))}
               <div className="mt-2 flex gap-2 border-t border-stone-100 pt-3">
                 <Link
-                  href={isAuthenticated ? '/dashboard' : '/login'}
+                  href={isAuthenticated ? accountPortalHref : '/login'}
                   onClick={() => setMobileMenuOpen(false)}
                   className="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-center text-sm font-medium text-slate-700"
                 >
-                  {isAuthenticated ? 'Dashboard' : 'Login Petugas'}
+                  {isAuthenticated ? accountPortalLabel : 'Login'}
                 </Link>
+                {!isAuthenticated && (
+                  <Link
+                    href="/register"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex-1 rounded-xl border border-slate-300 bg-stone-50 px-3 py-2 text-center text-sm font-medium text-slate-700"
+                  >
+                    Daftar
+                  </Link>
+                )}
                 <Link
                   href={reservationHref}
                   onClick={() => setMobileMenuOpen(false)}

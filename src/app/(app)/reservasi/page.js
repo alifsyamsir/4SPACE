@@ -22,6 +22,7 @@ export default function ReservasiListPage() {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [paymentStatusFilter, setPaymentStatusFilter] = useState('');
+  const [bookingValidationFilter, setBookingValidationFilter] = useState('');
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
   const [page, setPage] = useState(1);
@@ -33,6 +34,7 @@ export default function ReservasiListPage() {
         search: search.trim() || undefined,
         status: statusFilter || undefined,
         payment_status: paymentStatusFilter || undefined,
+        booking_validation_status: bookingValidationFilter || undefined,
         date_from: dateFrom || undefined,
         date_to: dateTo || undefined,
         page,
@@ -45,7 +47,7 @@ export default function ReservasiListPage() {
     } finally {
       setIsLoading(false);
     }
-  }, [search, statusFilter, paymentStatusFilter, dateFrom, dateTo, page, toast]);
+  }, [search, statusFilter, paymentStatusFilter, bookingValidationFilter, dateFrom, dateTo, page, toast]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -58,6 +60,7 @@ export default function ReservasiListPage() {
     setSearch('');
     setStatusFilter('');
     setPaymentStatusFilter('');
+    setBookingValidationFilter('');
     setDateFrom('');
     setDateTo('');
     setPage(1);
@@ -147,8 +150,25 @@ export default function ReservasiListPage() {
     },
     {
       key: 'status',
-      label: 'Status',
-      render: (row) => <StatusBadge type="reservation" value={row.status} />,
+      label: 'Status & Validasi',
+      render: (row) => (
+        <div className="flex flex-col items-start gap-1">
+          <StatusBadge type="reservation" value={row.status} />
+          {row.booking_validation_status === 'menunggu' && (
+            <StatusBadge type="booking_validation" value="menunggu" />
+          )}
+          {row.checkin_request_status === 'menunggu_validasi' && (
+            <span className="inline-flex items-center rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800 ring-1 ring-inset ring-amber-600/20">
+              Konfirmasi Check-in
+            </span>
+          )}
+          {row.checkout_request_status === 'menunggu_validasi' && (
+            <span className="inline-flex items-center rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-medium text-indigo-800 ring-1 ring-inset ring-indigo-600/20">
+              Konfirmasi Check-out
+            </span>
+          )}
+        </div>
+      ),
     },
     {
       key: 'actions',
@@ -252,6 +272,24 @@ export default function ReservasiListPage() {
         </div>
 
         <div className="grid grid-cols-1 gap-3 border-t border-slate-100 pt-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div>
+            <label className="mb-1 block text-xs font-medium text-slate-500">
+              Validasi Booking
+            </label>
+            <SelectInput
+              name="booking_validation_filter"
+              value={bookingValidationFilter}
+              onChange={(e) => {
+                setBookingValidationFilter(e.target.value);
+                setPage(1);
+              }}
+            >
+              <option value="">Semua Validasi</option>
+              <option value="menunggu">Menunggu Validasi</option>
+              <option value="disetujui">Disetujui</option>
+              <option value="ditolak">Ditolak</option>
+            </SelectInput>
+          </div>
           <div>
             <label className="mb-1 block text-xs font-medium text-slate-500">
               Check-in Dari Tanggal

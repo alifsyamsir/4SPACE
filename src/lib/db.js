@@ -1,4 +1,5 @@
 import pg from 'pg';
+import { ensureSchemaReady } from './schemaReady.js';
 
 const { Pool, types } = pg;
 
@@ -19,12 +20,14 @@ if (process.env.NODE_ENV !== 'production') {
     globalForPg.__4spacePool = pool;
 }
 
-export function query(text, params) {
+export async function query(text, params) {
+    await ensureSchemaReady(pool);
     return pool.query(text, params);
 }
 
 // Menjalankan fn(client) di dalam satu transaksi: COMMIT jika sukses, ROLLBACK jika error.
 export async function withTransaction(fn) {
+    await ensureSchemaReady(pool);
     const client = await pool.connect();
     try {
         await client.query('BEGIN');

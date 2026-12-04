@@ -12,8 +12,103 @@
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   background-color: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
+}
+
+@keyframes hotelFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes hotelFloat {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(14px, -12px, 0) scale(1.06);
+  }
+}
+
+@keyframes hotelShimmer {
+  0% {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-18deg);
+  }
+}
+
+.animate-hotel-fade-up {
+  animation: hotelFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-hotel-float {
+  animation: hotelFloat 9s ease-in-out infinite alternate;
+}
+
+.animate-hotel-float-reverse {
+  animation: hotelFloat 11s ease-in-out infinite alternate-reverse;
+}
+
+.tactile-press {
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms ease,
+    border-color 180ms ease;
+}
+
+.tactile-press:active {
+  transform: translateY(1px) scale(0.975);
+}
+
+.tactile-shine {
+  position: relative;
+  overflow: hidden;
+}
+
+.tactile-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 -40%;
+  width: 38%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.28),
+    transparent
+  );
+  transform: translateX(-120%) skewX(-18deg);
+  pointer-events: none;
+}
+
+.tactile-shine:hover::after {
+  animation: hotelShimmer 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-hotel-fade-up,
+  .animate-hotel-float,
+  .animate-hotel-float-reverse {
+    animation: none !important;
+  }
+  .tactile-shine:hover::after {
+    animation: none !important;
+  }
 }

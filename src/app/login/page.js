@@ -1,6 +1,7 @@
 'use client';
 
 import { Suspense, useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/components/providers/AuthProvider';
 import { useToast } from '@/components/ui/ToastProvider';
@@ -88,6 +89,12 @@ function LoginForm() {
             </p>
           </div>
 
+          {redirectTarget.startsWith('/reservasi') && (
+            <div className="mb-5 rounded-lg border border-indigo-200 bg-indigo-50 px-3.5 py-2.5 text-sm text-indigo-800">
+              Untuk melakukan reservasi kamar, silakan masuk terlebih dahulu menggunakan akun yang terdaftar.
+            </div>
+          )}
+
           {formError && (
             <div
               role="alert"
@@ -165,10 +172,22 @@ function LoginForm() {
               {isSubmitting ? 'Memverifikasi...' : 'Masuk'}
             </button>
           </form>
+
+          <div className="mt-6 border-t border-slate-100 pt-5 text-center">
+            <p className="text-xs text-slate-500">
+              Belum memiliki akun? Jelajahi informasi hotel &amp; ketersediaan kamar dalam mode baca-saja.
+            </p>
+            <Link
+              href="/"
+              className="mt-2.5 inline-flex w-full items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+            >
+              Masuk sebagai Pengunjung (Guest)
+            </Link>
+          </div>
         </div>
 
         <p className="mt-6 text-center text-xs text-slate-400">
-          4SPACE Hospitality Management &middot; Akses Internal Petugas
+          4SPACE Hospitality Management &middot; Akses Internal &amp; Portal Guest
         </p>
       </div>
     </div>

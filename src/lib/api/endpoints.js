@@ -11,6 +11,11 @@ export const authApi = {
   me: (options = {}) => apiClient.get('/api/auth/me', options),
 };
 
+export const publicHotelApi = {
+  overview: (params) =>
+    apiClient.get('/api/public/hotel-overview', { params, skipAuthRedirect: true }),
+};
+
 export const dashboardApi = {
   get: () => apiClient.get('/api/dashboard'),
 };

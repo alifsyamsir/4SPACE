@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { COOKIE_NAME, verifySession } from '@/lib/token';
 
 // Jalur API yang boleh diakses tanpa login.
-const PUBLIC_API_PATHS = ['/api/auth/login', '/api/auth/logout'];
+const PUBLIC_API_PATHS = ['/api/auth/login', '/api/auth/logout', '/api/public/hotel-overview'];
 
 // Jalur API khusus Admin (route handler tetap memeriksa ulang peran).
 const ADMIN_API_PREFIXES = ['/api/users', '/api/reports'];

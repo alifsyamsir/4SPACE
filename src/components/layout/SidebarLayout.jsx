@@ -1,14 +1,14 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@/components/providers/AuthProvider';
+import BrandLogo from '@/components/ui/BrandLogo';
 import StatusBadge from '@/components/ui/StatusBadge';
 import { formatDateID, getTodayDateString } from '@/lib/format';
 import {
   IconBed,
-  IconBuilding,
   IconCalendarCheck,
   IconChartBar,
   IconCreditCard,
@@ -27,24 +27,24 @@ const NAV_GROUPS = [
     id: 'utama',
     label: 'Utama',
     items: [
-      { label: 'Dashboard', href: '/dashboard', icon: IconDashboard },
+      { label: 'Beranda', href: '/dashboard', icon: IconDashboard },
     ],
   },
   {
     id: 'operasional',
-    label: 'Operasional',
+    label: 'Front Desk',
     items: [
       { label: 'Reservasi', href: '/reservasi', icon: IconCalendarCheck },
-      { label: 'Cek Ketersediaan', href: '/ketersediaan', icon: IconSearchCalendar },
+      { label: 'Ketersediaan', href: '/ketersediaan', icon: IconSearchCalendar },
       { label: 'Pembayaran', href: '/pembayaran', icon: IconCreditCard },
-      { label: 'Data Tamu', href: '/tamu', icon: IconUsers },
+      { label: 'Tamu', href: '/tamu', icon: IconUsers },
     ],
   },
   {
     id: 'inventaris',
-    label: 'Inventaris',
+    label: 'Akomodasi',
     items: [
-      { label: 'Daftar Kamar', href: '/kamar', icon: IconBed },
+      { label: 'Kamar', href: '/kamar', icon: IconBed },
       { label: 'Tipe Kamar', href: '/tipe-kamar', icon: IconLayers },
     ],
   },
@@ -70,7 +70,7 @@ function getHeaderTitle(pathname) {
       if (isRouteActive(pathname, item.href)) return item.label;
     }
   }
-  return '4SPACE Operasional';
+  return '4SPACE';
 }
 
 export default function SidebarLayout({ children }) {
@@ -98,46 +98,52 @@ export default function SidebarLayout({ children }) {
     }
   };
 
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') setMobileOpen(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [mobileOpen]);
+
   const todayFormatted = formatDateID(getTodayDateString(), {
     shortMonth: false,
     withWeekday: true,
   });
 
   const sidebarContent = (
-    <div className="flex h-full flex-col bg-slate-900 text-slate-300">
+    <div className="sidebar-shell flex h-full min-h-0 flex-col border-r border-[#C4A46A]/25 bg-[#F2EEE4] text-[#1C2622]">
       {/* Brand */}
-      <div className="flex h-16 shrink-0 items-center justify-between border-b border-slate-800 px-5">
+      <div className="sidebar-brand flex shrink-0 items-center justify-between border-b border-[#C4A46A]/22">
         <Link
           href="/dashboard"
           onClick={() => setMobileOpen(false)}
-          className="flex items-center gap-3"
+          className="flex items-center rounded-sm transition-opacity duration-200 hover:opacity-80 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1B5140]"
         >
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-600 text-white shadow-sm">
-            <IconBuilding className="h-5 w-5" />
-          </div>
-          <div>
-            <span className="block text-base font-bold tracking-tight text-white">4SPACE</span>
-            <span className="block text-[11px] font-medium text-slate-400">Hospitality SaaS</span>
-          </div>
+          <BrandLogo size="sm" />
         </Link>
         <button
           type="button"
           onClick={() => setMobileOpen(false)}
           aria-label="Tutup menu navigasi"
-          className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden"
+          className="cursor-pointer rounded-lg p-1.5 text-[#52615B] transition hover:bg-[#1B5140]/8 hover:text-[#1B5140] lg:hidden"
         >
           <IconX className="h-5 w-5" />
         </button>
       </div>
 
-      {/* Navigation */}
-      <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-5" aria-label="Menu Utama">
+      {/* Navigation (non-scrollable, height-adaptive flex layout) */}
+      <nav
+        className="sidebar-nav flex min-h-0 flex-1 flex-col"
+        aria-label="Menu Utama"
+      >
         {visibleGroups.map((group) => (
           <div key={group.id}>
-            <p className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            <p className="sidebar-group-title font-semibold uppercase tracking-[0.14em] text-[#52615B]/80">
               {group.label}
             </p>
-            <ul className="space-y-1">
+            <ul className="sidebar-list">
               {group.items.map((item) => {
                 const Icon = item.icon;
                 const active = isRouteActive(pathname, item.href);
@@ -145,15 +151,30 @@ export default function SidebarLayout({ children }) {
                   <li key={item.href}>
                     <Link
                       href={item.href}
+                      aria-current={active ? 'page' : undefined}
                       onClick={() => setMobileOpen(false)}
-                      className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition ${
+                      className={`sidebar-link group/nav relative flex items-center rounded-lg font-medium transition-[background-color,color,box-shadow] duration-200 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B5140] ${
                         active
-                          ? 'bg-emerald-600 text-white shadow-xs'
-                          : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+                          ? 'bg-[#1B5140] text-[#F2EEE4] shadow-[0_8px_18px_-12px_rgba(27,81,64,0.55)]'
+                          : 'text-[#1C2622]/85 hover:bg-[#E6DFCE]/75 hover:text-[#1B5140]'
                       }`}
                     >
-                      <Icon className="h-5 w-5 shrink-0" />
-                      <span>{item.label}</span>
+                      {!active && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute left-0.5 top-1.5 bottom-1.5 w-[2.5px] origin-center scale-y-0 rounded-full bg-[#1B5140] transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/nav:scale-y-100"
+                        />
+                      )}
+                      <Icon
+                        className={`sidebar-icon shrink-0 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                          active
+                            ? 'text-[#DFC896]'
+                            : 'text-[#52615B] group-hover/nav:translate-x-0.5 group-hover/nav:text-[#1B5140]'
+                        }`}
+                      />
+                      <span className="truncate transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/nav:translate-x-0.5">
+                        {item.label}
+                      </span>
                     </Link>
                   </li>
                 );
@@ -164,13 +185,13 @@ export default function SidebarLayout({ children }) {
       </nav>
 
       {/* Footer User Info & Logout */}
-      <div className="shrink-0 border-t border-slate-800 p-4">
-        <div className="mb-3 flex items-center justify-between gap-2 rounded-lg bg-slate-800/70 px-3 py-2.5">
-          <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-white">
+      <div className="sidebar-footer shrink-0 border-t border-[#C4A46A]/22">
+        <div className="sidebar-profile flex items-center justify-between gap-2 rounded-lg border border-[#C4A46A]/25 bg-[#E9E3D3]/65">
+          <div className="sidebar-profile-text min-w-0">
+            <p className="sidebar-profile-name truncate font-semibold text-[#1B5140]">
               {user?.full_name || 'Petugas'}
             </p>
-            <p className="truncate font-mono text-xs text-slate-400">
+            <p className="sidebar-profile-user shrink-0 truncate font-mono text-[#52615B]">
               @{user?.username || '-'}
             </p>
           </div>
@@ -180,9 +201,9 @@ export default function SidebarLayout({ children }) {
           type="button"
           disabled={isLoggingOut}
           onClick={handleLogout}
-          className="flex w-full items-center justify-center gap-2 rounded-lg border border-slate-700 bg-slate-800/40 px-3 py-2 text-sm font-medium text-slate-300 transition hover:bg-rose-600/90 hover:border-rose-600 hover:text-white disabled:opacity-50"
+          className="btn-4space-secondary sidebar-logout group/logout w-full rounded-lg text-[#1C2622] hover:border-rose-300 hover:bg-rose-50 hover:text-rose-800"
         >
-          <IconLogout className="h-4 w-4" />
+          <IconLogout className="h-4 w-4 shrink-0 transition-transform duration-200 motion-safe:group-hover/logout:translate-x-0.5" />
           <span>{isLoggingOut ? 'Keluar...' : 'Keluar'}</span>
         </button>
       </div>
@@ -190,9 +211,9 @@ export default function SidebarLayout({ children }) {
   );
 
   return (
-    <div className="flex min-h-screen bg-slate-50">
-      {/* Desktop Sidebar (256px) */}
-      <aside className="hidden w-64 shrink-0 lg:fixed lg:inset-y-0 lg:left-0 lg:block">
+    <div className="flex min-h-screen bg-[#F8F5EE] text-[#1C2622]">
+      {/* Desktop Sidebar (256px, Fixed, Non-Scrollable) */}
+      <aside className="hidden h-dvh w-64 shrink-0 overflow-clip lg:fixed lg:inset-y-0 lg:left-0 lg:block">
         {sidebarContent}
       </aside>
 
@@ -200,10 +221,11 @@ export default function SidebarLayout({ children }) {
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-slate-900/60 backdrop-blur-[1px]"
+            className="fixed inset-0 bg-[#14201C]/45 backdrop-blur-[2px]"
             onClick={() => setMobileOpen(false)}
+            aria-hidden="true"
           />
-          <aside className="relative z-10 w-64 max-w-[80vw] shrink-0 shadow-2xl">
+          <aside className="relative z-10 flex h-dvh w-64 max-w-[82vw] shrink-0 flex-col overflow-clip shadow-[0_24px_48px_-16px_rgba(20,32,28,0.45)]">
             {sidebarContent}
           </aside>
         </div>
@@ -212,43 +234,32 @@ export default function SidebarLayout({ children }) {
       {/* Main Column */}
       <div className="flex min-w-0 flex-1 flex-col lg:pl-64">
         {/* Top Header (64px) */}
-        <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-6">
+        <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between border-b border-[#C4A46A]/22 bg-[#FCFBF8]/92 px-4 backdrop-blur-md sm:px-6">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
               aria-label="Buka menu navigasi"
-              className="rounded-lg border border-slate-200 p-2 text-slate-600 transition hover:bg-slate-50 lg:hidden"
+              className="btn-4space-secondary rounded-lg p-2 lg:hidden"
             >
               <IconMenu className="h-5 w-5" />
             </button>
             <div>
-              <p className="text-sm font-semibold text-slate-800">{getHeaderTitle(pathname)}</p>
-              <p className="hidden text-xs text-slate-500 sm:block">{todayFormatted}</p>
+              <p className="text-sm font-semibold text-[#1B5140]">{getHeaderTitle(pathname)}</p>
+              <p className="hidden text-xs text-[#52615B] sm:block">{todayFormatted}</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
-            <div className="hidden items-center gap-2 sm:flex">
-              <span className="text-sm font-medium text-slate-700">
-                {user?.full_name || 'Petugas'}
-              </span>
-              {user?.role && <StatusBadge type="role" value={user.role} />}
-            </div>
-            <button
-              type="button"
-              disabled={isLoggingOut}
-              onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50 disabled:opacity-50 lg:hidden"
-            >
-              <IconLogout className="h-4 w-4" />
-              <span>Keluar</span>
-            </button>
+          <div className="flex items-center gap-2">
+            <span className="hidden text-sm font-medium text-[#1C2622] sm:inline">
+              {user?.full_name || 'Petugas'}
+            </span>
+            {user?.role && <StatusBadge type="role" value={user.role} />}
           </div>
         </header>
 
         {/* Main Content Container */}
-        <main className="flex-1 bg-slate-50">
+        <main className="flex-1 bg-[#F8F5EE]">
           <div className="mx-auto w-full max-w-7xl p-4 sm:p-6">{children}</div>
         </main>
       </div>

@@ -29,7 +29,7 @@ export default function RouteGuard({ allowedRoles, children }) {
     if (allowedRoles && !allowedRoles.includes(user.role)) {
       if (!deniedNotifiedRef.current) {
         deniedNotifiedRef.current = true;
-        toast.error('Akses ditolak. Anda tidak memiliki izin untuk membuka halaman tersebut.');
+        toast.error('Halaman ini tidak tersedia untuk peran akun Anda.');
       }
       router.replace(user.role === 'tamu' ? '/portal-tamu' : '/dashboard');
     }
@@ -38,9 +38,9 @@ export default function RouteGuard({ allowedRoles, children }) {
   if (isLoading) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
-        <div className="flex flex-col items-center gap-3 text-slate-500">
-          <div className="h-8 w-8 animate-spin rounded-full border-3 border-slate-200 border-t-emerald-600" />
-          <p className="text-sm font-medium">Memuat sesi pengguna...</p>
+        <div className="flex flex-col items-center gap-3 text-[#52615B]">
+          <div className="h-8 w-8 animate-spin rounded-full border-3 border-[#E5DEC9] border-t-[#1B5140]" />
+          <p className="text-sm font-medium">Menyiapkan halaman Anda...</p>
         </div>
       </div>
     );

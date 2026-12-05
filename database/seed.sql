@@ -175,13 +175,13 @@ INSERT INTO guests (user_id, full_name, identity_number, phone, email, address)
 SELECT u.id, v.full_name, v.identity_number, v.phone, v.email, v.address
 FROM (
     VALUES
-        ('yuyu',    'yuyu gafar',       '9901010101900001', '081100000101', 'andi.saputra@example.test',    'Jl. Melati No. 10, Bandung'),
-        ('nita',    'Nita H.',          '9901010202920002', '081100000102', 'siti.rahma@example.test',      'Jl. Kenanga No. 22, Semarang'),
-        ('zahwa',   'Zahwa dwi putri',  '9901010303880003', '081100000103', 'bambang.nugroho@example.test', 'Jl. Diponegoro No. 5, Surabaya'),
-        ('nurhayu', 'Nurhayu Fiantika', '9901010404950004', '081100000104', 'citra.lestari@example.test',   'Jl. Malioboro No. 88, Yogyakarta'),
-        ('anita',   'Anita Aminarti',   '9901010505910005', '081100000105', 'eko.prasetyo@example.test',    'Jl. Ahmad Yani No. 17, Malang'),
-        ('alim',    'Alim Naufal',      '9901010606930006', '081100000106', 'dewi.anggraini@example.test',  'Jl. Sudirman No. 41, Jakarta'),
-        ('alif',    'Alif Syamsir',     '9901010707890007', '081100000107', 'fajar.hidayat@example.test',   'Jl. Gatot Subroto No. 9, Denpasar'),
+        ('yuyu',    'yuyu gafar',       '9901010101900001', '081100000101', 'yuyu@example.test',    'Jl. Melati No. 10, Bandung'),
+        ('nita',    'Nita H.',          '9901010202920002', '081100000102', 'nita@example.test',      'Jl. Kenanga No. 22, Semarang'),
+        ('zahwa',   'Zahwa dwi putri',  '9901010303880003', '081100000103', 'zahwa@example.test', 'Jl. Diponegoro No. 5, Surabaya'),
+        ('nurhayu', 'Nurhayu Fiantika', '9901010404950004', '081100000104', 'nurhayu@example.test',   'Jl. Malioboro No. 88, Yogyakarta'),
+        ('anita',   'Anita Aminarti',   '9901010505910005', '081100000105', 'anita@example.test',    'Jl. Ahmad Yani No. 17, Malang'),
+        ('alim',    'Alim Naufal',      '9901010606930006', '081100000106', 'alim@example.test',  'Jl. Sudirman No. 41, Jakarta'),
+        ('alif',    'Alif Syamsir',     '9901010707890007', '081100000107', 'alif@example.test',   'Jl. Gatot Subroto No. 9, Denpasar'),
         ('rayyan',  'Rayyan Izdihar',   '9901010808960008', '081100000108', NULL,                           NULL)
 ) AS v(username, full_name, identity_number, phone, email, address)
 JOIN users u ON u.username = v.username

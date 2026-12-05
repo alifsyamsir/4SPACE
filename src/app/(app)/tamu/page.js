@@ -166,12 +166,12 @@ export default function TamuPage() {
         <div>
           <Link
             href={`/tamu/${row.id}`}
-            className="font-semibold text-slate-800 transition hover:text-emerald-700"
+            className="font-semibold text-[#1C2622] transition hover:text-[#1B5140]"
           >
             {row.full_name}
           </Link>
           {row.address && (
-            <p className="mt-0.5 line-clamp-1 max-w-xs text-xs text-slate-500">{row.address}</p>
+            <p className="mt-0.5 line-clamp-1 max-w-xs text-xs text-[#52615B]">{row.address}</p>
           )}
         </div>
       ),
@@ -180,7 +180,7 @@ export default function TamuPage() {
       key: 'identity_number',
       label: 'NIK / No. Identitas',
       render: (row) => (
-        <span className="font-mono text-xs font-medium text-slate-700">
+        <span className="font-mono text-xs font-medium text-[#1C2622]">
           {row.identity_number}
         </span>
       ),
@@ -188,13 +188,13 @@ export default function TamuPage() {
     {
       key: 'phone',
       label: 'No. Telepon',
-      render: (row) => <span className="tabular-nums text-slate-700">{row.phone}</span>,
+      render: (row) => <span className="tabular-nums text-[#52615B]">{row.phone}</span>,
     },
     {
       key: 'email',
       label: 'Email',
       render: (row) => (
-        <span className="text-slate-600">{row.email || '-'}</span>
+        <span className="text-[#52615B]">{row.email || '-'}</span>
       ),
     },
     {
@@ -202,7 +202,7 @@ export default function TamuPage() {
       label: 'Total Reservasi',
       align: 'right',
       render: (row) => (
-        <span className="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium tabular-nums text-slate-700">
+        <span className="inline-flex items-center rounded-full bg-[#E9E3D3]/80 px-2.5 py-0.5 text-xs font-medium tabular-nums text-[#1C2622]">
           {row.reservation_count ?? 0} kali
         </span>
       ),
@@ -217,14 +217,14 @@ export default function TamuPage() {
           <div className="flex items-center justify-end gap-2">
             <Link
               href={`/tamu/${row.id}`}
-              className="rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1.5 text-xs font-medium text-indigo-700 transition hover:bg-indigo-100"
+              className="btn-4space-soft rounded-lg px-3 py-1.5 text-xs"
             >
               Detail
             </Link>
             <button
               type="button"
               onClick={() => openEditModal(row)}
-              className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
+              className="btn-4space-secondary rounded-lg px-3 py-1.5 text-xs"
             >
               Ubah
             </button>
@@ -237,10 +237,10 @@ export default function TamuPage() {
                   : 'Hapus data tamu'
               }
               onClick={() => setDeleteTarget(row)}
-              className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition ${
+              className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
                 hasReservations
-                  ? 'cursor-not-allowed border border-slate-200 bg-slate-100 text-slate-400'
-                  : 'border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100'
+                  ? 'cursor-not-allowed border border-[#C4A46A]/20 bg-[#E9E3D3]/70 text-[#52615B]/60'
+                  : 'btn-4space-danger-outline'
               }`}
             >
               Hapus
@@ -254,21 +254,21 @@ export default function TamuPage() {
   return (
     <div>
       <PageHeader
-        title="Manajemen Data Tamu"
-        subtitle="Catat profil tamu, nomor identitas unik, kontak, serta telusuri riwayat reservasi."
+        title="Tamu"
+        subtitle="Kelola profil tamu, informasi kontak, serta riwayat kunjungan di 4SPACE."
         actions={
           <button
             type="button"
             onClick={openCreateModal}
-            className="inline-flex items-center rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-emerald-700"
+            className="btn-4space-primary rounded-lg px-4 py-2 text-sm"
           >
-            + Tambah Tamu
+            Tambah Tamu
           </button>
         }
       />
 
       {/* Search & Page Limit Bar */}
-      <div className="mb-5 flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-xs sm:flex-row sm:items-center">
+      <div className="surface-4space mb-5 flex flex-col gap-3 rounded-xl p-4 sm:flex-row sm:items-center">
         <div className="flex-1">
           <input
             type="search"
@@ -277,8 +277,8 @@ export default function TamuPage() {
               setSearch(e.target.value);
               setPage(1);
             }}
-            placeholder="Cari nama tamu, NIK/nomor identitas, atau nomor telepon..."
-            className="block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
+            placeholder="Cari nama tamu, nomor identitas, atau nomor telepon..."
+            className="block w-full rounded-xl border border-[#C4A46A]/45 bg-[#FCFBF8] px-3.5 py-2 text-sm text-[#1C2622] placeholder:text-[#52615B]/60 focus:border-[#1B5140] focus:outline-none focus:ring-2 focus:ring-[#1B5140]/18"
           />
         </div>
         <div className="w-full sm:w-44">
@@ -290,18 +290,19 @@ export default function TamuPage() {
               setPage(1);
             }}
           >
-            <option value={10}>10 data / halaman</option>
-            <option value={20}>20 data / halaman</option>
-            <option value={50}>50 data / halaman</option>
+            <option value={10}>10 tamu / halaman</option>
+            <option value={20}>20 tamu / halaman</option>
+            <option value={50}>50 tamu / halaman</option>
           </SelectInput>
         </div>
       </div>
 
       <DataTable
+        tableLabel="Daftar tamu hotel"
         columns={columns}
         data={guests}
         isLoading={isLoading}
-        emptyMessage="Tidak ada data tamu yang cocok dengan pencarian."
+        emptyMessage="Belum ada profil tamu yang sesuai dengan pencarian Anda."
         pagination={pagination}
         onPageChange={(nextPage) => setPage(nextPage)}
       />
@@ -310,13 +311,13 @@ export default function TamuPage() {
       <Modal
         open={modalOpen}
         title={editingItem ? `Ubah Profil Tamu: ${editingItem.full_name}` : 'Tambah Tamu Baru'}
-        subtitle="Pastikan nomor identitas (KTP/SIM/Paspor) unik dan akurat."
+        subtitle="Masukkan identitas dan kontak tamu sesuai dokumen resmi (KTP, SIM, atau Paspor)."
         onClose={closeModal}
       >
         {formError && (
           <div
             role="alert"
-            className="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700"
+            className="mb-4 rounded-lg border border-rose-300/60 bg-rose-50/90 px-3.5 py-2.5 text-sm text-rose-900"
           >
             {formError}
           </div>
@@ -412,19 +413,19 @@ export default function TamuPage() {
             </FormField>
           </div>
 
-          <div className="mt-6 flex justify-end gap-2.5 border-t border-slate-100 pt-4">
+          <div className="mt-6 flex justify-end gap-2.5 border-t border-[#C4A46A]/20 pt-4">
             <button
               type="button"
               disabled={isSubmitting}
               onClick={closeModal}
-              className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+              className="btn-4space-secondary px-4 py-2 text-sm disabled:opacity-50"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-60"
+              className="btn-4space-primary px-4 py-2 text-sm disabled:opacity-60"
             >
               {isSubmitting ? 'Menyimpan...' : editingItem ? 'Simpan Perubahan' : 'Simpan Tamu'}
             </button>
@@ -436,7 +437,7 @@ export default function TamuPage() {
       <ConfirmDialog
         open={Boolean(deleteTarget)}
         title={`Hapus Data Tamu "${deleteTarget?.full_name}"?`}
-        description="Data tamu yang belum memiliki reservasi akan dihapus permanen dari sistem."
+        description="Profil tamu yang belum memiliki catatan reservasi akan dihapus permanen."
         variant="danger"
         confirmLabel="Ya, Hapus Tamu"
         isLoading={isDeleting}

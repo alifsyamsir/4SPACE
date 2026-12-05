@@ -59,7 +59,7 @@ export function AuthProvider({ children }) {
       setUser(null);
       if (pathname !== '/login' && !authRedirectingRef.current) {
         authRedirectingRef.current = true;
-        toast.error(err?.message || 'Sesi Anda telah berakhir. Silakan login kembali.');
+        toast.error(err?.message || 'Sesi masuk Anda telah berakhir. Silakan masuk kembali.');
         router.replace(`/login?redirect=${encodeURIComponent(pathname || '/dashboard')}`);
         setTimeout(() => {
           authRedirectingRef.current = false;
@@ -68,7 +68,7 @@ export function AuthProvider({ children }) {
     });
 
     setForbiddenHandler((err) => {
-      toast.error(err?.message || 'Anda tidak memiliki akses untuk melakukan aksi ini.');
+      toast.error(err?.message || 'Anda tidak memiliki izin untuk melakukan tindakan ini.');
     });
 
     return () => {
@@ -96,7 +96,7 @@ export function AuthProvider({ children }) {
       await authApi.logout();
     } finally {
       setUser(null);
-      toast.success('Anda telah keluar dari sistem.');
+      toast.success('Anda berhasil keluar dari akun.');
       router.replace('/login');
     }
   }, [router, toast]);

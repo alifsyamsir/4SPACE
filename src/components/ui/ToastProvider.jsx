@@ -6,10 +6,10 @@ import { IconX } from '@/components/icons';
 const ToastContext = createContext(null);
 
 const VARIANT_STYLES = {
-  success: 'border-emerald-200 bg-emerald-50 text-emerald-800',
+  success: 'border-[#1B5140]/30 bg-[#F8F5EE] text-[#1B5140]',
   error: 'border-rose-200 bg-rose-50 text-rose-800',
-  warning: 'border-amber-200 bg-amber-50 text-amber-800',
-  info: 'border-indigo-200 bg-indigo-50 text-indigo-800',
+  warning: 'border-[#C4A46A]/45 bg-[#F2EEE4] text-[#7C5A21]',
+  info: 'border-[#C4A46A]/35 bg-[#FCFBF8] text-[#1C2622]',
 };
 
 let toastSeq = 0;

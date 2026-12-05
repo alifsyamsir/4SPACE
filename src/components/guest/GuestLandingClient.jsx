@@ -1,95 +1,66 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/components/providers/AuthProvider';
+import BrandLogo from '@/components/ui/BrandLogo';
 import StatusBadge from '@/components/ui/StatusBadge';
-import {
-  HotelSpotlightCard,
-  RevealOnScroll,
-  TactileActionButton,
-} from '@/components/guest/HotelSpotlightCard';
+import RoomDetailDialog from '@/components/guest/RoomDetailDialog';
 import { publicHotelApi } from '@/lib/api/endpoints';
 import { extractFormErrors } from '@/lib/api/client';
 import {
-  formatDateID,
   formatDateRangeID,
   formatDateTimeID,
   formatRupiah,
   getTodayDateString,
 } from '@/lib/format';
 import {
-  IconBed,
-  IconBuilding,
-  IconCalendarCheck,
-  IconLayers,
   IconMenu,
-  IconSearchCalendar,
-  IconUsers,
   IconX,
 } from '@/components/icons';
 
 const POLL_INTERVAL_MS = 10000;
 
+const NAV_LINKS = [
+  { id: 'beranda', href: '#beranda', label: 'Beranda' },
+  { id: 'tentang-hotel', href: '#tentang-hotel', label: 'Tentang' },
+  { id: 'tipe-kamar', href: '#tipe-kamar', label: 'Kamar' },
+  { id: 'kontak', href: '#kontak', label: 'Kontak' },
+];
+
 function addDays(dateStr, delta) {
   if (!dateStr) return '';
   const [y, m, d] = dateStr.split('-').map(Number);
   const dt = new Date(Date.UTC(y, m - 1, d + delta));
-  return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
+  return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(
+    dt.getUTCDate()
+  ).padStart(2, '0')}`;
 }
 
-function getRoomTierTheme(name = '') {
-  const lower = name.toLowerCase();
-  if (lower.includes('family') || lower.includes('suite')) {
-    return {
-      tierLabel: 'Signature Suite',
-      gradient: 'from-amber-500/15 via-emerald-500/10 to-slate-900/5',
-      accentText: 'text-amber-700',
-      badgeClass: 'bg-amber-50 text-amber-800 ring-amber-600/20',
-      barClass: 'bg-amber-500',
-      spotlight: 'rgba(245, 158, 11, 0.16)',
-      variant: 'warm',
-    };
-  }
-  if (lower.includes('deluxe')) {
-    return {
-      tierLabel: 'Premier Comfort',
-      gradient: 'from-emerald-500/15 via-teal-500/10 to-transparent',
-      accentText: 'text-emerald-700',
-      badgeClass: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
-      barClass: 'bg-emerald-600',
-      spotlight: 'rgba(16, 185, 129, 0.16)',
-      variant: 'light',
-    };
-  }
-  if (lower.includes('superior')) {
-    return {
-      tierLabel: 'Executive Stay',
-      gradient: 'from-indigo-500/15 via-slate-500/10 to-transparent',
-      accentText: 'text-indigo-700',
-      badgeClass: 'bg-indigo-50 text-indigo-700 ring-indigo-600/20',
-      barClass: 'bg-indigo-600',
-      spotlight: 'rgba(99, 102, 241, 0.15)',
-      variant: 'light',
-    };
-  }
-  return {
-    tierLabel: 'Essential Cozy',
-    gradient: 'from-slate-500/10 via-emerald-500/10 to-transparent',
-    accentText: 'text-slate-700',
-    badgeClass: 'bg-slate-100 text-slate-700 ring-slate-500/20',
-    barClass: 'bg-emerald-600',
-    spotlight: 'rgba(16, 185, 129, 0.13)',
-    variant: 'light',
-  };
+function getRoomTypeImage(name = '') {
+  const lower = String(name).toLowerCase();
+  if (lower.includes('family') || lower.includes('suite')) return '/familysuite.png';
+  if (lower.includes('deluxe')) return '/deluxe.png';
+  if (lower.includes('superior')) return '/superior.png';
+  return '/standard.png';
 }
 
-function getInitials(name = '') {
-  const parts = String(name).trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return 'TM';
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+function IconChevronDown({ className = 'h-4 w-4' }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  );
+}
+
+function IconArrowRight({ className = 'h-4 w-4' }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M5 12h14M13 5l7 7-7 7" />
+    </svg>
+  );
 }
 
 function IconClock({ className = 'h-4 w-4' }) {
@@ -118,6 +89,15 @@ function IconPhone({ className = 'h-4 w-4' }) {
   );
 }
 
+function IconMail({ className = 'h-4 w-4' }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="2" y="4" width="20" height="16" rx="2" />
+      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+    </svg>
+  );
+}
+
 function IconRefresh({ className = 'h-4 w-4' }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
@@ -126,130 +106,6 @@ function IconRefresh({ className = 'h-4 w-4' }) {
       <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
       <path d="M16 16h5v5" />
     </svg>
-  );
-}
-
-function IconArrowRight({ className = 'h-4 w-4' }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M5 12h14M13 5l7 7-7 7" />
-    </svg>
-  );
-}
-
-function IconLock({ className = 'h-4 w-4' }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-      <rect x="3" y="11" width="18" height="11" rx="2" />
-      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-    </svg>
-  );
-}
-
-function IconKeycard({ className = 'h-4 w-4' }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-      <rect x="3" y="5" width="18" height="14" rx="2.5" />
-      <path d="M3 10h18" />
-      <circle cx="8" cy="14.5" r="1.25" />
-      <path d="M12 14.5h5" />
-    </svg>
-  );
-}
-
-function FacilityIcon({ index }) {
-  const icons = [
-    // Wi-Fi
-    <svg key="wifi" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M5 12.55a11 11 0 0 1 14.08 0" />
-      <path d="M1.42 9a16 16 0 0 1 21.16 0" />
-      <path d="M8.53 16.11a6 6 0 0 1 6.95 0" />
-      <circle cx="12" cy="19.5" r="1" fill="currentColor" />
-    </svg>,
-    // Concierge 24 Jam
-    <svg key="bell" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M3 18h18" />
-      <path d="M5 18a7 7 0 0 1 14 0" />
-      <path d="M12 7v4M10 7h4" />
-    </svg>,
-    // Parkir
-    <svg key="shield" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
-      <path d="m9 12 2 2 4-4" />
-    </svg>,
-    // AC & Air Panas
-    <svg key="spark" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1" />
-      <circle cx="12" cy="12" r="3.5" />
-    </svg>,
-    // Lounge / Kerja
-    <svg key="lounge" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-      <rect x="3" y="4" width="18" height="12" rx="2" />
-      <path d="M2 20h20M8 16v4m8-4v4" />
-    </svg>,
-    // Housekeeping
-    <svg key="clean" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M12 2l2.4 5.6L20 10l-5.6 2.4L12 18l-2.4-5.6L4 10l5.6-2.4Z" />
-    </svg>,
-  ];
-  return icons[index % icons.length];
-}
-
-function OccupancyGauge({ occupied, available, maintenance, total }) {
-  const active = occupied + available;
-  const pct = active > 0 ? Math.round((occupied / active) * 100) : 0;
-  const radius = 34;
-  const circumference = 2 * Math.PI * radius;
-  const dashOffset = circumference - (pct / 100) * circumference;
-
-  return (
-    <div className="flex items-center gap-4 rounded-xl border border-slate-700/70 bg-slate-950/60 p-3.5">
-      <div className="relative h-20 w-20 shrink-0">
-        <svg viewBox="0 0 84 84" className="h-full w-full -rotate-90">
-          <circle cx="42" cy="42" r={radius} fill="none" stroke="rgba(148,163,184,0.18)" strokeWidth="7" />
-          <circle
-            cx="42"
-            cy="42"
-            r={radius}
-            fill="none"
-            stroke="#10B981"
-            strokeWidth="7"
-            strokeLinecap="round"
-            strokeDasharray={circumference}
-            strokeDashoffset={dashOffset}
-            className="transition-all duration-700 ease-out"
-          />
-        </svg>
-        <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-base font-bold tabular-nums text-white">{pct}%</span>
-          <span className="text-[9px] uppercase tracking-wider text-slate-400">Terisi</span>
-        </div>
-      </div>
-
-      <div className="min-w-0 flex-1 space-y-1.5 text-xs">
-        <div className="flex items-center justify-between text-slate-300">
-          <span className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-emerald-400" />
-            Siap Huni
-          </span>
-          <span className="font-semibold tabular-nums text-white">{available} unit</span>
-        </div>
-        <div className="flex items-center justify-between text-slate-300">
-          <span className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-blue-400" />
-            Terisi Tamu
-          </span>
-          <span className="font-semibold tabular-nums text-white">{occupied} unit</span>
-        </div>
-        <div className="flex items-center justify-between text-slate-400">
-          <span className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-amber-400" />
-            Perawatan
-          </span>
-          <span className="tabular-nums">{maintenance} / {total}</span>
-        </div>
-      </div>
-    </div>
   );
 }
 
@@ -263,6 +119,15 @@ export default function GuestLandingClient({ initialData, initialError = '' }) {
   const [loadError, setLoadError] = useState(initialError);
   const [roomViewTab, setRoomViewTab] = useState('available'); // 'available' | 'all'
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [activeNav, setActiveNav] = useState('beranda');
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [galleryIndex, setGalleryIndex] = useState(null);
+  const [activeFacilityIdx, setActiveFacilityIdx] = useState(null);
+  const [activePresetNights, setActivePresetNights] = useState(null);
+  const [filterActionType, setFilterActionType] = useState(null);
+
+  const tabAvailableRef = useRef(null);
+  const tabAllRef = useRef(null);
 
   // Filter ketersediaan read-only untuk pengunjung
   const [checkInDate, setCheckInDate] = useState('');
@@ -275,8 +140,11 @@ export default function GuestLandingClient({ initialData, initialError = '' }) {
   const todayStr = data?.today || getTodayDateString();
 
   const fetchOverview = useCallback(
-    async (paramsToUse, { silent = false } = {}) => {
-      if (!silent) setIsRefreshing(true);
+    async (paramsToUse, { silent = false, action = null } = {}) => {
+      if (!silent) {
+        setIsRefreshing(true);
+        setFilterActionType(action);
+      }
       try {
         const res = await publicHotelApi.overview(paramsToUse);
         setData(res.data);
@@ -293,7 +161,10 @@ export default function GuestLandingClient({ initialData, initialError = '' }) {
         }
         if (!data) setLoadError(parsed.message);
       } finally {
-        if (!silent) setIsRefreshing(false);
+        if (!silent) {
+          setIsRefreshing(false);
+          setFilterActionType(null);
+        }
       }
     },
     [data]
@@ -310,17 +181,104 @@ export default function GuestLandingClient({ initialData, initialError = '' }) {
     return () => clearInterval(intervalId);
   }, [activeParams, fetchOverview]);
 
+  // Adaptasi elevasi navbar saat pengguna menggulir halaman
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onScroll = () => {
+      setIsScrolled(window.scrollY > 36);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  // Tutup drawer navigasi seluler dengan Escape
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [mobileMenuOpen]);
+
+  // Fallback scroll reveal ringan bagi browser tanpa CSS animation-timeline: view()
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof IntersectionObserver === 'undefined') return;
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const supportsViewTimeline =
+      typeof CSS !== 'undefined' &&
+      typeof CSS.supports === 'function' &&
+      CSS.supports('(animation-timeline: view()) and (animation-range: entry)');
+    if (prefersReduced || supportsViewTimeline) return;
+
+    const elements = Array.from(document.querySelectorAll('.hotel-scroll-reveal'));
+    const targets = elements.filter((el) => el.getBoundingClientRect().top > window.innerHeight * 0.9);
+    targets.forEach((el) => {
+      el.dataset.reveal = 'pending';
+    });
+
+    if (targets.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.dataset.reveal = 'visible';
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08, rootMargin: '0px 0px -30px 0px' }
+    );
+
+    targets.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
+
+  // Sinkronisasi garis bawah menu aktif pada navbar sesuai section yang terlihat
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof IntersectionObserver === 'undefined') return;
+    const sectionIds = ['beranda', 'tentang-hotel', 'tipe-kamar', 'kamar-tersedia', 'kontak'];
+    const mapToNav = {
+      beranda: 'beranda',
+      'tentang-hotel': 'tentang-hotel',
+      'tipe-kamar': 'tipe-kamar',
+      'kamar-tersedia': 'tipe-kamar',
+      kontak: 'kontak',
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]?.target?.id && mapToNav[visible[0].target.id]) {
+          setActiveNav(mapToNav[visible[0].target.id]);
+        }
+      },
+      { rootMargin: '-25% 0px -55% 0px', threshold: [0.1, 0.35, 0.6] }
+    );
+
+    sectionIds.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+
+    return () => observer.disconnect();
+  }, []);
+
   const handleApplyFilter = async (e) => {
     e.preventDefault();
     setFilterError('');
 
     if ((checkInDate && !checkOutDate) || (!checkInDate && checkOutDate)) {
-      setFilterError('Lengkapi tanggal check-in dan check-out untuk mengecek ketersediaan tanggal.');
+      setFilterError('Pilih tanggal check-in dan check-out terlebih dahulu.');
       return;
     }
 
     if (checkInDate && checkOutDate && checkOutDate <= checkInDate) {
-      setFilterError('Tanggal check-out harus setelah tanggal check-in (minimal 1 malam).');
+      setFilterError('Tanggal check-out harus lebih lambat dari tanggal check-in (minimal 1 malam).');
       return;
     }
 
@@ -334,7 +292,7 @@ export default function GuestLandingClient({ initialData, initialError = '' }) {
 
     setActiveParams(nextParams);
     setRoomViewTab('available');
-    await fetchOverview(nextParams);
+    await fetchOverview(nextParams, { action: 'search' });
   };
 
   const handleQuickPreset = async (nights) => {
@@ -342,6 +300,7 @@ export default function GuestLandingClient({ initialData, initialError = '' }) {
     const end = addDays(todayStr, nights);
     setCheckInDate(start);
     setCheckOutDate(end);
+    setActivePresetNights(nights);
     const nextParams = {
       check_in_date: start,
       check_out_date: end,
@@ -350,11 +309,12 @@ export default function GuestLandingClient({ initialData, initialError = '' }) {
     };
     setActiveParams(nextParams);
     setRoomViewTab('available');
-    await fetchOverview(nextParams);
+    await fetchOverview(nextParams, { action: 'preset' });
   };
 
-  const handleInspectRoomType = async (roomTypeId) => {
+  const handleFilterByRoomType = async (roomTypeId) => {
     const idStr = String(roomTypeId);
+    setGalleryIndex(null);
     setSelectedRoomTypeId(idStr);
     const nextParams = {
       ...(checkInDate && checkOutDate
@@ -365,7 +325,7 @@ export default function GuestLandingClient({ initialData, initialError = '' }) {
     };
     setActiveParams(nextParams);
     setRoomViewTab('available');
-    await fetchOverview(nextParams);
+    await fetchOverview(nextParams, { action: 'search' });
     if (typeof document !== 'undefined') {
       document.getElementById('kamar-tersedia')?.scrollIntoView({ behavior: 'smooth' });
     }
@@ -377,12 +337,25 @@ export default function GuestLandingClient({ initialData, initialError = '' }) {
     setSelectedRoomTypeId('');
     setMinCapacity('');
     setFilterError('');
+    setActivePresetNights(null);
     setActiveParams({});
-    await fetchOverview({});
+    await fetchOverview({}, { action: 'refresh' });
   };
 
-  // Ketika pengunjung guest ingin melakukan reservasi -> langsung diarahkan ke laman login
-  // Jika sudah login sebagai tamu -> ke /portal-tamu?tab=booking; jika staf -> ke /reservasi/baru
+  const handleTabKeyDown = (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      if (roomViewTab === 'available') {
+        setRoomViewTab('all');
+        tabAllRef.current?.focus();
+      } else {
+        setRoomViewTab('available');
+        tabAvailableRef.current?.focus();
+      }
+    }
+  };
+
+  // Arahkan tombol Reservasi sesuai status login dan role
   const handleReservationClick = () => {
     if (isAuthenticated) {
       if (user?.role === 'tamu') {
@@ -400,7 +373,6 @@ export default function GuestLandingClient({ initialData, initialError = '' }) {
   const roomTypes = useMemo(() => data?.room_types || [], [data?.room_types]);
   const availableRooms = useMemo(() => data?.available_rooms || [], [data?.available_rooms]);
   const allRooms = useMemo(() => data?.all_rooms || [], [data?.all_rooms]);
-  const currentGuests = useMemo(() => data?.current_guests || [], [data?.current_guests]);
   const isDateFiltered = data?.filter?.mode === 'date_range';
   const nightsCount = data?.filter?.nights;
 
@@ -416,618 +388,537 @@ export default function GuestLandingClient({ initialData, initialError = '' }) {
     });
   }, [allRooms, selectedRoomTypeId, minCapacity]);
 
-  const reservationHref = isAuthenticated
-    ? user?.role === 'tamu'
-      ? '/portal-tamu?tab=booking'
-      : '/reservasi/baru'
-    : '/login?redirect=/reservasi/baru';
   const accountPortalHref = user?.role === 'tamu' ? '/portal-tamu' : '/dashboard';
   const accountPortalLabel = user?.role === 'tamu' ? 'Portal Tamu' : 'Dashboard';
 
-  const navLinks = [
-    { href: '#tentang-hotel', label: 'Tentang Hotel' },
-    { href: '#tipe-kamar', label: 'Tipe Kamar' },
-    { href: '#kamar-tersedia', label: 'Kamar Tersedia' },
-    { href: '#tamu-saat-ini', label: 'Tamu Aktif' },
-  ];
-
   return (
-    <div className="min-h-screen bg-[#F7F6F2] pb-20 text-slate-800 md:pb-0">
-      {/* Top Navbar */}
-      <header className="sticky top-0 z-40 border-b border-stone-200/80 bg-white/90 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 text-emerald-400 shadow-sm ring-1 ring-slate-800">
-              <IconBuilding className="h-5 w-5" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-base font-bold tracking-tight text-slate-900 sm:text-lg">
-                  4SPACE
-                </span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-600/20">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                  {isAuthenticated ? `${user?.role}` : 'Guest · Read-Only'}
-                </span>
-              </div>
-              <p className="hidden text-xs text-slate-500 sm:block">
-                Boutique Hotel &amp; Homestay · Live Availability
-              </p>
-            </div>
-          </div>
-
-          <nav className="hidden items-center gap-1 md:flex">
-            {navLinks.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                className="rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-stone-100 hover:text-slate-900"
-              >
-                {item.label}
-              </a>
-            ))}
-          </nav>
-
-          <div className="flex items-center gap-2">
-            {isAuthenticated ? (
-              <>
-                <Link
-                  href={accountPortalHref}
-                  className="tactile-press hidden rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 sm:inline-flex"
-                >
-                  {accountPortalLabel}
-                </Link>
-                <TactileActionButton
-                  onClick={handleReservationClick}
-                  className="px-3.5 py-2 text-xs sm:px-4 sm:text-sm"
-                >
-                  <span>{user?.role === 'tamu' ? 'Booking Kamar' : 'Buat Reservasi'}</span>
-                  <IconArrowRight className="h-4 w-4" />
-                </TactileActionButton>
-              </>
-            ) : (
-              <>
-                <Link
-                  href="/register"
-                  className="tactile-press hidden rounded-xl border border-stone-300 bg-stone-50 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-stone-100 lg:inline-flex"
-                >
-                  Daftar Tamu
-                </Link>
-                <Link
-                  href="/login"
-                  className="tactile-press hidden rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 sm:inline-flex"
-                >
-                  Login
-                </Link>
-                <TactileActionButton
-                  onClick={handleReservationClick}
-                  className="px-3.5 py-2 text-xs sm:px-4 sm:text-sm"
-                >
-                  <span>Reservasi</span>
-                  <IconArrowRight className="h-4 w-4" />
-                </TactileActionButton>
-              </>
-            )}
-
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen((prev) => !prev)}
-              aria-label="Menu navigasi"
-              className="tactile-press inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 md:hidden"
+    <div className="min-h-screen bg-[#F2EEE4] text-[#1C2622]">
+      {/* Floating Navbar  */}
+      <header
+        className={`fixed inset-x-0 z-40 px-4 transition-[top] duration-300 ease-out sm:px-8 lg:px-12 ${
+          isScrolled ? 'top-2 sm:top-2.5' : 'top-4 sm:top-5'
+        }`}
+      >
+        <div
+          className={`mx-auto max-w-[1220px] rounded-[2px] border transition-[background-color,border-color,box-shadow,backdrop-filter] duration-300 ease-out ${
+            isScrolled
+              ? 'border-[#C4A46A]/25 bg-[#F2EEE4]/95 shadow-[0_14px_32px_-16px_rgba(27,81,64,0.24)] backdrop-blur-md'
+              : 'border-transparent bg-[#F2EEE4] shadow-[0_6px_24px_-12px_rgba(27,81,64,0.18)]'
+          }`}
+        >
+          <div
+            className={`flex items-center justify-between gap-4 px-5 transition-[height] duration-300 ease-out sm:px-9 ${
+              isScrolled ? 'h-[56px] sm:h-[60px]' : 'h-[64px] sm:h-[68px]'
+            }`}
+          >
+            <a
+              href="#beranda"
+              aria-label="Beranda 4SPACE Hotel"
+              onClick={() => setActiveNav('beranda')}
+              className="flex items-center rounded-sm transition-opacity duration-200 hover:opacity-80 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1B5140]"
             >
-              {mobileMenuOpen ? <IconX className="h-5 w-5" /> : <IconMenu className="h-5 w-5" />}
-            </button>
-          </div>
-        </div>
+              <BrandLogo size="sm" />
+            </a>
 
-        {/* Mobile Dropdown Drawer */}
-        {mobileMenuOpen && (
-          <div className="border-t border-stone-200 bg-white px-4 py-3 md:hidden">
-            <nav className="grid gap-1">
-              {navLinks.map((item) => (
-                <a
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-stone-100"
-                >
-                  {item.label}
-                </a>
-              ))}
-              <div className="mt-2 flex gap-2 border-t border-stone-100 pt-3">
-                <Link
-                  href={isAuthenticated ? accountPortalHref : '/login'}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-center text-sm font-medium text-slate-700"
-                >
-                  {isAuthenticated ? accountPortalLabel : 'Login'}
-                </Link>
-                {!isAuthenticated && (
+            <div className="hidden items-center gap-8 md:flex lg:gap-10">
+              <nav aria-label="Navigasi utama" className="flex items-center gap-7 lg:gap-9">
+                {NAV_LINKS.map((item) => {
+                  const isActive = activeNav === item.id;
+                  return (
+                    <a
+                      key={item.id}
+                      href={item.href}
+                      onClick={() => setActiveNav(item.id)}
+                      aria-current={isActive ? 'location' : undefined}
+                      className={`group/nav relative py-1.5 text-[15px] font-medium transition-colors duration-200 ${
+                        isActive
+                          ? 'text-[#1B5140]'
+                          : 'text-[#1C2622]/85 hover:text-[#1B5140]'
+                      }`}
+                    >
+                      {item.label}
+                      <span
+                        aria-hidden="true"
+                        className={`absolute inset-x-0 -bottom-0.5 h-[1.5px] origin-left bg-[#1B5140] transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                          isActive
+                            ? 'scale-x-100 opacity-100'
+                            : 'scale-x-0 opacity-0 group-hover/nav:scale-x-100 group-hover/nav:opacity-75'
+                        }`}
+                      />
+                    </a>
+                  );
+                })}
+              </nav>
+
+              <div className="flex items-center gap-5">
+                {isAuthenticated ? (
                   <Link
-                    href="/register"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="flex-1 rounded-xl border border-slate-300 bg-stone-50 px-3 py-2 text-center text-sm font-medium text-slate-700"
+                    href={accountPortalHref}
+                    className="group/portal relative py-1 text-sm font-medium text-[#1B5140]/90 transition-colors duration-200 hover:text-[#1B5140]"
                   >
-                    Daftar
+                    {accountPortalLabel}
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-x-0 bottom-0 h-[1.5px] origin-left scale-x-0 bg-[#1B5140] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/portal:scale-x-100"
+                    />
                   </Link>
-                )}
-                <Link
-                  href={reservationHref}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex-1 rounded-xl bg-emerald-600 px-3 py-2 text-center text-sm font-semibold text-white"
+                ) : null}
+
+                <button
+                  type="button"
+                  onClick={handleReservationClick}
+                  className="btn-4space-primary cursor-pointer rounded-xl px-6 py-2.5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B5140]"
                 >
                   Reservasi
-                </Link>
-              </div>
-            </nav>
-          </div>
-        )}
-      </header>
-
-      <main className="mx-auto max-w-7xl space-y-14 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-        {loadError && !data ? (
-          <div className="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-center">
-            <h2 className="text-base font-semibold text-rose-800">Gagal Memuat Data Hotel</h2>
-            <p className="mt-1 text-sm text-rose-700">{loadError}</p>
-            <TactileActionButton
-              onClick={() => fetchOverview(activeParams)}
-              className="mt-4 px-4 py-2 text-sm"
-            >
-              Coba Lagi
-            </TactileActionButton>
-          </div>
-        ) : null}
-
-        {/* Hero Boutique Hotel & Concierge Live Card */}
-        <section
-          id="tentang-hotel"
-          className="relative overflow-hidden rounded-3xl bg-slate-950 p-5 text-white shadow-xl sm:p-8 lg:p-11"
-        >
-          {/* Ambient Lighting & Architectural Line Motif */}
-          <div
-            aria-hidden="true"
-            className="animate-hotel-float pointer-events-none absolute -top-24 -left-24 h-80 w-80 rounded-full bg-emerald-500/20 blur-3xl"
-          />
-          <div
-            aria-hidden="true"
-            className="animate-hotel-float-reverse pointer-events-none absolute -right-24 -bottom-24 h-80 w-80 rounded-full bg-amber-400/15 blur-3xl"
-          />
-          <svg
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.06]"
-          >
-            <defs>
-              <pattern id="hotel-grid" width="44" height="44" patternUnits="userSpaceOnUse">
-                <path d="M 44 0 L 0 0 0 44" fill="none" stroke="white" strokeWidth="1" />
-              </pattern>
-            </defs>
-            <rect width="100%" height="100%" fill="url(#hotel-grid)" />
-          </svg>
-
-          <div className="relative z-10 grid items-stretch gap-8 lg:grid-cols-12">
-            {/* Kolom Kiri: Editorial Story & Info Hotel */}
-            <div className="animate-hotel-fade-up flex flex-col justify-between space-y-6 lg:col-span-7">
-              <div>
-                <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-3.5 py-1 text-xs font-medium text-emerald-300">
-                  <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
-                  <span>Portal Pengunjung (Guest) · Akses Hanya Baca</span>
-                </div>
-
-                <h1 className="mt-4 text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-[42px] lg:leading-[1.14]">
-                  {hotelInfo?.name || '4SPACE Hotel & Homestay'}
-                </h1>
-                <p className="mt-2.5 text-base font-medium text-amber-200/95 sm:text-lg">
-                  {hotelInfo?.tagline}
-                </p>
-                <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-[15px]">
-                  {hotelInfo?.description}
-                </p>
-              </div>
-
-              {/* Info Strip Operasional */}
-              <div className="grid gap-3 rounded-2xl border border-white/10 bg-white/[0.04] p-4 backdrop-blur-sm sm:grid-cols-3">
-                <div className="flex items-start gap-2.5">
-                  <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-300">
-                    <IconMapPin className="h-4 w-4" />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
-                      Alamat Properti
-                    </p>
-                    <p className="mt-0.5 text-xs leading-snug text-slate-100">
-                      {hotelInfo?.address}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-2.5">
-                  <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-amber-500/15 text-amber-300">
-                    <IconClock className="h-4 w-4" />
-                  </div>
-                  <div>
-                    <p className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
-                      Waktu Check-in / Out
-                    </p>
-                    <p className="mt-0.5 text-xs text-slate-100">
-                      Check-in: <span className="font-semibold">{hotelInfo?.check_in_time}</span>
-                    </p>
-                    <p className="text-xs text-slate-300">
-                      Check-out: <span className="font-semibold">{hotelInfo?.check_out_time}</span>
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-2.5">
-                  <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-indigo-500/15 text-indigo-300">
-                    <IconPhone className="h-4 w-4" />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
-                      Front Desk 24 Jam
-                    </p>
-                    <p className="mt-0.5 text-xs font-medium text-slate-100">{hotelInfo?.phone}</p>
-                    <p className="truncate text-xs text-slate-300">{hotelInfo?.whatsapp}</p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Tactile Actions */}
-              <div className="flex flex-wrap items-center gap-3 pt-1">
-                <TactileActionButton
-                  onClick={handleReservationClick}
-                  variant="primary"
-                  className="w-full px-5 py-3 text-sm sm:w-auto"
-                >
-                  <IconCalendarCheck className="h-4 w-4" />
-                  <span>{isAuthenticated ? 'Buat Reservasi Baru' : 'Reservasi Kamar (Login)'}</span>
-                </TactileActionButton>
-
-                <a
-                  href="#kamar-tersedia"
-                  className="tactile-press inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900/90 px-4 py-3 text-sm font-medium text-slate-200 hover:border-slate-500 hover:bg-slate-800 sm:flex-initial"
-                >
-                  <IconSearchCalendar className="h-4 w-4 text-emerald-400" />
-                  <span>Cek Kamar</span>
-                </a>
-
-                <a
-                  href="#tamu-saat-ini"
-                  className="tactile-press inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900/90 px-4 py-3 text-sm font-medium text-slate-200 hover:border-slate-500 hover:bg-slate-800 sm:flex-initial"
-                >
-                  <IconUsers className="h-4 w-4 text-amber-300" />
-                  <span>Tamu Aktif</span>
-                </a>
+                </button>
               </div>
             </div>
 
-            {/* Kolom Kanan: Kartu Interaktif Spotlight Live Concierge */}
-            <div className="animate-hotel-fade-up lg:col-span-5" style={{ animationDelay: '120ms' }}>
-              <HotelSpotlightCard variant="dark" interactive={false} className="h-full p-5 sm:p-6">
-                <div className="flex h-full flex-col justify-between gap-4">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
-                        <p className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
-                          Concierge Realtime Board
-                        </p>
-                      </div>
-                      <p className="mt-1 text-xs text-slate-400">
-                        {formatDateID(todayStr, { shortMonth: false, withWeekday: true })}
-                      </p>
-                    </div>
+            {/* Mobile Controls */}
+            <div className="flex items-center md:hidden">
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen((prev) => !prev)}
+                aria-label="Menu navigasi"
+                aria-expanded={mobileMenuOpen}
+                aria-controls="mobile-nav-drawer"
+                className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg text-[#1B5140] transition hover:bg-[#1B5140]/6 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B5140]"
+              >
+                <span
+                  className={`inline-flex transition-transform duration-200 ease-out ${
+                    mobileMenuOpen ? 'rotate-90' : 'rotate-0'
+                  }`}
+                >
+                  {mobileMenuOpen ? <IconX className="h-5 w-5" /> : <IconMenu className="h-5 w-5" />}
+                </span>
+              </button>
+            </div>
+          </div>
 
-                    <TactileActionButton
-                      variant="darkGhost"
-                      onClick={() => fetchOverview(activeParams)}
-                      disabled={isRefreshing}
-                      className="px-3 py-1.5 text-xs"
-                    >
-                      <IconRefresh className={`h-3.5 w-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
-                      <span>{isRefreshing ? 'Memuat...' : 'Segarkan'}</span>
-                    </TactileActionButton>
-                  </div>
-
-                  {/* Occupancy Gauge */}
-                  <OccupancyGauge
-                    occupied={stats?.occupied_now ?? 0}
-                    available={stats?.available_now ?? 0}
-                    maintenance={stats?.maintenance_now ?? 0}
-                    total={stats?.total_rooms ?? 0}
-                  />
-
-                  {/* Grid Angka Live */}
-                  <div className="grid grid-cols-2 gap-3">
-                    <div
-                      className={`rounded-xl border border-emerald-500/25 bg-emerald-500/10 p-3.5 transition-colors duration-500 ${
-                        pulseUpdated ? 'ring-2 ring-emerald-400/50' : ''
+          {/* Mobile Drawer dengan transisi tinggi halus */}
+          <div
+            id="mobile-nav-drawer"
+            aria-hidden={!mobileMenuOpen}
+            className={`grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] md:hidden ${
+              mobileMenuOpen
+                ? 'grid-rows-[1fr] border-t border-[#C4A46A]/25 opacity-100'
+                : 'pointer-events-none grid-rows-[0fr] border-t border-transparent opacity-0'
+            }`}
+          >
+            <div className="overflow-hidden bg-[#F2EEE4]">
+              <nav aria-label="Navigasi seluler" className="grid gap-1 px-5 py-4">
+                {NAV_LINKS.map((item) => {
+                  const isActive = activeNav === item.id;
+                  return (
+                    <a
+                      key={item.id}
+                      href={item.href}
+                      tabIndex={mobileMenuOpen ? undefined : -1}
+                      onClick={() => {
+                        setActiveNav(item.id);
+                        setMobileMenuOpen(false);
+                      }}
+                      className={`rounded-lg px-3.5 py-2.5 text-sm font-medium transition-colors duration-200 ${
+                        isActive
+                          ? 'bg-[#1B5140] text-[#F2EEE4]'
+                          : 'text-[#1C2622] hover:bg-[#E5DEC9]/60'
                       }`}
                     >
-                      <p className="text-xs font-medium text-emerald-200">Kamar Tersedia</p>
-                      <p className="mt-1 text-2xl font-bold tabular-nums text-white sm:text-3xl">
-                        {stats?.available_now ?? 0}
-                      </p>
-                      <p className="mt-0.5 text-[11px] text-emerald-300/90">siap ditempati sekarang</p>
-                    </div>
-
-                    <div
-                      className={`rounded-xl border border-blue-500/25 bg-blue-500/10 p-3.5 transition-colors duration-500 ${
-                        pulseUpdated ? 'ring-2 ring-blue-400/50' : ''
-                      }`}
-                    >
-                      <p className="text-xs font-medium text-blue-200">Tamu Menginap</p>
-                      <p className="mt-1 text-2xl font-bold tabular-nums text-white sm:text-3xl">
-                        {stats?.active_stays_count ?? 0}
-                      </p>
-                      <p className="mt-0.5 text-[11px] text-blue-300/90">
-                        {stats?.active_guests_total ?? 0} total tamu in-house
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-700/70 pt-3 text-[11px] text-slate-400">
-                    <span>
-                      Jadwal tiba hari ini:{' '}
-                      <strong className="text-slate-200">
-                        {stats?.upcoming_checkins_today ?? 0} reservasi
-                      </strong>
-                    </span>
-                    <span className="tabular-nums text-slate-300">
-                      Sync: {data?.updated_at ? formatDateTimeID(data.updated_at) : '-'}
-                    </span>
-                  </div>
+                      {item.label}
+                    </a>
+                  );
+                })}
+                <div className="mt-3 flex flex-col gap-2 border-t border-[#C4A46A]/25 pt-3">
+                  <button
+                    type="button"
+                    tabIndex={mobileMenuOpen ? undefined : -1}
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      handleReservationClick();
+                    }}
+                    className="btn-4space-primary w-full cursor-pointer rounded-xl px-4 py-2.5 text-sm font-semibold"
+                  >
+                    Reservasi
+                  </button>
+                  <Link
+                    href={isAuthenticated ? accountPortalHref : '/login'}
+                    tabIndex={mobileMenuOpen ? undefined : -1}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="py-1.5 text-center text-sm font-medium text-[#1B5140] underline-offset-4 hover:underline"
+                  >
+                    {isAuthenticated ? accountPortalLabel : 'Masuk Akun'}
+                  </Link>
                 </div>
-              </HotelSpotlightCard>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main>
+        {/* ============================================================
+            SECTION 1: BERANDA / HERO 
+            ============================================================ */}
+        <section
+          id="beranda"
+          className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden pt-24 pb-12"
+        >
+          <Image
+            src="/lp_beranda.png"
+            alt=""
+            fill
+            priority
+            fetchPriority="high"
+            sizes="100vw"
+            className="hero-parallax-img object-cover object-center"
+          />
+          {/* Soft atmospheric contrast wash keeping photo warmth intact */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#F2EEE4]/20 via-[#F2EEE4]/35 to-[#F2EEE4]/45"
+          />
+
+          <div className="relative z-10 mx-auto flex w-full max-w-4xl flex-col items-center px-4 text-center sm:px-6">
+            {loadError && !data ? (
+              <div className="mb-8 w-full max-w-lg rounded-xl border border-rose-200 bg-[#F8F5EE]/95 p-5 text-center shadow-sm">
+                <p className="text-sm font-semibold text-rose-800">Informasi Hotel Belum Tersedia</p>
+                <p className="mt-1 text-xs text-rose-700">{loadError}</p>
+                <button
+                  type="button"
+                  onClick={() => fetchOverview(activeParams)}
+                  className="btn-4space-primary mt-3 rounded-xl px-4 py-2 text-xs font-semibold"
+                >
+                  Coba Lagi
+                </button>
+              </div>
+            ) : null}
+
+            <h1 className="animate-hotel-fade-up text-4xl font-bold leading-[1.12] tracking-[-0.025em] text-[#1B5140] sm:text-5xl lg:text-[62px]">
+              Temukan Kenyamanan
+              <br />
+              dalam Setiap Ruang.
+            </h1>
+
+            <p
+              className="animate-hotel-fade-up mt-6 max-w-xl text-base leading-relaxed text-[#1C2622] sm:text-[18px]"
+              style={{ animationDelay: '90ms' }}
+            >
+              Nikmati pengalaman menginap yang nyaman dan berkesan bersama{' '}
+              <strong className="font-bold text-[#14201C]">4SPACE</strong> Hotel. Hadir dengan
+              suasana yang menenangkan untuk menemani setiap perjalanan Anda.
+            </p>
+
+            <div
+              className="animate-hotel-fade-up mt-9 flex flex-wrap items-center justify-center gap-4"
+              style={{ animationDelay: '160ms' }}
+            >
+              <a
+                href="#tipe-kamar"
+                className="btn-4space-outline group/explore inline-flex min-w-[164px] items-center justify-center gap-1.5 rounded-xl px-7 py-3 text-[15px] font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B5140]"
+              >
+                <span>Jelajahi Kamar</span>
+                <IconChevronDown className="h-4 w-4 transition-transform duration-200 motion-safe:group-hover/explore:translate-y-0.5" />
+              </a>
+              <button
+                type="button"
+                onClick={handleReservationClick}
+                className="btn-4space-primary group/res inline-flex min-w-[164px] cursor-pointer items-center justify-center gap-2 rounded-xl px-8 py-3 text-[15px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B5140]"
+              >
+                <span>Reservasi</span>
+                <IconArrowRight className="h-4 w-4 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover/res:translate-x-1" />
+              </button>
             </div>
           </div>
         </section>
 
-        {/* Fasilitas & Pengalaman Hotel (Spotlight Cards) */}
-        <RevealOnScroll>
-          <section className="space-y-5">
-            <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700">
-                  Hospitality Standard
-                </p>
-                <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
-                  Fasilitas &amp; Kenyamanan Menginap
-                </h2>
-                <p className="mt-1 text-sm text-slate-500">
-                  Dirancang untuk istirahat berkualitas maupun produktivitas selama perjalanan Anda.
-                </p>
-              </div>
-              <p className="text-xs text-slate-500">
-                Email resmi: <span className="font-semibold text-slate-700">{hotelInfo?.email}</span>
+        {/* ============================================================
+            SECTION 2: TENTANG HOTEL 
+            ============================================================ */}
+        <section
+          id="tentang-hotel"
+          className="relative flex min-h-[86vh] items-center overflow-hidden border-t border-[#C4A46A]/20 py-24 sm:py-32 scroll-mt-4"
+        >
+          <Image
+            src="/lp_tentang.png"
+            alt="Suasana lobi dan kamar 4SPACE Hotel"
+            fill
+            sizes="100vw"
+            className="object-cover object-right lg:object-center"
+          />
+          {/* Scrim halus hanya pada layar kecil agar teks kontras tanpa menutup detail visual desktop */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#F2EEE4]/92 via-[#F2EEE4]/78 to-transparent lg:bg-none"
+          />
+
+          <div className="relative z-10 mx-auto w-full max-w-[1220px] px-4 sm:px-8 lg:px-12">
+            <div className="hotel-scroll-reveal max-w-[490px]">
+              <h2 className="text-3xl font-bold leading-[1.20] text-[#1B5140] sm:text-4xl lg:text-[48px]">
+                Ruang untuk Beristirahat,
+                Tempat untuk Merasa Nyaman.
+              </h2>
+
+              <p className="mt-7 text-base leading-[1.68] text-[#1C2622] sm:text-[17px]">
+                4SPACE Hotel hadir sebagai pilihan akomodasi bagi Anda yang mengutamakan kenyamanan
+                dan pengalaman menginap yang menyenangkan.
+              </p>
+
+              <p className="mt-5 text-base leading-[1.68] text-[#1C2622] sm:text-[17px]">
+                Dengan perhatian pada setiap detail, kami berupaya menghadirkan suasana yang
+                mendukung waktu istirahat sekaligus memberikan pengalaman menginap yang berkesan.
+              </p>
+
+              {(hotelInfo?.facilities || []).length > 0 && (
+                <div className="mt-7 max-w-[460px] border-t border-[#C4A46A]/35 pt-4">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] leading-relaxed text-[#52615B]">
+                    {(hotelInfo?.facilities || []).map((fac, idx) => {
+                      const isActive = activeFacilityIdx === idx;
+                      return (
+                        <span key={fac.title} className="inline-flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setActiveFacilityIdx(isActive ? null : idx)}
+                            aria-expanded={isActive}
+                            className={`cursor-pointer text-left underline-offset-4 transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B5140] ${
+                              isActive
+                                ? 'font-semibold text-[#1B5140] underline'
+                                : 'hover:text-[#1B5140] hover:underline'
+                            }`}
+                          >
+                            {fac.title}
+                          </button>
+                          {idx < (hotelInfo?.facilities?.length || 0) - 1 && (
+                            <span aria-hidden="true" className="text-[#C4A46A]">
+                              &middot;
+                            </span>
+                          )}
+                        </span>
+                      );
+                    })}
+                  </div>
+                  <p
+                    aria-live="polite"
+                    className={`mt-2 text-xs leading-relaxed text-[#1B5140] transition-opacity duration-200 ${
+                      activeFacilityIdx !== null ? 'opacity-100' : 'hidden'
+                    }`}
+                  >
+                    {activeFacilityIdx !== null ? hotelInfo?.facilities?.[activeFacilityIdx]?.description : ''}
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+
+        {/* ============================================================
+            SECTION 3: KATALOG TIPE KAMAR 
+            ============================================================ */}
+        <section
+          id="tipe-kamar"
+          className="relative overflow-hidden border-t border-[#C4A46A]/20 py-24 sm:py-28 scroll-mt-4"
+        >
+          <Image
+            src="/lp_kamar.png"
+            alt=""
+            fill
+            sizes="100vw"
+            className="object-cover object-center"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-[#F2EEE4]/20"
+          />
+
+          <div className="relative z-10 mx-auto max-w-[1220px] px-4 sm:px-8 lg:px-12">
+            <div className="hotel-scroll-reveal max-w-3xl">
+              <h2 className="text-3xl font-bold leading-[1.15] tracking-[-0.02em] text-[#1B5140] sm:text-4xl lg:text-[42px]">
+                Temukan Ruang Istirahat Anda.
+              </h2>
+              <p className="mt-3 text-base leading-relaxed text-[#1C2622] sm:text-[17px]">
+                Setiap kamar dirancang untuk menghadirkan kenyamanan dan suasana yang mendukung
+                waktu istirahat Anda. Temukan pilihan kamar yang sesuai dengan kebutuhan
+                perjalanan.
               </p>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {(hotelInfo?.facilities || []).map((fac, idx) => (
-                <HotelSpotlightCard key={fac.title} variant="light" className="p-5">
-                  <div className="flex items-start gap-3.5">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700 ring-1 ring-emerald-600/15 transition-transform duration-300 group-hover:scale-105 group-hover:bg-emerald-600 group-hover:text-white">
-                      <FacilityIcon index={idx} />
+            <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {roomTypes.map((rt, idx) => (
+                <article
+                  key={rt.id}
+                  className="hotel-scroll-reveal group relative flex flex-col overflow-hidden rounded-[2px] bg-gradient-to-b from-[#F2EEE4] to-[#E6E2D8] ring-1 ring-inset ring-transparent shadow-[0_14px_28px_-14px_rgba(27,81,64,0.22)] transition-[box-shadow,ring-color] duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] hover:ring-[#C4A46A]/45 hover:shadow-[0_20px_40px_-18px_rgba(27,81,64,0.28)]"
+                >
+                  {/* Stretched trigger: klik kartu atau foto untuk membuka galeri & detail kamar */}
+                  <button
+                    type="button"
+                    onClick={() => setGalleryIndex(idx)}
+                    aria-label={`Lihat galeri dan detail kamar ${rt.name}`}
+                    className="block w-full cursor-pointer text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B5140] after:absolute after:inset-0 after:z-0"
+                  >
+                    <div className="relative aspect-[604/390] w-full overflow-hidden bg-[#E5DEC9]">
+                      <Image
+                        src={getRoomTypeImage(rt.name)}
+                        alt={`Tipe kamar ${rt.name} di 4SPACE Hotel`}
+                        fill
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                        className="object-cover transition-transform duration-[450ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover:scale-[1.045]"
+                      />
+
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#14201C]/58 via-[#14201C]/15 to-transparent opacity-0 transition-opacity duration-350 ease-out group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-90"
+                      />
+
+                      <span className="absolute left-0 top-0 z-10 rounded-br-xl bg-[#DFC896] px-4 py-1.5 text-xs font-semibold uppercase tracking-wide text-[#1B5140] transition-colors duration-300 group-hover:bg-[#E7D4A6] sm:text-[13px]">
+                        {rt.name}
+                      </span>
+
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-x-4 bottom-3 z-10 flex translate-y-2 items-center justify-between text-xs font-medium tracking-wide text-[#F2EEE4] opacity-0 transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100 [@media(hover:none)]:translate-y-0 [@media(hover:none)]:opacity-100"
+                      >
+                        <span>Explore Room</span>
+                        <IconArrowRight className="h-3.5 w-3.5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover:translate-x-1" />
+                      </span>
                     </div>
-                    <div>
-                      <h3 className="text-sm font-bold text-slate-900">{fac.title}</h3>
-                      <p className="mt-1 text-sm leading-relaxed text-slate-500">
-                        {fac.description}
-                      </p>
-                    </div>
+                  </button>
+
+                  {/* Body Card: Kapasitas, Fasilitas, Harga */}
+                  <div className="flex flex-1 flex-col justify-between p-5 pt-4">
+                    <dl className="space-y-3 text-sm text-[#1C2622]">
+                      <div className="flex items-baseline justify-between gap-2">
+                        <dt className="text-[13px] font-medium text-[#52615B]">Kapasitas tamu</dt>
+                        <dd className="text-[13px] font-semibold tabular-nums text-[#1C2622]">
+                          Maks. {rt.capacity} tamu
+                        </dd>
+                      </div>
+
+                      <div>
+                        <dt className="text-[13px] font-medium text-[#52615B]">Fasilitas utama</dt>
+                        <dd className="mt-0.5 line-clamp-2 text-[13px] leading-snug text-[#1C2622]">
+                          {rt.description || 'AC, Wi-Fi cepat, TV, dan kamar mandi air panas.'}
+                        </dd>
+                      </div>
+
+                      <div className="flex items-baseline justify-between gap-2 pt-0.5">
+                        <dt className="text-[13px] font-medium text-[#52615B]">Harga per malam</dt>
+                        <dd className="text-[15px] font-bold tabular-nums text-[#1B5140] transition-colors duration-300 group-hover:text-[#133B2E]">
+                          {formatRupiah(rt.price_per_night)}
+                        </dd>
+                      </div>
+                    </dl>
+
+                    <footer className="mt-6 flex justify-center">
+                      <button
+                        type="button"
+                        onClick={handleReservationClick}
+                        className="btn-4space-primary relative z-10 min-w-[120px] cursor-pointer rounded-xl px-7 py-2 text-sm font-semibold transition-all duration-300 group-hover:brightness-[1.03] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B5140]"
+                      >
+                        Pesan
+                      </button>
+                    </footer>
                   </div>
-                </HotelSpotlightCard>
+                </article>
               ))}
             </div>
-          </section>
-        </RevealOnScroll>
+          </div>
+        </section>
 
-        {/* Katalog Tipe Kamar (Interactive Suite Spotlight Cards) */}
-        <RevealOnScroll>
-          <section id="tipe-kamar" className="space-y-5 scroll-mt-20">
-            <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+        {/* ============================================================
+            SECTION 4: CEK KETERSEDIAAN & STATUS UNIT REALTIME (60-30-10)
+            ============================================================ */}
+        <section
+          id="kamar-tersedia"
+          className="border-t border-[#C4A46A]/25 bg-[#F2EEE4] py-20 scroll-mt-20"
+        >
+          <div className="hotel-scroll-reveal mx-auto max-w-[1220px] space-y-6 px-4 sm:px-8 lg:px-12">
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
               <div>
-                <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-emerald-700">
-                  <IconLayers className="h-4 w-4" />
-                  <span>Suite &amp; Room Collection</span>
-                </div>
-                <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
-                  Pilihan Tipe Kamar &amp; Tarif Resmi
+                <h2 className="text-2xl font-bold tracking-tight text-[#1B5140] sm:text-3xl">
+                  Cek Ketersediaan Kamar
                 </h2>
-                <p className="mt-1 text-sm text-slate-500">
-                  Sentuh atau arahkan kursor pada kartu untuk menyorot detail tipe kamar dan ketersediaannya.
-                </p>
-              </div>
-              {!isAuthenticated && (
-                <span className="inline-flex items-center gap-1.5 self-start rounded-full bg-stone-200/70 px-3 py-1 text-xs font-medium text-slate-600 sm:self-auto">
-                  <IconLock className="h-3.5 w-3.5 text-slate-500" />
-                  <span>Reservasi diarahkan ke halaman Login</span>
-                </span>
-              )}
-            </div>
-
-            <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-              {roomTypes.map((rt) => {
-                const theme = getRoomTierTheme(rt.name);
-                const availPct =
-                  rt.total_units > 0 ? Math.round((rt.available_units / rt.total_units) * 100) : 0;
-
-                return (
-                  <HotelSpotlightCard
-                    key={rt.id}
-                    variant={theme.variant}
-                    spotlightColor={theme.spotlight}
-                    className="flex flex-col justify-between"
-                  >
-                    <div className="flex h-full flex-col justify-between">
-                      {/* Header Visual Motif */}
-                      <div>
-                        <div
-                          className={`relative border-b border-stone-200/70 bg-gradient-to-br ${theme.gradient} px-5 pt-5 pb-4`}
-                        >
-                          <div className="flex items-center justify-between gap-2">
-                            <span className={`text-[11px] font-bold uppercase tracking-wider ${theme.accentText}`}>
-                              {theme.tierLabel}
-                            </span>
-                            <span
-                              className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${
-                                rt.available_units > 0
-                                  ? 'bg-emerald-50 text-emerald-700 ring-emerald-600/20'
-                                  : 'bg-slate-100 text-slate-600 ring-slate-500/20'
-                              }`}
-                            >
-                              {rt.available_units > 0 && (
-                                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-600" />
-                              )}
-                              {rt.available_units}/{rt.total_units} tersedia
-                            </span>
-                          </div>
-
-                          <h3 className="mt-2 text-xl font-bold tracking-tight text-slate-900">
-                            {rt.name}
-                          </h3>
-
-                          {/* Availability Meter */}
-                          <div className="mt-3">
-                            <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200/80">
-                              <div
-                                className={`h-full rounded-full transition-all duration-700 ${theme.barClass}`}
-                                style={{ width: `${availPct}%` }}
-                              />
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="p-5 pb-3">
-                          <p className="text-sm leading-relaxed text-slate-600">
-                            {rt.description || 'Kamar nyaman dengan fasilitas modern lengkap.'}
-                          </p>
-
-                          {/* Capacity Dots */}
-                          <div className="mt-4 flex items-center justify-between rounded-xl bg-stone-100/80 px-3 py-2 text-xs">
-                            <span className="text-slate-500">Kapasitas maks</span>
-                            <div className="flex items-center gap-2 font-semibold text-slate-800">
-                              <div className="flex items-center gap-0.5">
-                                {Array.from({ length: Math.min(Number(rt.capacity) || 1, 6) }).map(
-                                  (_, idx) => (
-                                    <span
-                                      key={idx}
-                                      className="h-2 w-2 rounded-full bg-emerald-600/80"
-                                    />
-                                  )
-                                )}
-                              </div>
-                              <span>{rt.capacity} tamu</span>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="px-5 pt-2 pb-5">
-                        <div className="flex items-baseline justify-between border-t border-stone-200/70 pt-3.5">
-                          <span className="text-xs text-slate-500">Tarif / malam</span>
-                          <span className="text-xl font-bold tabular-nums text-emerald-700">
-                            {formatRupiah(rt.price_per_night)}
-                          </span>
-                        </div>
-
-                        <div className="mt-4 flex gap-2">
-                          <button
-                            type="button"
-                            onClick={() => handleInspectRoomType(rt.id)}
-                            className="tactile-press rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                          >
-                            Lihat Unit
-                          </button>
-                          <TactileActionButton
-                            variant="concierge"
-                            onClick={handleReservationClick}
-                            className="flex-1 px-3.5 py-2.5 text-xs"
-                          >
-                            <span>{isAuthenticated ? 'Reservasi' : 'Pesan (Login)'}</span>
-                            <IconArrowRight className="h-3.5 w-3.5" />
-                          </TactileActionButton>
-                        </div>
-                      </div>
-                    </div>
-                  </HotelSpotlightCard>
-                );
-              })}
-            </div>
-          </section>
-        </RevealOnScroll>
-
-        {/* Kamar Tersedia & Digital Keycards */}
-        <RevealOnScroll>
-          <section id="kamar-tersedia" className="space-y-5 scroll-mt-20">
-            <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-              <div>
-                <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-indigo-700">
-                  <IconBed className="h-4 w-4" />
-                  <span>Live Room Keycards</span>
-                </div>
-                <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
-                  Kamar Tersedia &amp; Status Unit Realtime
-                </h2>
-                <p className="mt-1 text-sm text-slate-500">
-                  Periksa kamar yang bebas dipesan saat ini maupun pada rentang tanggal rencana menginap Anda.
-                </p>
-              </div>
-
-              <div className="inline-flex self-start rounded-xl border border-stone-200 bg-white p-1 shadow-xs sm:self-auto">
-                <button
-                  type="button"
-                  onClick={() => setRoomViewTab('available')}
-                  className={`tactile-press rounded-lg px-3.5 py-1.5 text-xs font-semibold ${
-                    roomViewTab === 'available'
-                      ? 'bg-emerald-600 text-white shadow-xs'
-                      : 'text-slate-600 hover:bg-stone-100'
-                  }`}
-                >
-                  Tersedia ({availableRooms.length})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setRoomViewTab('all')}
-                  className={`tactile-press rounded-lg px-3.5 py-1.5 text-xs font-semibold ${
-                    roomViewTab === 'all'
-                      ? 'bg-slate-900 text-white shadow-xs'
-                      : 'text-slate-600 hover:bg-stone-100'
-                  }`}
-                >
-                  Semua Unit ({filteredAllRooms.length})
-                </button>
-              </div>
-            </div>
-
-            {/* Filter Panel Read-Only */}
-            <HotelSpotlightCard variant="light" interactive={false} className="p-4 sm:p-5">
-              <form onSubmit={handleApplyFilter} className="space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-slate-700">
-                    Filter Ketersediaan (Read-Only)
+                <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#52615B]">
+                  <span className="inline-flex items-center gap-1.5">
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full transition-all duration-300 ${
+                        pulseUpdated ? 'scale-125 bg-[#C4A46A]' : 'bg-[#1B5140]'
+                      }`}
+                    />
+                    <strong className="font-semibold tabular-nums text-[#1B5140]">
+                      {stats?.available_now ?? 0} dari {stats?.total_rooms ?? 0}
+                    </strong>{' '}
+                    kamar siap dipesan
                   </span>
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => handleQuickPreset(1)}
-                      className="tactile-press rounded-full border border-stone-200 bg-stone-50 px-2.5 py-1 text-[11px] font-medium text-slate-600 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700"
-                    >
-                      Malam Ini (1 Malam)
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleQuickPreset(2)}
-                      className="tactile-press rounded-full border border-stone-200 bg-stone-50 px-2.5 py-1 text-[11px] font-medium text-slate-600 hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700"
-                    >
-                      2 Malam ke Depan
-                    </button>
-                  </div>
+                  <span aria-hidden="true">&middot;</span>
+                  <span className="tabular-nums">
+                    Diperbarui {data?.updated_at ? formatDateTimeID(data.updated_at) : '-'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => fetchOverview(activeParams, { action: 'refresh' })}
+                    disabled={isRefreshing}
+                    className="inline-flex cursor-pointer items-center gap-1 font-medium text-[#1B5140] underline-offset-4 transition hover:underline disabled:cursor-wait disabled:opacity-60"
+                  >
+                    <IconRefresh
+                      className={`h-3 w-3 ${isRefreshing && filterActionType !== 'search' ? 'animate-spin' : ''}`}
+                    />
+                    <span>
+                      {isRefreshing && filterActionType !== 'search' ? 'Memperbarui...' : 'Perbarui'}
+                    </span>
+                  </button>
                 </div>
+              </div>
 
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+              <div
+                role="tablist"
+                aria-label="Tampilan unit kamar"
+                className="inline-flex self-start rounded-xl border border-[#C4A46A]/35 bg-[#F8F5EE] p-1 sm:self-auto"
+              >
+                <button
+                  ref={tabAvailableRef}
+                  id="tab-available-rooms"
+                  type="button"
+                  role="tab"
+                  aria-selected={roomViewTab === 'available'}
+                  tabIndex={roomViewTab === 'available' ? 0 : -1}
+                  onClick={() => setRoomViewTab('available')}
+                  onKeyDown={handleTabKeyDown}
+                  className={`cursor-pointer rounded-lg px-4 py-1.5 text-xs font-semibold transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#1B5140] ${
+                    roomViewTab === 'available'
+                      ? 'bg-[#1B5140] text-[#F2EEE4]'
+                      : 'text-[#52615B] hover:text-[#1B5140]'
+                  }`}
+                >
+                  Siap Dipesan ({availableRooms.length})
+                </button>
+                <button
+                  ref={tabAllRef}
+                  id="tab-all-rooms"
+                  type="button"
+                  role="tab"
+                  aria-selected={roomViewTab === 'all'}
+                  tabIndex={roomViewTab === 'all' ? 0 : -1}
+                  onClick={() => setRoomViewTab('all')}
+                  onKeyDown={handleTabKeyDown}
+                  className={`cursor-pointer rounded-lg px-4 py-1.5 text-xs font-semibold transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#1B5140] ${
+                    roomViewTab === 'all'
+                      ? 'bg-[#1B5140] text-[#F2EEE4]'
+                      : 'text-[#52615B] hover:text-[#1B5140]'
+                  }`}
+                >
+                  Semua Kamar ({filteredAllRooms.length})
+                </button>
+              </div>
+            </div>
+
+            {/* Panel Filter Ketersediaan */}
+            <div className="rounded-xl border border-[#C4A46A]/30 bg-[#F8F5EE] p-5">
+              <form onSubmit={handleApplyFilter} className="space-y-3.5">
+                <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-5">
                   <div>
-                    <label htmlFor="guest-check-in" className="block text-xs font-medium text-slate-600">
+                    <label
+                      htmlFor="guest-check-in"
+                      className="block text-xs font-medium text-[#52615B]"
+                    >
                       Tanggal Check-in
                     </label>
                     <input
@@ -1035,13 +926,19 @@ export default function GuestLandingClient({ initialData, initialError = '' }) {
                       type="date"
                       min={todayStr}
                       value={checkInDate}
-                      onChange={(e) => setCheckInDate(e.target.value)}
-                      className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
+                      onChange={(e) => {
+                        setCheckInDate(e.target.value);
+                        setActivePresetNights(null);
+                      }}
+                      className="mt-1 w-full rounded-xl border border-[#C4A46A]/45 bg-white px-3 py-2 text-sm text-[#1C2622] transition-colors focus:border-[#1B5140] focus:outline-none focus:ring-2 focus:ring-[#1B5140]/20"
                     />
                   </div>
 
                   <div>
-                    <label htmlFor="guest-check-out" className="block text-xs font-medium text-slate-600">
+                    <label
+                      htmlFor="guest-check-out"
+                      className="block text-xs font-medium text-[#52615B]"
+                    >
                       Tanggal Check-out
                     </label>
                     <input
@@ -1049,20 +946,26 @@ export default function GuestLandingClient({ initialData, initialError = '' }) {
                       type="date"
                       min={checkInDate || todayStr}
                       value={checkOutDate}
-                      onChange={(e) => setCheckOutDate(e.target.value)}
-                      className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
+                      onChange={(e) => {
+                        setCheckOutDate(e.target.value);
+                        setActivePresetNights(null);
+                      }}
+                      className="mt-1 w-full rounded-xl border border-[#C4A46A]/45 bg-white px-3 py-2 text-sm text-[#1C2622] transition-colors focus:border-[#1B5140] focus:outline-none focus:ring-2 focus:ring-[#1B5140]/20"
                     />
                   </div>
 
                   <div>
-                    <label htmlFor="guest-room-type" className="block text-xs font-medium text-slate-600">
+                    <label
+                      htmlFor="guest-room-type"
+                      className="block text-xs font-medium text-[#52615B]"
+                    >
                       Tipe Kamar
                     </label>
                     <select
                       id="guest-room-type"
                       value={selectedRoomTypeId}
                       onChange={(e) => setSelectedRoomTypeId(e.target.value)}
-                      className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
+                      className="mt-1 w-full rounded-xl border border-[#C4A46A]/45 bg-white px-3 py-2 text-sm text-[#1C2622] transition-colors focus:border-[#1B5140] focus:outline-none focus:ring-2 focus:ring-[#1B5140]/20"
                     >
                       <option value="">Semua Tipe Kamar</option>
                       {roomTypes.map((rt) => (
@@ -1074,418 +977,277 @@ export default function GuestLandingClient({ initialData, initialError = '' }) {
                   </div>
 
                   <div>
-                    <label htmlFor="guest-capacity" className="block text-xs font-medium text-slate-600">
-                      Kapasitas Min. Tamu
+                    <label
+                      htmlFor="guest-capacity"
+                      className="block text-xs font-medium text-[#52615B]"
+                    >
+                      Jumlah Tamu
                     </label>
                     <input
                       id="guest-capacity"
                       type="number"
                       min="1"
                       max="10"
-                      placeholder="Contoh: 2"
+                      placeholder="Misal: 2 tamu"
                       value={minCapacity}
                       onChange={(e) => setMinCapacity(e.target.value)}
-                      className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
+                      className="mt-1 w-full rounded-xl border border-[#C4A46A]/45 bg-white px-3 py-2 text-sm text-[#1C2622] transition-colors focus:border-[#1B5140] focus:outline-none focus:ring-2 focus:ring-[#1B5140]/20"
                     />
                   </div>
 
                   <div className="flex items-end gap-2">
-                    <TactileActionButton
+                    <button
                       type="submit"
-                      variant="primary"
                       disabled={isRefreshing}
-                      className="flex-1 px-4 py-2 text-sm"
+                      className="btn-4space-primary flex-1 cursor-pointer rounded-xl px-4 py-2 text-xs font-semibold disabled:cursor-wait disabled:opacity-65"
                     >
-                      Cek Kamar
-                    </TactileActionButton>
-                    <TactileActionButton
+                      {isRefreshing && filterActionType === 'search' ? 'Mencari...' : 'Cari Kamar'}
+                    </button>
+                    <button
                       type="button"
-                      variant="secondary"
                       onClick={handleResetFilter}
-                      className="px-3 py-2 text-sm"
+                      disabled={isRefreshing}
+                      className="cursor-pointer rounded-xl border border-[#C4A46A]/50 bg-[#F2EEE4] px-3.5 py-2 text-xs font-medium text-[#1B5140] transition duration-200 hover:border-[#1B5140] hover:bg-[#E6E2D8] active:scale-[0.98] disabled:opacity-60"
                     >
-                      Reset
-                    </TactileActionButton>
+                      Atur Ulang
+                    </button>
                   </div>
                 </div>
 
-                {filterError && (
-                  <p className="text-sm font-medium text-rose-600">{filterError}</p>
-                )}
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#52615B]">
+                  <div className="flex items-center gap-2.5">
+                    <span>Pilih cepat:</span>
+                    <button
+                      type="button"
+                      onClick={() => handleQuickPreset(1)}
+                      aria-pressed={activePresetNights === 1}
+                      className={`cursor-pointer rounded-full px-2.5 py-0.5 font-medium transition ${
+                        activePresetNights === 1
+                          ? 'bg-[#1B5140]/12 font-semibold text-[#1B5140]'
+                          : 'text-[#1B5140] underline-offset-4 hover:underline'
+                      }`}
+                    >
+                      Malam Ini
+                    </button>
+                    <span aria-hidden="true">&middot;</span>
+                    <button
+                      type="button"
+                      onClick={() => handleQuickPreset(2)}
+                      aria-pressed={activePresetNights === 2}
+                      className={`cursor-pointer rounded-full px-2.5 py-0.5 font-medium transition ${
+                        activePresetNights === 2
+                          ? 'bg-[#1B5140]/12 font-semibold text-[#1B5140]'
+                          : 'text-[#1B5140] underline-offset-4 hover:underline'
+                      }`}
+                    >
+                      2 Malam
+                    </button>
+                  </div>
 
-                {isDateFiltered && nightsCount ? (
-                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-200 bg-indigo-50/80 px-3.5 py-2 text-xs text-indigo-800">
-                    <span>
-                      Periode dipilih:{' '}
+                  {isDateFiltered && nightsCount ? (
+                    <p className="text-[#1B5140]">
+                      Jadwal:{' '}
                       <strong>
                         {formatDateRangeID(data.filter.check_in_date, data.filter.check_out_date)}
                       </strong>{' '}
-                      ({nightsCount} malam)
-                    </span>
-                    <span className="font-bold">{availableRooms.length} unit tersedia</span>
-                  </div>
-                ) : null}
-              </form>
-            </HotelSpotlightCard>
-
-            {/* Grid Digital Room Keycards */}
-            {roomViewTab === 'available' ? (
-              availableRooms.length === 0 ? (
-                <div className="rounded-2xl border border-stone-200 bg-white p-10 text-center">
-                  <p className="text-base font-semibold text-slate-800">
-                    Tidak ada kamar yang tersedia untuk kriteria ini
-                  </p>
-                  <p className="mt-1 text-sm text-slate-500">
-                    Coba ubah rentang tanggal, tipe kamar, atau reset filter untuk melihat unit tersedia saat ini.
-                  </p>
+                      ({nightsCount} malam &middot; {availableRooms.length} kamar tersedia)
+                    </p>
+                  ) : null}
                 </div>
-              ) : (
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {availableRooms.map((room) => (
-                    <HotelSpotlightCard key={room.id} variant="light" className="p-5">
-                      <div className="flex h-full flex-col justify-between">
+
+                {filterError && (
+                  <p role="alert" className="text-sm font-medium text-rose-700">
+                    {filterError}
+                  </p>
+                )}
+              </form>
+            </div>
+
+            {/* Grid Unit Kamar */}
+            <div
+              role="tabpanel"
+              aria-labelledby={roomViewTab === 'available' ? 'tab-available-rooms' : 'tab-all-rooms'}
+            >
+              {roomViewTab === 'available' ? (
+                availableRooms.length === 0 ? (
+                  <div className="rounded-xl border border-[#C4A46A]/30 bg-[#F8F5EE] p-10 text-center">
+                    <p className="text-base font-semibold text-[#1B5140]">
+                      Belum ada kamar yang tersedia pada tanggal tersebut
+                    </p>
+                    <p className="mt-1 text-sm text-[#52615B]">
+                      Silakan pilih tanggal lain atau ubah pilihan tipe kamar untuk melihat kamar
+                      yang masih tersedia.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    {availableRooms.map((room) => (
+                      <article
+                        key={room.id}
+                        className="flex flex-col justify-between rounded-xl border border-[#C4A46A]/25 bg-[#F8F5EE] p-5 transition-[border-color,box-shadow] duration-200 hover:border-[#1B5140]/45 hover:shadow-[0_12px_26px_-16px_rgba(27,81,64,0.22)]"
+                      >
                         <div>
-                          <div className="flex items-start justify-between gap-3">
-                            <div className="flex items-center gap-3">
-                              <div className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl bg-slate-900 text-white shadow-xs transition-colors duration-300 group-hover:bg-emerald-700">
-                                <span className="text-[9px] font-medium uppercase tracking-wider text-slate-400 group-hover:text-emerald-200">
-                                  No.
-                                </span>
-                                <span className="font-mono text-sm font-bold leading-none">
-                                  {room.room_number}
-                                </span>
-                              </div>
-                              <div>
-                                <div className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-slate-400">
-                                  <IconKeycard className="h-3.5 w-3.5 text-emerald-600" />
-                                  <span>Lantai {room.floor}</span>
-                                </div>
-                                <h3 className="text-base font-bold text-slate-900">
-                                  Kamar {room.room_number}
-                                </h3>
-                              </div>
-                            </div>
-
-                            <StatusBadge
-                              type="room"
-                              value={isDateFiltered ? 'tersedia' : room.status}
-                            />
-                          </div>
-
-                          <div className="mt-3.5 flex flex-wrap items-center gap-2">
-                            <span className="rounded-md bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-700">
+                          <div className="flex items-baseline justify-between gap-2">
+                            <h3 className="text-base font-bold text-[#1B5140]">
+                              Kamar {room.room_number}
+                            </h3>
+                            <span className="text-xs font-medium text-[#C4A46A]">
                               {room.room_type_name}
                             </span>
-                            <span className="rounded-md bg-stone-100 px-2 py-0.5 text-xs font-medium text-slate-600">
-                              Maks {room.capacity} orang
-                            </span>
                           </div>
-
-                          <p className="mt-2.5 text-xs leading-relaxed text-slate-500">
+                          <p className="mt-1 text-xs text-[#52615B]">
+                            Lantai {room.floor} &middot; Maks. {room.capacity} tamu
+                          </p>
+                          <p className="mt-2.5 line-clamp-2 text-xs leading-relaxed text-[#52615B]">
                             {room.room_type_description}
                           </p>
                         </div>
 
-                        <div className="mt-4 flex items-end justify-between border-t border-stone-100 pt-3.5">
+                        <div className="mt-4 flex items-baseline justify-between border-t border-[#C4A46A]/20 pt-3.5">
                           <div>
-                            <p className="text-[11px] text-slate-500">
-                              {isDateFiltered && room.estimated_subtotal
-                                ? `Estimasi ${nightsCount} malam`
-                                : 'Tarif / malam'}
-                            </p>
-                            <p className="text-lg font-bold tabular-nums text-slate-900">
+                            <p className="text-base font-bold tabular-nums text-[#1B5140]">
                               {formatRupiah(
                                 isDateFiltered && room.estimated_subtotal
                                   ? room.estimated_subtotal
                                   : room.price_per_night
                               )}
                             </p>
-                            {isDateFiltered && room.estimated_subtotal ? (
-                              <p className="text-[11px] tabular-nums text-slate-400">
-                                {formatRupiah(room.price_per_night)} / malam
-                              </p>
-                            ) : null}
+                            <p className="text-[11px] tabular-nums text-[#52615B]">
+                              {isDateFiltered && room.estimated_subtotal
+                                ? `Perkiraan ${nightsCount} malam`
+                                : 'per malam'}
+                            </p>
                           </div>
 
-                          <TactileActionButton
-                            variant="primary"
+                          <button
+                            type="button"
                             onClick={handleReservationClick}
-                            className="px-3.5 py-2 text-xs"
+                            className="group/cta inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#1B5140]/35 bg-[#F2EEE4]/80 px-4 py-2 text-xs font-semibold text-[#1B5140] transition-[background-color,border-color,color,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-[#1B5140] hover:bg-[#1B5140] hover:text-[#F2EEE4] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B5140]"
                           >
-                            <span>{isAuthenticated ? 'Pesan' : 'Reservasi'}</span>
-                            <IconArrowRight className="h-3.5 w-3.5" />
-                          </TactileActionButton>
+                            <span>Pesan kamar</span>
+                            <IconArrowRight className="h-3.5 w-3.5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover/cta:translate-x-1" />
+                          </button>
                         </div>
-                      </div>
-                    </HotelSpotlightCard>
-                  ))}
-                </div>
-              )
-            ) : (
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                {filteredAllRooms.map((room) => (
-                  <HotelSpotlightCard
-                    key={room.id}
-                    variant={room.status === 'perawatan' ? 'warm' : 'light'}
-                    className="p-4"
-                  >
-                    <div className="flex h-full flex-col justify-between">
+                      </article>
+                    ))}
+                  </div>
+                )
+              ) : (
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                  {filteredAllRooms.map((room) => (
+                    <article
+                      key={room.id}
+                      className="flex flex-col justify-between rounded-xl border border-[#C4A46A]/25 bg-[#F8F5EE] p-4 transition-[border-color,box-shadow] duration-200 hover:border-[#1B5140]/45 hover:shadow-[0_12px_26px_-16px_rgba(27,81,64,0.2)]"
+                    >
                       <div>
                         <div className="flex items-start justify-between gap-2">
-                          <div>
-                            <span className="font-mono text-[11px] uppercase text-slate-400">
-                              Lantai {room.floor}
-                            </span>
-                            <h3 className="text-base font-bold text-slate-900">
-                              Kamar {room.room_number}
-                            </h3>
-                          </div>
+                          <h3 className="text-base font-bold text-[#1C2622]">
+                            Kamar {room.room_number}
+                          </h3>
                           <StatusBadge type="room" value={room.status} />
                         </div>
-                        <p className="mt-1.5 text-xs font-medium text-slate-700">
-                          {room.room_type_name} · {room.capacity} tamu
+                        <p className="mt-1 text-xs text-[#52615B]">
+                          {room.room_type_name} &middot; Lantai {room.floor} &middot; Maks.{' '}
+                          {room.capacity} tamu
                         </p>
                       </div>
 
-                      <div className="mt-4 flex items-center justify-between border-t border-stone-100 pt-3">
-                        <span className="text-sm font-bold tabular-nums text-slate-800">
+                      <div className="mt-4 flex items-baseline justify-between border-t border-[#C4A46A]/20 pt-3">
+                        <span className="text-sm font-bold tabular-nums text-[#1B5140]">
                           {formatRupiah(room.price_per_night)}
                         </span>
                         {room.status === 'tersedia' ? (
-                          <TactileActionButton
-                            variant="primary"
+                          <button
+                            type="button"
                             onClick={handleReservationClick}
-                            className="px-3 py-1.5 text-xs"
+                            className="group/cta relative inline-flex cursor-pointer items-center gap-1 py-0.5 text-xs font-semibold text-[#1B5140] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B5140]"
                           >
-                            Reservasi
-                          </TactileActionButton>
+                            <span>Pesan</span>
+                            <IconArrowRight className="h-3 w-3 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover/cta:translate-x-1" />
+                            <span
+                              aria-hidden="true"
+                              className="absolute inset-x-0 bottom-0 h-[1.5px] origin-left scale-x-0 bg-[#1B5140] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/cta:scale-x-100"
+                            />
+                          </button>
                         ) : (
-                          <span className="text-[11px] font-medium text-slate-400">
+                          <span className="text-[11px] font-medium text-[#52615B]">
                             {room.status === 'terisi' ? 'Sedang ditempati' : 'Dalam perawatan'}
                           </span>
                         )}
                       </div>
-                    </div>
-                  </HotelSpotlightCard>
-                ))}
-              </div>
-            )}
-          </section>
-        </RevealOnScroll>
-
-        {/* Papan Tamu Saat Ini Secara Realtime (Responsif Mobile Cards + Desktop Table) */}
-        <RevealOnScroll>
-          <section id="tamu-saat-ini" className="space-y-4 scroll-mt-20">
-            <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-              <div>
-                <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-emerald-700">
-                  <IconUsers className="h-4 w-4" />
-                  <span>In-House Guest Board</span>
-                </div>
-                <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
-                  Daftar Tamu Saat Ini (Realtime)
-                </h2>
-                <p className="mt-1 text-sm text-slate-500">
-                  Tamu yang sedang aktif menginap (status Check-in). Demi privasi, nomor identitas, kontak, dan rincian pembayaran disembunyikan.
-                </p>
-              </div>
-              <span className="inline-flex items-center gap-2 self-start rounded-full bg-emerald-50 px-3.5 py-1.5 text-xs font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-600/20 sm:self-auto">
-                <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-600" />
-                <span>{currentGuests.length} Reservasi Check-in Aktif</span>
-              </span>
-            </div>
-
-            {currentGuests.length === 0 ? (
-              <div className="rounded-2xl border border-stone-200 bg-white p-10 text-center">
-                <p className="text-sm font-medium text-slate-700">
-                  Belum ada tamu yang sedang check-in saat ini.
-                </p>
-              </div>
-            ) : (
-              <>
-                {/* Mobile Cards (< md) */}
-                <div className="grid gap-3 md:hidden">
-                  {currentGuests.map((guest) => (
-                    <HotelSpotlightCard key={guest.reservation_id} variant="light" className="p-4">
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="flex items-center gap-3">
-                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-slate-900 text-xs font-bold text-emerald-300">
-                            {getInitials(guest.guest_name)}
-                          </div>
-                          <div>
-                            <h3 className="text-sm font-bold text-slate-900">{guest.guest_name}</h3>
-                            <p className="text-xs text-slate-500">{guest.guest_count} orang</p>
-                          </div>
-                        </div>
-                        <StatusBadge type="reservation" value={guest.status} />
-                      </div>
-
-                      <div className="mt-3 flex flex-wrap gap-1.5">
-                        {(guest.rooms || []).map((rm) => (
-                          <span
-                            key={rm.room_id}
-                            className="inline-flex items-center gap-1 rounded-lg bg-stone-100 px-2.5 py-1 text-xs font-medium text-slate-700"
-                          >
-                            <span className="font-mono font-bold text-slate-900">
-                              #{rm.room_number}
-                            </span>
-                            <span className="text-slate-500">({rm.room_type_name})</span>
-                          </span>
-                        ))}
-                      </div>
-
-                      <p className="mt-3 border-t border-stone-100 pt-2.5 text-xs text-slate-500">
-                        Menginap:{' '}
-                        <span className="font-medium text-slate-700">
-                          {formatDateRangeID(guest.check_in_date, guest.check_out_date)}
-                        </span>
-                      </p>
-                    </HotelSpotlightCard>
+                    </article>
                   ))}
                 </div>
-
-                {/* Desktop Table (md+) */}
-                <HotelSpotlightCard
-                  variant="light"
-                  interactive={false}
-                  className="hidden overflow-hidden md:block"
-                >
-                  <div className="overflow-x-auto">
-                    <table className="min-w-full divide-y divide-stone-200 text-left text-sm">
-                      <thead className="bg-stone-50/90 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                        <tr>
-                          <th className="px-5 py-3.5">Nama Tamu</th>
-                          <th className="px-5 py-3.5">Kamar Ditempati</th>
-                          <th className="px-5 py-3.5 text-right">Jumlah Tamu</th>
-                          <th className="px-5 py-3.5">Periode Menginap</th>
-                          <th className="px-5 py-3.5">Status</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-stone-100">
-                        {currentGuests.map((guest) => (
-                          <tr
-                            key={guest.reservation_id}
-                            className="transition-colors hover:bg-emerald-50/35"
-                          >
-                            <td className="px-5 py-3.5">
-                              <div className="flex items-center gap-3">
-                                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-900 text-xs font-bold text-emerald-300">
-                                  {getInitials(guest.guest_name)}
-                                </div>
-                                <span className="font-semibold text-slate-800">
-                                  {guest.guest_name}
-                                </span>
-                              </div>
-                            </td>
-                            <td className="px-5 py-3.5">
-                              <div className="flex flex-wrap gap-1.5">
-                                {(guest.rooms || []).map((rm) => (
-                                  <span
-                                    key={rm.room_id}
-                                    className="inline-flex items-center gap-1 rounded-lg bg-stone-100 px-2.5 py-0.5 text-xs font-medium text-slate-700"
-                                  >
-                                    <span className="font-mono font-semibold text-slate-900">
-                                      #{rm.room_number}
-                                    </span>
-                                    <span className="text-slate-500">({rm.room_type_name})</span>
-                                  </span>
-                                ))}
-                              </div>
-                            </td>
-                            <td className="px-5 py-3.5 text-right tabular-nums text-slate-700">
-                              {guest.guest_count} orang
-                            </td>
-                            <td className="px-5 py-3.5 text-slate-600">
-                              {formatDateRangeID(guest.check_in_date, guest.check_out_date)}
-                            </td>
-                            <td className="px-5 py-3.5">
-                              <StatusBadge type="reservation" value={guest.status} />
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </HotelSpotlightCard>
-              </>
-            )}
-          </section>
-        </RevealOnScroll>
-
-        {/* Concierge CTA Card */}
-        <RevealOnScroll>
-          <HotelSpotlightCard variant="warm" className="p-6 sm:p-8">
-            <div className="flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-center">
-              <div className="max-w-2xl">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800">
-                  Mode Guest · Read-Only
-                </span>
-                <h2 className="mt-2 text-xl font-bold text-slate-900">
-                  Siap Memproses Reservasi Kamar?
-                </h2>
-                <p className="mt-1 text-sm leading-relaxed text-slate-600">
-                  Pengunjung tanpa akun dapat melihat informasi hotel, tipe kamar, ketersediaan kamar, dan daftar tamu aktif. Untuk membuat reservasi, Anda akan diarahkan langsung ke halaman Login.
-                </p>
-              </div>
-              <TactileActionButton
-                variant="primary"
-                onClick={handleReservationClick}
-                className="w-full shrink-0 px-6 py-3 text-sm sm:w-auto"
-              >
-                <span>{isAuthenticated ? 'Ke Halaman Reservasi' : 'Login untuk Reservasi'}</span>
-                <IconArrowRight className="h-4 w-4" />
-              </TactileActionButton>
+              )}
             </div>
-          </HotelSpotlightCard>
-        </RevealOnScroll>
+          </div>
+        </section>
+
+        {/* ============================================================
+            SECTION 5: PAPAN TAMU AKTIF REALTIME (60-30-10)
+            ============================================================ */}
+      
       </main>
 
-      <footer className="mt-12 border-t border-stone-200 bg-white">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 py-6 text-xs text-slate-500 sm:flex-row sm:px-6 lg:px-8">
-          <p>
-            &copy; {new Date().getFullYear()} 4SPACE Hotel &amp; Homestay · Portal Informasi Pengunjung (Guest)
-          </p>
-          <div className="flex items-center gap-4">
-            <a href="#tentang-hotel" className="hover:text-slate-800">
-              Tentang Hotel
-            </a>
-            <a href="#kamar-tersedia" className="hover:text-slate-800">
-              Ketersediaan Kamar
-            </a>
-            <Link href="/login" className="font-semibold text-emerald-700 hover:text-emerald-800">
-              Halaman Login
-            </Link>
+      {/* ============================================================
+          SECTION 6: KONTAK & FOOTER (#1B5140 Secondary Anchor + #C4A46A Accent)
+          ============================================================ */}
+      <footer id="kontak" className="bg-[#1B5140] text-[#F2EEE4] scroll-mt-16">
+        <div className="mx-auto max-w-[1220px] px-4 py-10 sm:px-8 lg:px-12">
+          <div className="flex flex-col justify-between gap-8 md:flex-row md:items-start">
+            <div className="space-y-3">
+              
+              <div className="space-y-1.5 text-sm text-[#F2EEE4]/85">
+                <p className="flex items-center gap-2">
+                  <IconMapPin className="h-4 w-4 shrink-0 text-[#C4A46A]" />
+                  <span>{hotelInfo?.address || 'Jl. Perintis Kemerdekaan KM 10, Makassar'}</span>
+                </p>
+                <p className="flex items-center gap-2 text-sm text-[#fffff]">
+                  <IconClock className="h-3.5 w-3.5 shrink-0 text-[#C4A46A]" />
+                  <span>
+                    Check-in {hotelInfo?.check_in_time || '14:00 WITA'} &middot; Check-out{' '}
+                    {hotelInfo?.check_out_time || '12:00 WITA'}
+                  </span>
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-2 text-sm text-[#F2EEE4]/85 md:text-right">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#DFC896]">
+                Kontak
+              </p>
+              <p className="flex items-center gap-2 md:justify-end">
+                <IconPhone className="h-4 w-4 shrink-0 text-[#C4A46A]" />
+                <span>
+                  {hotelInfo?.phone || '(0411) 580-400'} &middot; WA{' '}
+                  {hotelInfo?.whatsapp || '+62 811-4000-456'}
+                </span>
+              </p>
+              <p className="flex items-center gap-2 md:justify-end">
+                <IconMail className="h-4 w-4 shrink-0 text-[#C4A46A]" />
+                <span>{hotelInfo?.email || 'reservasi@4space-stay.id'}</span>
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-8 flex flex-col items-center justify-between gap-3 border-t border-[#F2EEE4]/15 pt-5 text-xs text-[#F2EEE4]/70 sm:flex-row">
+            <p>&copy; {new Date().getFullYear()} 4SPACE Hotel &amp; Homestay.</p>
+            
           </div>
         </div>
       </footer>
 
-      {/* Mobile Sticky Concierge Quick-Bar */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-stone-200 bg-white/95 px-3 py-2.5 backdrop-blur-md md:hidden">
-        <div className="mx-auto flex max-w-md items-center justify-between gap-2">
-          <a
-            href="#kamar-tersedia"
-            className="tactile-press flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-stone-200 bg-stone-50 py-2.5 text-xs font-semibold text-slate-700"
-          >
-            <IconBed className="h-4 w-4 text-emerald-600" />
-            <span>Kamar ({stats?.available_now ?? 0})</span>
-          </a>
-          <a
-            href="#tamu-saat-ini"
-            className="tactile-press flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-stone-200 bg-stone-50 py-2.5 text-xs font-semibold text-slate-700"
-          >
-            <IconUsers className="h-4 w-4 text-indigo-600" />
-            <span>Tamu ({stats?.active_stays_count ?? 0})</span>
-          </a>
-          <TactileActionButton
-            variant="primary"
-            onClick={handleReservationClick}
-            className="flex-[1.2] py-2.5 text-xs"
-          >
-            <span>Reservasi</span>
-            <IconArrowRight className="h-3.5 w-3.5" />
-          </TactileActionButton>
-        </div>
-      </div>
+      <RoomDetailDialog
+        roomTypes={roomTypes}
+        activeIndex={galleryIndex}
+        onChangeIndex={setGalleryIndex}
+        onClose={() => setGalleryIndex(null)}
+        onReserve={handleReservationClick}
+        onFilterByRoomType={handleFilterByRoomType}
+        getRoomTypeImage={getRoomTypeImage}
+        checkInTime={hotelInfo?.check_in_time}
+        checkOutTime={hotelInfo?.check_out_time}
+      />
     </div>
   );
 }

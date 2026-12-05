@@ -121,14 +121,14 @@ export default function KetersediaanPage() {
   return (
     <div>
       <PageHeader
-        title="Cek Ketersediaan Kamar"
-        subtitle="Cari unit kamar bebas bentrok tanggal (anti-overlap) dan lanjutkan ke pembuatan reservasi."
+        title="Ketersediaan Kamar"
+        subtitle="Periksa kamar yang kosong pada jadwal tertentu lalu lanjutkan langsung ke pembuatan reservasi."
         actions={
           <Link
             href="/reservasi/baru"
-            className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-emerald-700"
+            className="btn-4space-primary rounded-lg px-4 py-2 text-sm"
           >
-            + Buat Reservasi
+            Buat Reservasi
           </Link>
         }
       />
@@ -137,7 +137,7 @@ export default function KetersediaanPage() {
       <form
         onSubmit={handleSearch}
         noValidate
-        className="mb-6 rounded-xl border border-slate-200 bg-white p-5 shadow-xs"
+        className="surface-4space mb-6 rounded-xl p-5"
       >
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
           <FormField
@@ -217,9 +217,9 @@ export default function KetersediaanPage() {
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-60"
+              className="btn-4space-primary w-full rounded-lg px-4 py-2 text-sm"
             >
-              {isLoading ? 'Mencari...' : 'Cek Ketersediaan'}
+              {isLoading ? 'Mencari...' : 'Cari Kamar'}
             </button>
           </div>
         </div>
@@ -228,7 +228,7 @@ export default function KetersediaanPage() {
       {errorMsg && (
         <div
           role="alert"
-          className="mb-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
+          className="mb-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
         >
           {errorMsg}
         </div>
@@ -236,34 +236,34 @@ export default function KetersediaanPage() {
 
       {/* Ringkasan & Sticky Action jika kamar dipilih */}
       {result && (
-        <div className="mb-5 flex flex-col justify-between gap-3 rounded-xl border border-slate-200 bg-white px-5 py-4 shadow-xs sm:flex-row sm:items-center">
-          <div className="text-sm text-slate-600">
+        <div className="surface-4space mb-5 flex flex-col justify-between gap-3 rounded-xl px-5 py-4 sm:flex-row sm:items-center">
+          <div className="text-sm text-[#52615B]">
             Menampilkan{' '}
-            <span className="font-semibold tabular-nums text-slate-800">
+            <span className="font-semibold tabular-nums text-[#1B5140]">
               {result.total_available} kamar tersedia
             </span>{' '}
-            untuk <span className="font-semibold text-slate-800">{result.nights} malam</span> (
+            untuk <span className="font-semibold text-[#1C2622]">{result.nights} malam</span> (
             {formatDateRangeID(result.check_in_date, result.check_out_date)})
           </div>
 
           {selectedSummary.count > 0 && (
             <div className="flex flex-wrap items-center gap-3">
-              <div className="text-right text-xs text-slate-600">
-                <span className="font-semibold text-slate-800">
+              <div className="text-right text-xs text-[#52615B]">
+                <span className="font-semibold text-[#1C2622]">
                   {selectedSummary.count} kamar
                 </span>{' '}
-                (kapasitas {selectedSummary.capacity} tamu) &middot; Estimasi{' '}
+                (kapasitas {selectedSummary.capacity} tamu) &middot; Perkiraan{' '}
                 <CurrencyText
                   amount={selectedSummary.total}
-                  className="font-bold text-emerald-700"
+                  className="font-bold text-[#1B5140]"
                 />
               </div>
               <button
                 type="button"
                 onClick={handleProceedReservation}
-                className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-emerald-700"
+                className="btn-4space-primary rounded-lg px-4 py-2 text-sm"
               >
-                Lanjut Buat Reservasi &rarr;
+                Lanjutkan Pemesanan &rarr;
               </button>
             </div>
           )}
@@ -274,16 +274,16 @@ export default function KetersediaanPage() {
       {isLoading ? (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 6 }).map((_, idx) => (
-            <div key={idx} className="h-36 animate-pulse rounded-xl border border-slate-200 bg-white" />
+            <div key={idx} className="h-36 animate-pulse rounded-xl border border-[#C4A46A]/25 bg-[#FCFBF8]" />
           ))}
         </div>
       ) : !result || result.rooms.length === 0 ? (
-        <div className="rounded-xl border border-slate-200 bg-white p-12 text-center shadow-xs">
-          <p className="text-sm font-medium text-slate-700">
-            Tidak ada kamar yang tersedia pada rentang tanggal tersebut.
+        <div className="surface-4space rounded-xl p-12 text-center">
+          <p className="text-sm font-medium text-[#1B5140]">
+            Tidak ada kamar kosong pada tanggal tersebut.
           </p>
-          <p className="mt-1 text-xs text-slate-500">
-            Coba ubah tanggal check-in/check-out atau longgarkan filter tipe kamar dan kapasitas.
+          <p className="mt-1 text-xs text-[#52615B]">
+            Ubah jadwal menginap atau pilih tipe kamar lain untuk melihat ketersediaan.
           </p>
         </div>
       ) : (
@@ -293,10 +293,10 @@ export default function KetersediaanPage() {
             return (
               <label
                 key={room.id}
-                className={`flex cursor-pointer flex-col justify-between rounded-xl border p-4 shadow-xs transition ${
+                className={`flex cursor-pointer flex-col justify-between rounded-xl border p-4 transition-[border-color,background-color,box-shadow] duration-200 ${
                   selected
-                    ? 'border-emerald-600 bg-emerald-50/40 ring-2 ring-emerald-600/20'
-                    : 'border-slate-200 bg-white hover:border-slate-300'
+                    ? 'border-[#1B5140] bg-[#F2EEE4] ring-2 ring-[#1B5140]/20 shadow-[0_10px_24px_-16px_rgba(27,81,64,0.28)]'
+                    : 'border-[#C4A46A]/25 bg-[#FCFBF8] hover:border-[#1B5140]/45'
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
@@ -305,13 +305,13 @@ export default function KetersediaanPage() {
                       type="checkbox"
                       checked={selected}
                       onChange={() => toggleRoomSelection(room.id)}
-                      className="mt-1 h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-600"
+                      className="mt-1 h-4 w-4 rounded border-[#C4A46A]/60 accent-[#1B5140]"
                     />
                     <div>
-                      <p className="font-mono text-base font-bold text-slate-800">
+                      <p className="font-mono text-base font-bold text-[#1B5140]">
                         Kamar {room.room_number}
                       </p>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-[#52615B]">
                         {room.room_type_name} &middot; Lantai {room.floor} &middot; Maks{' '}
                         {room.capacity} tamu
                       </p>
@@ -320,16 +320,16 @@ export default function KetersediaanPage() {
                   <StatusBadge type="room" value={room.status} />
                 </div>
 
-                <div className="mt-4 space-y-1 border-t border-slate-100 pt-3 text-xs">
-                  <div className="flex items-center justify-between text-slate-500">
+                <div className="mt-4 space-y-1 border-t border-[#C4A46A]/20 pt-3 text-xs">
+                  <div className="flex items-center justify-between text-[#52615B]">
                     <span>Tarif / malam</span>
-                    <CurrencyText amount={room.price_per_night} className="text-slate-700" />
+                    <CurrencyText amount={room.price_per_night} className="text-[#1C2622]" />
                   </div>
-                  <div className="flex items-center justify-between text-sm font-semibold text-slate-800">
+                  <div className="flex items-center justify-between text-sm font-semibold text-[#1C2622]">
                     <span>Estimasi {result.nights} malam</span>
                     <CurrencyText
                       amount={room.estimated_subtotal}
-                      className="text-emerald-700"
+                      className="text-[#1B5140]"
                     />
                   </div>
                 </div>

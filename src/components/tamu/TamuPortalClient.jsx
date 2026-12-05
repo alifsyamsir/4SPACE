@@ -1,10 +1,10 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useAuth } from '@/components/providers/AuthProvider';
 import { useToast } from '@/components/ui/ToastProvider';
+import BrandLogo from '@/components/ui/BrandLogo';
 import StatusBadge from '@/components/ui/StatusBadge';
 import CurrencyText from '@/components/ui/CurrencyText';
 import Modal from '@/components/ui/Modal';
@@ -36,7 +36,6 @@ import {
 } from '@/lib/format';
 import {
   IconBed,
-  IconBuilding,
   IconCalendarCheck,
   IconCreditCard,
   IconLogout,
@@ -191,7 +190,7 @@ export default function TamuPortalClient() {
       return;
     }
     if (countNum > totalSelectedCapacity) {
-      toast.error(`Jumlah tamu (${countNum}) melebihi kapasitas kamar (${totalSelectedCapacity} orang).`);
+      toast.error(`Jumlah tamu (${countNum} orang) melebihi kapasitas kamar pilihan Anda (${totalSelectedCapacity} orang).`);
       return;
     }
 
@@ -205,7 +204,7 @@ export default function TamuPortalClient() {
         notes: bookingNotes.trim() || null,
       });
       toast.success(
-        res.message || 'Booking kamar berhasil diajukan dan menunggu validasi resepsionis.'
+        res.message || 'Pesanan kamar Anda telah kami terima dan sedang menunggu konfirmasi resepsionis.'
       );
       setSelectedRoomIds([]);
       setBookingNotes('');
@@ -246,7 +245,7 @@ export default function TamuPortalClient() {
         notes: payNotes.trim() || null,
       });
       toast.success(
-        res.message || 'Pembayaran dikirim dan menunggu validasi resepsionis.'
+        res.message || 'Pembayaran Anda telah diterima dan sedang diverifikasi resepsionis.'
       );
       setPayModalReservation(null);
       await loadData();
@@ -266,7 +265,7 @@ export default function TamuPortalClient() {
     setProcessingId(`ci-${reservationId}`);
     try {
       const res = await reservationsApi.requestCheckIn(reservationId);
-      toast.success(res.message || 'Konfirmasi check-in dikirim ke resepsionis.');
+      toast.success(res.message || 'Pengajuan check-in Anda telah dikirim ke resepsionis.');
       await loadData();
     } catch (err) {
       toast.error(extractFormErrors(err).message);
@@ -279,7 +278,7 @@ export default function TamuPortalClient() {
     setProcessingId(`co-${reservationId}`);
     try {
       const res = await reservationsApi.requestCheckOut(reservationId);
-      toast.success(res.message || 'Konfirmasi check-out dikirim ke resepsionis.');
+      toast.success(res.message || 'Pengajuan check-out Anda telah dikirim ke resepsionis.');
       await loadData();
     } catch (err) {
       toast.error(extractFormErrors(err).message);
@@ -300,7 +299,7 @@ export default function TamuPortalClient() {
     if (!cancelTarget) return;
     const netPaid = Number(cancelTarget.net_paid || 0);
     if (netPaid > 0 && !refundMethod) {
-      setCancelError('Pilih metode refund karena sudah ada pembayaran tervalidasi.');
+      setCancelError('Pilih metode pengembalian dana terlebih dahulu.');
       return;
     }
 
@@ -311,7 +310,7 @@ export default function TamuPortalClient() {
         cancellation_reason: cancelReason.trim() || null,
         ...(netPaid > 0 ? { refund_method: refundMethod } : {}),
       });
-      toast.success(res.message || 'Reservasi berhasil dibatalkan.');
+      toast.success(res.message || 'Pesanan kamar Anda telah dibatalkan.');
       setCancelTarget(null);
       await loadData();
     } catch (err) {
@@ -352,42 +351,27 @@ export default function TamuPortalClient() {
   }, [reservations, payments]);
 
   return (
-    <div className="min-h-screen bg-[#F7F6F2] text-slate-800">
-      {/* Header Portal Tamu */}
-      <header className="sticky top-0 z-30 border-b border-stone-200 bg-white/95 backdrop-blur-md">
+    <div className="min-h-screen bg-[#F8F5EE] text-[#1C2622]">
+      {/* Header Akun Tamu */}
+      <header className="sticky top-0 z-30 border-b border-[#C4A46A]/25 bg-[#F2EEE4]/95 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-emerald-400">
-              <IconBuilding className="h-5 w-5" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-base font-bold tracking-tight text-slate-900">4SPACE</span>
-                <StatusBadge type="role" value="tamu" />
-              </div>
-              <p className="hidden text-xs text-slate-500 sm:block">
-                Portal Tamu · {user?.full_name} (@{user?.username})
-              </p>
-            </div>
+          <div className="flex items-center gap-3.5">
+            <BrandLogo size="sm" />
+            <span aria-hidden="true" className="hidden h-4 w-px bg-[#C4A46A]/45 sm:inline-block" />
+            <p className="hidden text-xs font-medium text-[#52615B] sm:block">
+              Akun Tamu &middot; {user?.full_name}
+            </p>
           </div>
 
-          <div className="flex items-center gap-2">
-            <Link
-              href="/"
-              className="tactile-press rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 sm:text-sm"
-            >
-              Info Hotel
-            </Link>
-            <button
-              type="button"
-              onClick={handleLogout}
-              disabled={isLoggingOut}
-              className="tactile-press inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100 sm:text-sm"
-            >
-              <IconLogout className="h-4 w-4" />
-              <span>{isLoggingOut ? 'Keluar...' : 'Keluar'}</span>
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={handleLogout}
+            disabled={isLoggingOut}
+            className="btn-4space-secondary rounded-lg px-3.5 py-2 text-xs text-[#1C2622] hover:border-rose-300 hover:bg-rose-50 hover:text-rose-800 sm:text-sm"
+          >
+            <IconLogout className="h-4 w-4" />
+            <span>{isLoggingOut ? 'Keluar...' : 'Keluar'}</span>
+          </button>
         </div>
       </header>
 
@@ -395,72 +379,72 @@ export default function TamuPortalClient() {
         {/* Ringkasan KPI Tamu */}
         <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <HotelSpotlightCard variant="light" className="p-4">
-            <p className="text-xs font-medium text-slate-500">Total Booking Saya</p>
-            <p className="mt-1 text-2xl font-bold tabular-nums text-slate-900">
+            <p className="text-xs font-medium text-[#52615B]">Total Pemesanan</p>
+            <p className="mt-1 text-2xl font-bold tabular-nums text-[#1B5140]">
               {stats.totalReservations}
             </p>
-            <p className="mt-0.5 text-[11px] text-slate-500">riwayat &amp; aktif</p>
+            <p className="mt-0.5 text-[11px] text-[#52615B]">Aktif dan riwayat menginap</p>
           </HotelSpotlightCard>
 
           <HotelSpotlightCard variant="warm" className="p-4">
-            <p className="text-xs font-medium text-amber-700">Menunggu Validasi Resepsionis</p>
-            <p className="mt-1 text-2xl font-bold tabular-nums text-amber-800">
+            <p className="text-xs font-medium text-[#7C5A21]">Menunggu Konfirmasi</p>
+            <p className="mt-1 text-2xl font-bold tabular-nums text-[#7C5A21]">
               {stats.waitingCount}
             </p>
-            <p className="mt-0.5 text-[11px] text-amber-700/80">booking / bayar / konfirmasi</p>
+            <p className="mt-0.5 text-[11px] text-[#7C5A21]/80">Pesanan, pembayaran, atau kedatangan</p>
           </HotelSpotlightCard>
 
           <HotelSpotlightCard variant="light" className="p-4">
-            <p className="text-xs font-medium text-emerald-700">Sedang Menginap</p>
-            <p className="mt-1 text-2xl font-bold tabular-nums text-emerald-700">
+            <p className="text-xs font-medium text-[#1B5140]">Sedang Menginap</p>
+            <p className="mt-1 text-2xl font-bold tabular-nums text-[#1B5140]">
               {stats.checkedInCount}
             </p>
-            <p className="mt-0.5 text-[11px] text-slate-500">reservasi berstatus check-in</p>
+            <p className="mt-0.5 text-[11px] text-[#52615B]">Masa inap berlangsung</p>
           </HotelSpotlightCard>
 
           <HotelSpotlightCard variant="light" className="p-4">
-            <p className="text-xs font-medium text-slate-500">Sisa Tagihan Aktif</p>
-            <p className="mt-1 text-2xl font-bold tabular-nums text-slate-900">
+            <p className="text-xs font-medium text-[#52615B]">Sisa Pembayaran</p>
+            <p className="mt-1 text-2xl font-bold tabular-nums text-[#1B5140]">
               {formatRupiah(stats.totalRemaining)}
             </p>
-            <p className="mt-0.5 text-[11px] text-slate-500">belum termasuk pembayaran pending</p>
+            <p className="mt-0.5 text-[11px] text-[#52615B]">Belum termasuk yang sedang diverifikasi</p>
           </HotelSpotlightCard>
         </section>
 
-        {/* Tab Navigasi Portal Tamu */}
+        {/* Tab Navigasi Akun Tamu */}
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="inline-flex rounded-xl border border-stone-200 bg-white p-1 shadow-xs">
+          <div className="inline-flex rounded-lg border border-[#C4A46A]/35 bg-[#F8F5EE] p-1">
             <button
               type="button"
               onClick={() => setActiveTab('reservasi')}
-              className={`tactile-press inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold sm:text-sm ${
+              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md px-3.5 py-2 text-xs font-semibold transition sm:text-sm ${
                 activeTab === 'reservasi'
-                  ? 'bg-slate-900 text-white'
-                  : 'text-slate-600 hover:bg-stone-100'
+                  ? 'bg-[#1B5140] text-[#F2EEE4]'
+                  : 'text-[#52615B] hover:text-[#1B5140]'
               }`}
             >
               <IconCalendarCheck className="h-4 w-4" />
-              <span>Reservasi Saya ({reservations.length})</span>
+              <span>Pesanan Saya ({reservations.length})</span>
             </button>
             <button
               type="button"
               onClick={() => setActiveTab('booking')}
-              className={`tactile-press inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold sm:text-sm ${
+              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md px-3.5 py-2 text-xs font-semibold transition sm:text-sm ${
                 activeTab === 'booking'
-                  ? 'bg-emerald-600 text-white'
-                  : 'text-slate-600 hover:bg-stone-100'
+                  ? 'bg-[#1B5140] text-[#F2EEE4]'
+                  : 'text-[#52615B] hover:text-[#1B5140]'
               }`}
             >
               <IconBed className="h-4 w-4" />
-              <span>Booking Kamar</span>
+              <span>Pesan Kamar</span>
             </button>
             <button
               type="button"
               onClick={() => setActiveTab('pembayaran')}
-              className={`tactile-press inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold sm:text-sm ${
+              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md px-3.5 py-2 text-xs font-semibold transition sm:text-sm ${
                 activeTab === 'pembayaran'
-                  ? 'bg-slate-900 text-white'
-                  : 'text-slate-600 hover:bg-stone-100'
+                  ? 'bg-[#1B5140] text-[#F2EEE4]'
+                  : 'text-[#52615B] hover:text-[#1B5140]'
               }`}
             >
               <IconCreditCard className="h-4 w-4" />
@@ -472,9 +456,9 @@ export default function TamuPortalClient() {
             type="button"
             onClick={loadData}
             disabled={isLoading}
-            className="tactile-press rounded-xl border border-stone-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-stone-50"
+            className="btn-4space-secondary rounded-lg px-3.5 py-2 text-xs font-semibold"
           >
-            {isLoading ? 'Memuat...' : 'Segarkan Data'}
+            {isLoading ? 'Memperbarui...' : 'Perbarui'}
           </button>
         </div>
 
@@ -484,23 +468,23 @@ export default function TamuPortalClient() {
             {isLoading && reservations.length === 0 ? (
               <div className="space-y-3">
                 {[1, 2].map((i) => (
-                  <div key={i} className="h-36 animate-pulse rounded-2xl border border-stone-200 bg-white" />
+                  <div key={i} className="h-36 animate-pulse rounded-2xl border border-[#C4A46A]/25 bg-[#FCFBF8]" />
                 ))}
               </div>
             ) : reservations.length === 0 ? (
               <HotelSpotlightCard variant="light" className="p-10 text-center">
-                <p className="text-base font-bold text-slate-900">
-                  Anda belum memiliki reservasi kamar
+                <p className="text-base font-bold text-[#1B5140]">
+                  Belum ada rencana menginap
                 </p>
-                <p className="mt-1 text-sm text-slate-500">
-                  Ajukan booking kamar pertama Anda dan tunggu konfirmasi dari resepsionis.
+                <p className="mt-1 text-sm text-[#52615B]">
+                  Pilih kamar yang sesuai untuk perjalanan Anda berikutnya bersama 4SPACE.
                 </p>
                 <TactileActionButton
                   variant="primary"
                   onClick={() => setActiveTab('booking')}
                   className="mt-4 px-5 py-2.5 text-sm"
                 >
-                  Booking Kamar Sekarang
+                  Pilih Kamar Sekarang
                 </TactileActionButton>
               </HotelSpotlightCard>
             ) : (
@@ -535,7 +519,7 @@ export default function TamuPortalClient() {
                       <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
                         <div className="space-y-2.5">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="font-mono text-sm font-bold text-slate-900">
+                            <span className="font-mono text-sm font-bold text-[#1B5140]">
                               {r.reservation_code}
                             </span>
                             <StatusBadge type="reservation" value={r.status} />
@@ -543,10 +527,10 @@ export default function TamuPortalClient() {
                             <StatusBadge type="payment" value={r.payment_status} />
                           </div>
 
-                          <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-slate-600">
+                          <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-[#52615B]">
                             <span>
-                              Jadwal:{' '}
-                              <strong className="text-slate-800">
+                              Tanggal Menginap:{' '}
+                              <strong className="text-[#1C2622]">
                                 {formatDateRangeID(r.check_in_date, r.check_out_date)}
                               </strong>{' '}
                               ({r.nights} malam)
@@ -555,11 +539,11 @@ export default function TamuPortalClient() {
                           </div>
 
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="text-xs text-slate-500">Kamar:</span>
+                            <span className="text-xs text-[#52615B]">Kamar:</span>
                             {(r.room_numbers || []).map((num) => (
                               <span
                                 key={num}
-                                className="rounded-md bg-stone-100 px-2 py-0.5 font-mono text-xs font-semibold text-slate-800"
+                                className="rounded-md bg-[#F2EEE4] px-2 py-0.5 font-mono text-xs font-semibold text-[#1B5140]"
                               >
                                 #{num}
                               </span>
@@ -568,13 +552,13 @@ export default function TamuPortalClient() {
 
                           {/* Status Konfirmasi Check-in & Check-out */}
                           <div className="flex flex-wrap items-center gap-3 pt-1 text-xs">
-                            <span className="inline-flex items-center gap-1.5 text-slate-500">
-                              Konfirmasi Check-in:
+                            <span className="inline-flex items-center gap-1.5 text-[#52615B]">
+                              Status Check-in:
                               <StatusBadge type="request_validation" value={r.checkin_request_status} />
                             </span>
                             {isCheckedIn || r.status === 'selesai' ? (
-                              <span className="inline-flex items-center gap-1.5 text-slate-500">
-                                Konfirmasi Check-out:
+                              <span className="inline-flex items-center gap-1.5 text-[#52615B]">
+                                Status Check-out:
                                 <StatusBadge type="request_validation" value={r.checkout_request_status} />
                               </span>
                             ) : null}
@@ -582,48 +566,48 @@ export default function TamuPortalClient() {
                         </div>
 
                         {/* Ringkasan Tagihan */}
-                        <div className="rounded-xl border border-stone-200 bg-stone-50/80 p-3.5 text-xs lg:min-w-[260px]">
+                        <div className="rounded-xl border border-[#C4A46A]/25 bg-[#F2EEE4]/65 p-3.5 text-xs lg:min-w-[260px]">
                           <div className="flex justify-between gap-4">
-                            <span className="text-slate-500">Total Tagihan</span>
-                            <CurrencyText amount={r.total_amount} className="font-bold text-slate-900" />
+                            <span className="text-[#52615B]">Total Biaya</span>
+                            <CurrencyText amount={r.total_amount} className="font-bold text-[#1C2622]" />
                           </div>
                           <div className="mt-1 flex justify-between gap-4">
-                            <span className="text-slate-500">Tervalidasi</span>
-                            <CurrencyText amount={r.net_paid} className="font-semibold text-emerald-700" />
+                            <span className="text-[#52615B]">Sudah Dibayar</span>
+                            <CurrencyText amount={r.net_paid} className="font-semibold text-[#1B5140]" />
                           </div>
                           {pendingPay > 0 && (
-                            <div className="mt-1 flex justify-between gap-4 text-amber-700">
-                              <span>Menunggu Validasi</span>
+                            <div className="mt-1 flex justify-between gap-4 text-[#7C5A21]">
+                              <span>Sedang Diverifikasi</span>
                               <CurrencyText amount={pendingPay} className="font-semibold" />
                             </div>
                           )}
-                          <div className="mt-1.5 flex justify-between gap-4 border-t border-stone-200 pt-1.5">
-                            <span className="font-medium text-slate-700">Sisa Tagihan</span>
-                            <CurrencyText amount={remaining} className="font-bold text-slate-900" />
+                          <div className="mt-1.5 flex justify-between gap-4 border-t border-[#C4A46A]/25 pt-1.5">
+                            <span className="font-medium text-[#1C2622]">Sisa Pembayaran</span>
+                            <CurrencyText amount={remaining} className="font-bold text-[#1B5140]" />
                           </div>
                         </div>
                       </div>
 
                       {/* Aksi Tamu */}
-                      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-stone-100 pt-3.5">
-                        <div className="text-xs text-slate-500">
+                      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#C4A46A]/18 pt-3.5">
+                        <div className="text-xs text-[#52615B]">
                           {r.booking_validation_status === 'menunggu' && (
-                            <span>Booking Anda sedang menunggu persetujuan resepsionis.</span>
+                            <span>Pesanan Anda sedang ditinjau oleh resepsionis kami.</span>
                           )}
                           {r.booking_validation_status === 'disetujui' &&
                             isBooked &&
                             r.payment_status === 'belum_bayar' && (
                               <span>
                                 {pendingPay > 0
-                                  ? 'Pembayaran Anda sedang menunggu validasi resepsionis.'
-                                  : 'Silakan lakukan pembayaran minimal DP sebelum konfirmasi check-in.'}
+                                  ? 'Pembayaran Anda telah kami terima dan sedang diverifikasi resepsionis.'
+                                  : 'Lakukan pembayaran uang muka (DP) untuk dapat mengonfirmasi kedatangan.'}
                               </span>
                             )}
                           {isCheckedIn && r.payment_status !== 'lunas' && (
                             <span>
                               {pendingPay > 0
-                                ? 'Pelunasan Anda sedang menunggu validasi resepsionis.'
-                                : 'Lunasi sisa tagihan sebelum mengajukan konfirmasi check-out.'}
+                                ? 'Pembayaran pelunasan Anda sedang diverifikasi resepsionis.'
+                                : 'Selesaikan sisa pembayaran sebelum mengajukan konfirmasi check-out.'}
                             </span>
                           )}
                         </div>
@@ -635,7 +619,7 @@ export default function TamuPortalClient() {
                               onClick={() => openPaymentModal(r)}
                               className="px-3.5 py-2 text-xs"
                             >
-                              Bayar / Cicil
+                              Lakukan Pembayaran
                             </TactileActionButton>
                           )}
 
@@ -647,10 +631,10 @@ export default function TamuPortalClient() {
                               className="px-3.5 py-2 text-xs"
                             >
                               {r.checkin_request_status === 'menunggu_validasi'
-                                ? 'Menunggu Validasi Check-in'
+                                ? 'Menunggu Konfirmasi Check-in'
                                 : processingId === `ci-${r.id}`
                                   ? 'Mengirim...'
-                                  : 'Konfirmasi Check-in'}
+                                  : 'Ajukan Check-in'}
                             </TactileActionButton>
                           )}
 
@@ -662,10 +646,10 @@ export default function TamuPortalClient() {
                               className="px-3.5 py-2 text-xs"
                             >
                               {r.checkout_request_status === 'menunggu_validasi'
-                                ? 'Menunggu Validasi Check-out'
+                                ? 'Menunggu Konfirmasi Check-out'
                                 : processingId === `co-${r.id}`
                                   ? 'Mengirim...'
-                                  : 'Konfirmasi Check-out'}
+                                  : 'Ajukan Check-out'}
                             </TactileActionButton>
                           )}
 
@@ -673,9 +657,9 @@ export default function TamuPortalClient() {
                             <button
                               type="button"
                               onClick={() => openCancelModal(r)}
-                              className="tactile-press rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100"
+                              className="btn-4space-danger-outline rounded-lg px-3.5 py-2 text-xs font-semibold"
                             >
-                              Batalkan
+                              Batalkan Pesanan
                             </button>
                           )}
                         </div>
@@ -692,11 +676,11 @@ export default function TamuPortalClient() {
         {activeTab === 'booking' && (
           <section className="space-y-5">
             <HotelSpotlightCard variant="light" interactive={false} className="p-5">
-              <h2 className="text-base font-bold text-slate-900">
-                Ajukan Booking Kamar Baru
+              <h2 className="text-base font-bold text-[#1B5140]">
+                Pesan Kamar Baru
               </h2>
-              <p className="mt-1 text-xs text-slate-500">
-                Booking yang diajukan akan masuk ke antrean validasi resepsionis.
+              <p className="mt-1 text-xs text-[#52615B]">
+                Pilih tanggal menginap dan kamar yang tersedia. Pesanan Anda akan segera dikonfirmasi oleh resepsionis kami.
               </p>
 
               <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -753,26 +737,26 @@ export default function TamuPortalClient() {
             </HotelSpotlightCard>
 
             {availError && (
-              <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+              <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
                 {availError}
               </div>
             )}
 
             <div className="grid gap-6 lg:grid-cols-12">
               <div className="space-y-3 lg:col-span-8">
-                <h3 className="text-sm font-bold text-slate-800">
-                  Pilih Kamar Tersedia ({availability?.rooms?.length ?? 0} unit)
+                <h3 className="text-sm font-bold text-[#1B5140]">
+                  Kamar Tersedia ({availability?.rooms?.length ?? 0} kamar)
                 </h3>
 
                 {loadingAvail ? (
                   <div className="grid gap-3 sm:grid-cols-2">
                     {[1, 2, 3, 4].map((i) => (
-                      <div key={i} className="h-32 animate-pulse rounded-2xl border border-stone-200 bg-white" />
+                      <div key={i} className="h-32 animate-pulse rounded-2xl border border-[#C4A46A]/25 bg-[#FCFBF8]" />
                     ))}
                   </div>
                 ) : (availability?.rooms || []).length === 0 ? (
-                  <div className="rounded-2xl border border-stone-200 bg-white p-8 text-center text-sm text-slate-500">
-                    Tidak ada kamar tersedia pada rentang tanggal yang dipilih.
+                  <div className="rounded-2xl border border-[#C4A46A]/25 bg-[#FCFBF8] p-8 text-center text-sm text-[#52615B]">
+                    Belum ada kamar yang tersedia pada tanggal tersebut. Silakan pilih jadwal lain.
                   </div>
                 ) : (
                   <div className="grid gap-3 sm:grid-cols-2">
@@ -784,37 +768,37 @@ export default function TamuPortalClient() {
                           variant={isSelected ? 'warm' : 'light'}
                           onClick={() => toggleRoom(room.id)}
                           className={`p-4 ${
-                            isSelected ? 'ring-2 ring-emerald-600 border-emerald-500' : ''
+                            isSelected ? 'border-[#1B5140] ring-2 ring-[#1B5140]' : ''
                           }`}
                         >
                           <div className="flex items-start justify-between gap-2">
                             <div>
-                              <span className="font-mono text-[11px] uppercase text-slate-400">
+                              <span className="font-mono text-[11px] uppercase text-[#C4A46A]">
                                 Lantai {room.floor}
                               </span>
-                              <h4 className="text-base font-bold text-slate-900">
+                              <h4 className="text-base font-bold text-[#1B5140]">
                                 Kamar {room.room_number}
                               </h4>
-                              <p className="text-xs font-medium text-indigo-600">
+                              <p className="text-xs font-medium text-[#52615B]">
                                 {room.room_type_name} · Maks {room.capacity} orang
                               </p>
                             </div>
                             <span
                               className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                                 isSelected
-                                  ? 'bg-emerald-600 text-white'
-                                  : 'bg-stone-100 text-slate-600'
+                                  ? 'bg-[#1B5140] text-[#F2EEE4]'
+                                  : 'bg-[#F2EEE4] text-[#1B5140]'
                               }`}
                             >
                               {isSelected ? 'Dipilih' : 'Pilih'}
                             </span>
                           </div>
 
-                          <div className="mt-3 flex items-baseline justify-between border-t border-stone-100 pt-2.5">
-                            <span className="text-xs text-slate-500">
+                          <div className="mt-3 flex items-baseline justify-between border-t border-[#C4A46A]/18 pt-2.5">
+                            <span className="text-xs text-[#52615B]">
                               {availability?.nights || 1} malam
                             </span>
-                            <span className="text-base font-bold tabular-nums text-emerald-700">
+                            <span className="text-base font-bold tabular-nums text-[#1B5140]">
                               {formatRupiah(room.estimated_subtotal)}
                             </span>
                           </div>
@@ -828,51 +812,51 @@ export default function TamuPortalClient() {
               <div className="lg:col-span-4">
                 <HotelSpotlightCard variant="light" interactive={false} className="sticky top-24 p-5">
                   <form onSubmit={handleSubmitBooking} className="space-y-4">
-                    <h3 className="text-base font-bold text-slate-900">Ringkasan Booking</h3>
+                    <h3 className="text-base font-bold text-[#1B5140]">Ringkasan Pemesanan</h3>
 
-                    <div className="space-y-1.5 text-xs text-slate-600">
+                    <div className="space-y-1.5 text-xs text-[#52615B]">
                       <div className="flex justify-between">
-                        <span>Periode</span>
-                        <span className="font-semibold text-slate-800">
+                        <span>Tanggal Menginap</span>
+                        <span className="font-semibold text-[#1C2622]">
                           {formatDateRangeID(checkInDate, checkOutDate)}
                         </span>
                       </div>
                       <div className="flex justify-between">
-                        <span>Durasi</span>
-                        <span className="font-semibold text-slate-800">
+                        <span>Lama Menginap</span>
+                        <span className="font-semibold text-[#1C2622]">
                           {availability?.nights || 0} malam
                         </span>
                       </div>
                       <div className="flex justify-between">
-                        <span>Kamar Dipilih</span>
-                        <span className="font-semibold text-slate-800">
+                        <span>Kamar Pilihan</span>
+                        <span className="font-semibold text-[#1C2622]">
                           {selectedRooms.length > 0
                             ? selectedRooms.map((r) => `#${r.room_number}`).join(', ')
                             : '-'}
                         </span>
                       </div>
                       <div className="flex justify-between">
-                        <span>Total Kapasitas</span>
-                        <span className="font-semibold text-slate-800">
-                          {totalSelectedCapacity} orang (Tamu: {guestCount || 0})
+                        <span>Kapasitas Kamar</span>
+                        <span className="font-semibold text-[#1C2622]">
+                          {totalSelectedCapacity} tamu (Dipilih: {guestCount || 0})
                         </span>
                       </div>
                     </div>
 
-                    <FormField label="Catatan Tambahan (Opsional)" htmlFor="booking-notes">
+                    <FormField label="Permintaan Khusus (Opsional)" htmlFor="booking-notes">
                       <TextareaInput
                         id="booking-notes"
                         rows={2}
-                        placeholder="Permintaan khusus (opsional)"
+                        placeholder="Contoh: perkiraan tiba pukul 16.00 atau kamar berdekatan"
                         value={bookingNotes}
                         onChange={(e) => setBookingNotes(e.target.value)}
                       />
                     </FormField>
 
-                    <div className="border-t border-stone-200 pt-3">
+                    <div className="border-t border-[#C4A46A]/25 pt-3">
                       <div className="flex items-baseline justify-between">
-                        <span className="text-xs font-medium text-slate-500">Estimasi Total</span>
-                        <span className="text-xl font-bold tabular-nums text-emerald-700">
+                        <span className="text-xs font-medium text-[#52615B]">Total Biaya</span>
+                        <span className="text-xl font-bold tabular-nums text-[#1B5140]">
                           {formatRupiah(estimatedTotal)}
                         </span>
                       </div>
@@ -884,7 +868,7 @@ export default function TamuPortalClient() {
                       disabled={isSubmittingBooking || selectedRoomIds.length === 0}
                       className="w-full py-2.5 text-sm"
                     >
-                      {isSubmittingBooking ? 'Mengajukan Booking...' : 'Ajukan Booking Kamar'}
+                      {isSubmittingBooking ? 'Memproses pesanan...' : 'Konfirmasi Pemesanan'}
                     </TactileActionButton>
                   </form>
                 </HotelSpotlightCard>
@@ -897,37 +881,37 @@ export default function TamuPortalClient() {
         {activeTab === 'pembayaran' && (
           <section className="space-y-4">
             {payments.length === 0 ? (
-              <div className="rounded-2xl border border-stone-200 bg-white p-10 text-center text-sm text-slate-500">
-                Belum ada riwayat transaksi pembayaran.
+              <div className="rounded-2xl border border-[#C4A46A]/25 bg-[#FCFBF8] p-10 text-center text-sm text-[#52615B]">
+                Belum ada riwayat pembayaran.
               </div>
             ) : (
               <HotelSpotlightCard variant="light" interactive={false} className="overflow-hidden">
-                <div className="overflow-x-auto">
-                  <table className="min-w-full divide-y divide-stone-200 text-left text-sm">
-                    <thead className="bg-stone-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Riwayat pembayaran tamu">
+                  <table className="min-w-full divide-y divide-[#C4A46A]/22 text-left text-sm">
+                    <thead className="bg-[#F2EEE4]/85 text-xs font-semibold uppercase tracking-wider text-[#1B5140]">
                       <tr>
                         <th className="px-5 py-3">Tanggal</th>
-                        <th className="px-5 py-3">Kode Booking</th>
-                        <th className="px-5 py-3">Tipe</th>
+                        <th className="px-5 py-3">Kode Reservasi</th>
+                        <th className="px-5 py-3">Jenis</th>
                         <th className="px-5 py-3">Metode</th>
-                        <th className="px-5 py-3 text-right">Nominal</th>
-                        <th className="px-5 py-3">Status Validasi</th>
-                        <th className="px-5 py-3">Catatan</th>
+                        <th className="px-5 py-3 text-right">Jumlah</th>
+                        <th className="px-5 py-3">Status</th>
+                        <th className="px-5 py-3">Keterangan</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-stone-100">
+                    <tbody className="divide-y divide-[#C4A46A]/15">
                       {payments.map((p) => (
-                        <tr key={p.id}>
-                          <td className="px-5 py-3 whitespace-nowrap text-slate-700">
+                        <tr key={p.id} className="transition-colors hover:bg-[#F2EEE4]/45">
+                          <td className="px-5 py-3 whitespace-nowrap text-[#1C2622]">
                             {formatDateID(p.payment_date)}
                           </td>
-                          <td className="px-5 py-3 font-mono text-xs font-semibold text-indigo-700">
+                          <td className="px-5 py-3 font-mono text-xs font-semibold text-[#1B5140]">
                             {p.reservation_code}
                           </td>
                           <td className="px-5 py-3">
                             <StatusBadge type="transaction" value={p.transaction_type} />
                           </td>
-                          <td className="px-5 py-3 text-slate-700">
+                          <td className="px-5 py-3 text-[#1C2622]">
                             {formatPaymentMethod(p.payment_method)}
                           </td>
                           <td className="px-5 py-3 text-right">
@@ -935,15 +919,15 @@ export default function TamuPortalClient() {
                               amount={p.transaction_type === 'refund' ? -Number(p.amount) : p.amount}
                               className={
                                 p.transaction_type === 'refund'
-                                  ? 'font-semibold text-rose-600'
-                                  : 'font-semibold text-emerald-700'
+                                  ? 'font-semibold text-rose-700'
+                                  : 'font-semibold text-[#1B5140]'
                               }
                             />
                           </td>
                           <td className="px-5 py-3">
                             <StatusBadge type="payment_validation" value={p.validation_status} />
                           </td>
-                          <td className="px-5 py-3 text-xs text-slate-500">
+                          <td className="px-5 py-3 text-xs text-[#52615B]">
                             {p.validation_note || p.notes || '-'}
                           </td>
                         </tr>
@@ -961,23 +945,22 @@ export default function TamuPortalClient() {
       <Modal
         open={Boolean(payModalReservation)}
         onClose={() => setPayModalReservation(null)}
-        title={`Kirim Pembayaran — ${payModalReservation?.reservation_code || ''}`}
+        title={`Kirim Pembayaran (${payModalReservation?.reservation_code || ''})`}
       >
         <form onSubmit={handleSubmitPayment} className="space-y-4">
           {payFormError && (
-            <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
+            <div className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800">
               {payFormError}
             </div>
           )}
 
-          <div className="rounded-xl bg-stone-50 p-3 text-xs text-slate-600">
+          <div className="rounded-xl border border-[#C4A46A]/25 bg-[#F2EEE4]/70 p-3.5 text-xs text-[#52615B]">
             <p>
-              Pembayaran yang dikirim akan berstatus <strong>Menunggu Validasi</strong> hingga
-              diverifikasi oleh resepsionis.
+              Pembayaran Anda akan segera diperiksa oleh resepsionis kami. Status tagihan akan diperbarui setelah verifikasi selesai.
             </p>
             {payModalReservation && (
-              <p className="mt-1 font-semibold text-slate-800">
-                Maksimal dapat dibayar:{' '}
+              <p className="mt-1 font-semibold text-[#1B5140]">
+                Batas pembayaran saat ini:{' '}
                 {formatRupiah(
                   Math.max(
                     0,
@@ -990,7 +973,7 @@ export default function TamuPortalClient() {
           </div>
 
           <FormField
-            label="Nominal Pembayaran (Rp)"
+            label="Jumlah Pembayaran (Rp)"
             htmlFor="tamu-pay-amount"
             required
             error={getFieldError(payFieldErrors, 'amount')}
@@ -1040,7 +1023,7 @@ export default function TamuPortalClient() {
             </FormField>
           </div>
 
-          <FormField label="Catatan / Referensi Transfer" htmlFor="tamu-pay-notes">
+          <FormField label="Keterangan / Referensi Transfer" htmlFor="tamu-pay-notes">
             <TextareaInput
               id="tamu-pay-notes"
               rows={2}
@@ -1050,11 +1033,11 @@ export default function TamuPortalClient() {
             />
           </FormField>
 
-          <div className="flex justify-end gap-2 pt-2">
+          <div className="flex justify-end gap-2.5 border-t border-[#C4A46A]/20 pt-4">
             <button
               type="button"
               onClick={() => setPayModalReservation(null)}
-              className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              className="btn-4space-secondary rounded-lg px-4 py-2 text-sm"
             >
               Batal
             </button>
@@ -1062,7 +1045,7 @@ export default function TamuPortalClient() {
               type="submit"
               variant="primary"
               disabled={isSubmittingPay}
-              className="px-4 py-2 text-sm"
+              className="rounded-lg px-4 py-2 text-sm"
             >
               {isSubmittingPay ? 'Mengirim...' : 'Kirim Pembayaran'}
             </TactileActionButton>
@@ -1074,17 +1057,17 @@ export default function TamuPortalClient() {
       <Modal
         open={Boolean(cancelTarget)}
         onClose={() => setCancelTarget(null)}
-        title={`Batalkan Booking — ${cancelTarget?.reservation_code || ''}`}
+        title={`Batalkan Pesanan (${cancelTarget?.reservation_code || ''})`}
       >
         <form onSubmit={handleCancelBooking} className="space-y-4">
           {cancelError && (
-            <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
+            <div className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800">
               {cancelError}
             </div>
           )}
 
-          <p className="text-sm text-slate-600">
-            Apakah Anda yakin ingin membatalkan booking ini?
+          <p className="text-sm text-[#52615B]">
+            Pesanan yang dibatalkan akan melepas ketersediaan kamar Anda. Yakin ingin melanjutkan?
           </p>
 
           {Number(cancelTarget?.net_paid || 0) > 0 && (
@@ -1094,7 +1077,7 @@ export default function TamuPortalClient() {
                 value={refundMethod}
                 onChange={(e) => setRefundMethod(e.target.value)}
               >
-                <option value="">Pilih metode refund</option>
+                <option value="">Pilih metode pengembalian dana</option>
                 {PAYMENT_METHOD_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>
                     {opt.label}
@@ -1108,25 +1091,26 @@ export default function TamuPortalClient() {
             <TextareaInput
               id="tamu-cancel-reason"
               rows={2}
+              placeholder="Contoh: perubahan jadwal perjalanan"
               value={cancelReason}
               onChange={(e) => setCancelReason(e.target.value)}
             />
           </FormField>
 
-          <div className="flex justify-end gap-2">
+          <div className="flex justify-end gap-2.5 border-t border-[#C4A46A]/20 pt-4">
             <button
               type="button"
               onClick={() => setCancelTarget(null)}
-              className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              className="btn-4space-secondary rounded-lg px-4 py-2 text-sm"
             >
               Tutup
             </button>
             <button
               type="submit"
               disabled={isCancelling}
-              className="rounded-xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-60"
+              className="btn-4space-danger rounded-lg px-4 py-2 text-sm"
             >
-              {isCancelling ? 'Membatalkan...' : 'Ya, Batalkan'}
+              {isCancelling ? 'Membatalkan...' : 'Ya, Batalkan Pesanan'}
             </button>
           </div>
         </form>

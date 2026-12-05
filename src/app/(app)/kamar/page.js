@@ -26,9 +26,9 @@ const EMPTY_FORM = {
 };
 
 const CARD_ACCENT = {
-  tersedia: 'border-emerald-200 hover:border-emerald-300',
-  terisi: 'border-blue-200 hover:border-blue-300',
-  perawatan: 'border-amber-200 hover:border-amber-300',
+  tersedia: 'border-[#1B5140]/25 hover:border-[#1B5140]/45',
+  terisi: 'border-sky-800/20 hover:border-sky-800/40',
+  perawatan: 'border-[#C4A46A]/45 hover:border-[#C4A46A]/75',
 };
 
 export default function KamarPage() {
@@ -235,7 +235,7 @@ export default function KamarPage() {
       key: 'room_number',
       label: 'No. Kamar',
       render: (row) => (
-        <span className="font-mono text-sm font-bold text-slate-800">{row.room_number}</span>
+        <span className="font-mono text-sm font-bold text-[#1C2622]">{row.room_number}</span>
       ),
     },
     {
@@ -243,8 +243,8 @@ export default function KamarPage() {
       label: 'Tipe Kamar',
       render: (row) => (
         <div>
-          <p className="font-medium text-slate-800">{row.room_type_name}</p>
-          <p className="text-xs text-slate-500">Kapasitas {row.capacity} tamu</p>
+          <p className="font-medium text-[#1C2622]">{row.room_type_name}</p>
+          <p className="text-xs text-[#52615B]">Kapasitas {row.capacity} tamu</p>
         </div>
       ),
     },
@@ -252,14 +252,14 @@ export default function KamarPage() {
       key: 'floor',
       label: 'Lantai',
       align: 'right',
-      render: (row) => <span className="tabular-nums text-slate-700">Lantai {row.floor}</span>,
+      render: (row) => <span className="tabular-nums text-[#52615B]">Lantai {row.floor}</span>,
     },
     {
       key: 'price_per_night',
       label: 'Tarif / Malam',
       align: 'right',
       render: (row) => (
-        <CurrencyText amount={row.price_per_night} className="font-semibold text-slate-800" />
+        <CurrencyText amount={row.price_per_night} className="font-semibold text-[#1B5140]" />
       ),
     },
     {
@@ -288,12 +288,12 @@ export default function KamarPage() {
                           : 'Tandai kamar sedang Perawatan'
                     }
                     onClick={() => openQuickStatusDialog(row)}
-                    className={`rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
+                    className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
                       isOccupied
-                        ? 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400'
+                        ? 'cursor-not-allowed border border-[#C4A46A]/20 bg-[#E9E3D3]/70 text-[#52615B]/60'
                         : row.status === 'perawatan'
-                          ? 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
-                          : 'border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100'
+                          ? 'btn-4space-soft'
+                          : 'border border-[#C4A46A]/45 bg-[#DFC896]/25 text-[#6D5526] hover:bg-[#DFC896]/40 cursor-pointer'
                     }`}
                   >
                     {row.status === 'perawatan' ? 'Set Tersedia' : 'Set Perawatan'}
@@ -301,14 +301,14 @@ export default function KamarPage() {
                   <button
                     type="button"
                     onClick={() => openEditModal(row)}
-                    className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
+                    className="btn-4space-secondary rounded-lg px-3 py-1.5 text-xs"
                   >
                     Ubah
                   </button>
                   <button
                     type="button"
                     onClick={() => setDeleteTarget(row)}
-                    className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-medium text-rose-700 transition hover:bg-rose-100"
+                    className="btn-4space-danger-outline rounded-lg px-3 py-1.5 text-xs"
                   >
                     Hapus
                   </button>
@@ -323,32 +323,32 @@ export default function KamarPage() {
   return (
     <div>
       <PageHeader
-        title="Manajemen Kamar"
-        subtitle="Pantau dan kelola unit kamar fisik, lantai, serta status operasional."
+        title="Kamar"
+        subtitle="Pantau kondisi setiap kamar berdasarkan lantai dan kelola kesiapannya."
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex rounded-lg border border-slate-200 bg-white p-1 shadow-xs">
+            <div className="inline-flex rounded-lg border border-[#C4A46A]/30 bg-[#FCFBF8] p-1 shadow-xs">
               <button
                 type="button"
                 onClick={() => setViewMode('grid')}
-                className={`rounded-md px-3 py-1.5 text-xs font-medium transition ${
+                className={`cursor-pointer rounded-md px-3 py-1.5 text-xs font-medium transition ${
                   viewMode === 'grid'
-                    ? 'bg-indigo-600 text-white shadow-xs'
-                    : 'text-slate-600 hover:text-slate-800'
+                    ? 'bg-[#1B5140] text-[#F2EEE4] shadow-xs'
+                    : 'text-[#52615B] hover:text-[#1B5140]'
                 }`}
               >
-                Grid Visual
+                Tampilan Denah
               </button>
               <button
                 type="button"
                 onClick={() => setViewMode('table')}
-                className={`rounded-md px-3 py-1.5 text-xs font-medium transition ${
+                className={`cursor-pointer rounded-md px-3 py-1.5 text-xs font-medium transition ${
                   viewMode === 'table'
-                    ? 'bg-indigo-600 text-white shadow-xs'
-                    : 'text-slate-600 hover:text-slate-800'
+                    ? 'bg-[#1B5140] text-[#F2EEE4] shadow-xs'
+                    : 'text-[#52615B] hover:text-[#1B5140]'
                 }`}
               >
-                Tabel Data
+                Tabel
               </button>
             </div>
 
@@ -356,13 +356,13 @@ export default function KamarPage() {
               <button
                 type="button"
                 onClick={openCreateModal}
-                className="inline-flex items-center rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-emerald-700"
+                className="btn-4space-primary rounded-lg px-4 py-2 text-sm"
               >
-                + Tambah Kamar
+                Tambah Kamar
               </button>
             ) : (
-              <span className="inline-flex items-center rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
-                Mode Lihat (Read-only)
+              <span className="inline-flex items-center rounded-full border border-[#C4A46A]/35 bg-[#F2EEE4] px-3 py-1 text-xs font-medium text-[#52615B]">
+                Mode Tinjau
               </span>
             )}
           </div>
@@ -370,21 +370,21 @@ export default function KamarPage() {
       />
 
       {/* Ringkasan Status Singkat + Filter Bar */}
-      <div className="mb-5 space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-          <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
-            <span className="font-medium text-slate-500">Ringkasan Tampil:</span>
-            <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 font-medium tabular-nums text-emerald-700">
+      <div className="surface-4space mb-5 space-y-3 rounded-xl p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#C4A46A]/20 pb-3">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-[#52615B]">
+            <span className="font-medium text-[#52615B]">Ringkasan Tampil:</span>
+            <span className="rounded-full bg-[#1B5140]/10 px-2.5 py-0.5 font-medium tabular-nums text-[#1B5140]">
               {statusCounts.tersedia} Tersedia
             </span>
-            <span className="rounded-full bg-blue-50 px-2.5 py-0.5 font-medium tabular-nums text-blue-700">
+            <span className="rounded-full bg-sky-900/10 px-2.5 py-0.5 font-medium tabular-nums text-sky-900">
               {statusCounts.terisi} Terisi
             </span>
-            <span className="rounded-full bg-amber-50 px-2.5 py-0.5 font-medium tabular-nums text-amber-700">
+            <span className="rounded-full bg-[#DFC896]/35 px-2.5 py-0.5 font-medium tabular-nums text-[#6D5526]">
               {statusCounts.perawatan} Perawatan
             </span>
           </div>
-          <span className="text-xs tabular-nums text-slate-500">
+          <span className="text-xs tabular-nums text-[#52615B]">
             Total {rooms.length} kamar
           </span>
         </div>
@@ -395,7 +395,7 @@ export default function KamarPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Cari nomor kamar (misal: 101, 202)..."
-            className="block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
+            className="block w-full rounded-xl border border-[#C4A46A]/45 bg-[#FCFBF8] px-3.5 py-2 text-sm text-[#1C2622] placeholder:text-[#52615B]/60 focus:border-[#1B5140] focus:outline-none focus:ring-2 focus:ring-[#1B5140]/18"
           />
 
           <SelectInput
@@ -437,23 +437,23 @@ export default function KamarPage() {
           {Array.from({ length: 8 }).map((_, idx) => (
             <div
               key={idx}
-              className="h-40 animate-pulse rounded-xl border border-slate-200 bg-white p-4"
+              className="h-40 animate-pulse rounded-xl border border-[#C4A46A]/25 bg-[#FCFBF8] p-4"
             />
           ))}
         </div>
       ) : rooms.length === 0 ? (
-        <div className="rounded-xl border border-slate-200 bg-white p-12 text-center text-sm text-slate-500 shadow-xs">
-          Tidak ada kamar yang sesuai dengan filter.
+        <div className="surface-4space p-12 text-center text-sm text-[#52615B]">
+          Belum ada kamar yang sesuai dengan kriteria pencarian.
         </div>
       ) : (
         <div className="space-y-6">
           {roomsByFloor.map(([floorNumber, floorRooms]) => (
             <section key={floorNumber} className="space-y-3">
               <div className="flex items-center justify-between">
-                <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-600">
+                <h2 className="text-sm font-semibold uppercase tracking-wider text-[#1B5140]">
                   Lantai {floorNumber}
                 </h2>
-                <span className="text-xs tabular-nums text-slate-400">
+                <span className="text-xs tabular-nums text-[#52615B]/75">
                   {floorRooms.length} unit
                 </span>
               </div>
@@ -464,34 +464,34 @@ export default function KamarPage() {
                   return (
                     <div
                       key={room.id}
-                      className={`flex flex-col justify-between rounded-xl border bg-white p-4 shadow-xs transition ${
-                        CARD_ACCENT[room.status] || 'border-slate-200'
+                      className={`flex flex-col justify-between rounded-xl border bg-[#FCFBF8] p-4 shadow-xs transition ${
+                        CARD_ACCENT[room.status] || 'border-[#C4A46A]/25'
                       }`}
                     >
                       <div>
                         <div className="flex items-start justify-between gap-2">
                           <div>
-                            <span className="font-mono text-lg font-bold text-slate-800">
+                            <span className="font-mono text-lg font-bold text-[#1C2622]">
                               Kamar {room.room_number}
                             </span>
-                            <p className="text-xs font-medium text-slate-500">
+                            <p className="text-xs font-medium text-[#52615B]">
                               {room.room_type_name} &middot; {room.capacity} tamu
                             </p>
                           </div>
                           <StatusBadge type="room" value={room.status} />
                         </div>
 
-                        <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-sm">
-                          <span className="text-xs text-slate-500">Tarif / malam</span>
+                        <div className="mt-4 flex items-center justify-between border-t border-[#C4A46A]/20 pt-3 text-sm">
+                          <span className="text-xs text-[#52615B]">Tarif / malam</span>
                           <CurrencyText
                             amount={room.price_per_night}
-                            className="font-semibold text-slate-800"
+                            className="font-semibold text-[#1B5140]"
                           />
                         </div>
                       </div>
 
                       {isAdmin && (
-                        <div className="mt-4 flex flex-wrap items-center gap-1.5 border-t border-slate-100 pt-3">
+                        <div className="mt-4 flex flex-wrap items-center gap-1.5 border-t border-[#C4A46A]/20 pt-3">
                           <button
                             type="button"
                             disabled={isOccupied}
@@ -503,12 +503,12 @@ export default function KamarPage() {
                                   : 'Set Perawatan'
                             }
                             onClick={() => openQuickStatusDialog(room)}
-                            className={`flex-1 rounded-lg border px-2 py-1.5 text-xs font-medium transition ${
+                            className={`flex-1 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
                               isOccupied
-                                ? 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400'
+                                ? 'cursor-not-allowed border border-[#C4A46A]/20 bg-[#E9E3D3]/70 text-[#52615B]/60'
                                 : room.status === 'perawatan'
-                                  ? 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
-                                  : 'border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100'
+                                  ? 'btn-4space-soft'
+                                  : 'border border-[#C4A46A]/45 bg-[#DFC896]/25 text-[#6D5526] hover:bg-[#DFC896]/40 cursor-pointer'
                             }`}
                           >
                             {room.status === 'perawatan' ? 'Tersedia' : 'Perawatan'}
@@ -516,14 +516,14 @@ export default function KamarPage() {
                           <button
                             type="button"
                             onClick={() => openEditModal(room)}
-                            className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
+                            className="btn-4space-secondary rounded-lg px-3 py-1.5 text-xs"
                           >
                             Ubah
                           </button>
                           <button
                             type="button"
                             onClick={() => setDeleteTarget(room)}
-                            className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-medium text-rose-700 transition hover:bg-rose-100"
+                            className="btn-4space-danger-outline rounded-lg px-3 py-1.5 text-xs"
                           >
                             Hapus
                           </button>
@@ -615,13 +615,13 @@ export default function KamarPage() {
             </FormField>
 
             <FormField
-              label="Status Operasional"
+              label="Status Kamar"
               htmlFor="rm-status"
               error={getFieldError(fieldErrors, 'status')}
               hint={
                 editingItem?.status === 'terisi'
-                  ? "Kamar sedang 'terisi' dan hanya kembali 'tersedia' melalui check-out."
-                  : "Status 'terisi' hanya diatur otomatis melalui proses check-in."
+                  ? 'Status kamar terisi akan otomatis kembali tersedia setelah tamu check-out.'
+                  : 'Status Terisi diperbarui secara otomatis saat tamu check-in.'
               }
             >
               {editingItem?.status === 'terisi' ? (
@@ -630,7 +630,7 @@ export default function KamarPage() {
                   type="text"
                   disabled
                   value="Terisi (Terkunci)"
-                  className="block w-full cursor-not-allowed rounded-lg border border-slate-200 bg-slate-100 px-3 py-2 text-sm text-slate-500"
+                  className="block w-full cursor-not-allowed rounded-lg border border-[#C4A46A]/25 bg-[#E9E3D3]/70 px-3 py-2 text-sm text-[#52615B]"
                 />
               ) : (
                 <SelectInput
@@ -647,19 +647,19 @@ export default function KamarPage() {
             </FormField>
           </div>
 
-          <div className="mt-6 flex justify-end gap-2.5 border-t border-slate-100 pt-4">
+          <div className="mt-6 flex justify-end gap-2.5 border-t border-[#C4A46A]/20 pt-4">
             <button
               type="button"
               disabled={isSubmitting}
               onClick={closeModal}
-              className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+              className="btn-4space-secondary px-4 py-2 text-sm disabled:opacity-50"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-60"
+              className="btn-4space-primary px-4 py-2 text-sm disabled:opacity-60"
             >
               {isSubmitting ? 'Menyimpan...' : editingItem ? 'Simpan Perubahan' : 'Simpan Kamar'}
             </button>

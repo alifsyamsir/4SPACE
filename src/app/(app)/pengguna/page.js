@@ -174,9 +174,9 @@ export default function PenggunaPage() {
       label: 'Nama Lengkap',
       render: (row) => (
         <div className="flex items-center gap-2">
-          <span className="font-semibold text-slate-800">{row.full_name}</span>
+          <span className="font-semibold text-[#1C2622]">{row.full_name}</span>
           {currentUser?.id === row.id && (
-            <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700">
+            <span className="rounded-full bg-[#1B5140]/10 px-2 py-0.5 text-[11px] font-medium text-[#1B5140]">
               Anda
             </span>
           )}
@@ -187,7 +187,7 @@ export default function PenggunaPage() {
       key: 'username',
       label: 'Username',
       render: (row) => (
-        <span className="font-mono text-xs font-medium text-slate-700">{row.username}</span>
+        <span className="font-mono text-xs font-medium text-[#1C2622]">{row.username}</span>
       ),
     },
     {
@@ -204,7 +204,7 @@ export default function PenggunaPage() {
       key: 'created_at',
       label: 'Terdaftar',
       render: (row) => (
-        <span className="whitespace-nowrap text-xs text-slate-500">
+        <span className="whitespace-nowrap text-xs text-[#52615B]">
           {formatDateID(row.created_at)}
         </span>
       ),
@@ -220,27 +220,27 @@ export default function PenggunaPage() {
             <button
               type="button"
               onClick={() => openEditModal(row)}
-              className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
+              className="btn-4space-secondary rounded-lg px-3 py-1.5 text-xs"
             >
-              Ubah / Reset Sandi
+              Ubah Akun
             </button>
             <button
               type="button"
               disabled={isSelf && row.is_active}
               title={
                 isSelf && row.is_active
-                  ? 'Anda tidak dapat menonaktifkan akun Anda sendiri (BR-17)'
+                  ? 'Anda tidak dapat menonaktifkan akun yang sedang digunakan'
                   : row.is_active
                     ? 'Nonaktifkan akun pengguna'
                     : 'Aktifkan kembali akun pengguna'
               }
               onClick={() => setToggleTarget(row)}
-              className={`rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
+              className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
                 isSelf && row.is_active
-                  ? 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400'
+                  ? 'cursor-not-allowed border border-[#C4A46A]/20 bg-[#E9E3D3]/70 text-[#52615B]/60'
                   : row.is_active
-                    ? 'border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100'
-                    : 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+                    ? 'btn-4space-danger-outline'
+                    : 'btn-4space-soft'
               }`}
             >
               {row.is_active ? 'Nonaktifkan' : 'Aktifkan'}
@@ -257,21 +257,21 @@ export default function PenggunaPage() {
     <RouteGuard allowedRoles={['admin']}>
       <div>
         <PageHeader
-          title="Manajemen Pengguna"
-          subtitle="Kelola akun petugas Admin & Resepsionis, reset password, dan status keaktifan akun."
+          title="Pengguna"
+          subtitle="Kelola akun staf dan tamu, atur peran akses, serta perbarui kata sandi."
           actions={
             <button
               type="button"
               onClick={openCreateModal}
-              className="inline-flex items-center rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-emerald-700"
+              className="btn-4space-primary rounded-lg px-4 py-2 text-sm"
             >
-              + Tambah Pengguna
+              Tambah Pengguna
             </button>
           }
         />
 
         {/* Filter Bar */}
-        <div className="mb-5 grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-xs sm:grid-cols-3">
+        <div className="surface-4space mb-5 grid grid-cols-1 gap-3 p-4 sm:grid-cols-3">
           <TextInput
             name="search"
             type="search"
@@ -303,27 +303,28 @@ export default function PenggunaPage() {
         </div>
 
         <DataTable
+          tableLabel="Daftar akun pengguna"
           columns={columns}
           data={users}
           isLoading={isLoading}
-          emptyMessage="Tidak ada akun pengguna yang cocok dengan filter."
+          emptyMessage="Belum ada akun pengguna yang sesuai dengan filter Anda."
         />
 
         {/* Modal Tambah / Edit Pengguna 2 Kolom */}
         <Modal
           open={modalOpen}
-          title={editingItem ? `Ubah Pengguna: ${editingItem.username}` : 'Tambah Pengguna Baru'}
+          title={editingItem ? `Ubah Akun: ${editingItem.username}` : 'Tambah Pengguna Baru'}
           subtitle={
             editingItem
-              ? 'Username bersifat tetap. Kosongkan password jika tidak ingin mengganti.'
-              : 'Password baru minimal 8 karakter dan akan di-hash menggunakan bcrypt.'
+              ? 'Username bersifat tetap. Kosongkan kata sandi jika tidak ingin mengganti.'
+              : 'Gunakan kata sandi minimal 8 karakter untuk menjaga keamanan akun.'
           }
           onClose={() => !isSubmitting && setModalOpen(false)}
         >
           {formError && (
             <div
               role="alert"
-              className="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700"
+              className="mb-4 rounded-lg border border-rose-300/60 bg-rose-50/90 px-3.5 py-2.5 text-sm text-rose-900"
             >
               {formError}
             </div>
@@ -362,7 +363,7 @@ export default function PenggunaPage() {
                   value={form.username}
                   onChange={(e) => handleFieldChange('username', e.target.value)}
                   error={getFieldError(fieldErrors, 'username')}
-                  className={editingItem ? 'cursor-not-allowed bg-slate-100 text-slate-500 font-mono' : 'font-mono'}
+                  className={editingItem ? 'cursor-not-allowed bg-[#E9E3D3]/70 text-[#52615B] font-mono' : 'font-mono'}
                 />
               </FormField>
 
@@ -386,7 +387,7 @@ export default function PenggunaPage() {
               </FormField>
 
               <FormField
-                label={editingItem ? 'Password Baru (Opsional)' : 'Password'}
+                label={editingItem ? 'Kata Sandi Baru (Opsional)' : 'Kata Sandi'}
                 htmlFor="usr-password"
                 required={!editingItem}
                 error={getFieldError(fieldErrors, 'password')}
@@ -409,8 +410,9 @@ export default function PenggunaPage() {
                   <button
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
-                    aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'}
-                    className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 hover:text-slate-600"
+                    aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+                    aria-pressed={showPassword}
+                    className="absolute inset-y-0 right-0 flex items-center px-3 text-[#52615B]/70 transition hover:text-[#1B5140]"
                   >
                     {showPassword ? <IconEyeOff className="h-4 w-4" /> : <IconEye className="h-4 w-4" />}
                   </button>
@@ -418,43 +420,43 @@ export default function PenggunaPage() {
               </FormField>
 
               <FormField
-                label="Status Keaktifan Akun"
+                label="Status Akun"
                 htmlFor="usr-active"
                 error={getFieldError(fieldErrors, 'is_active')}
                 className="sm:col-span-2"
                 hint={
                   isEditingSelf
-                    ? 'Akun Anda yang sedang login tidak dapat dinonaktifkan.'
-                    : 'Akun nonaktif tidak dapat login namun jejak transaksi lama tetap terjaga.'
+                    ? 'Akun Anda yang sedang digunakan tidak dapat dinonaktifkan.'
+                    : 'Akun nonaktif tidak dapat masuk, namun seluruh riwayat transaksi sebelumnya tetap tersimpan.'
                 }
               >
-                <label className="flex items-center gap-2.5 text-sm text-slate-700">
+                <label className="flex items-center gap-2.5 text-sm text-[#1C2622]">
                   <input
                     id="usr-active"
                     type="checkbox"
                     disabled={isEditingSelf}
                     checked={form.is_active}
                     onChange={(e) => handleFieldChange('is_active', e.target.checked)}
-                    className="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-600 disabled:opacity-50"
+                    className="h-4 w-4 rounded border-[#C4A46A]/50 text-[#1B5140] accent-[#1B5140] focus:ring-[#1B5140] disabled:opacity-50"
                   />
-                  <span>Akun Aktif (diizinkan login ke sistem)</span>
+                  <span>Akun aktif (dapat masuk ke 4SPACE)</span>
                 </label>
               </FormField>
             </div>
 
-            <div className="mt-6 flex justify-end gap-2.5 border-t border-slate-100 pt-4">
+            <div className="mt-6 flex justify-end gap-2.5 border-t border-[#C4A46A]/20 pt-4">
               <button
                 type="button"
                 disabled={isSubmitting}
                 onClick={() => setModalOpen(false)}
-                className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                className="btn-4space-secondary px-4 py-2 text-sm"
               >
                 Batal
               </button>
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+                className="btn-4space-primary px-4 py-2 text-sm disabled:opacity-60"
               >
                 {isSubmitting ? 'Menyimpan...' : editingItem ? 'Simpan Perubahan' : 'Simpan Pengguna'}
               </button>
@@ -472,8 +474,8 @@ export default function PenggunaPage() {
           }
           description={
             toggleTarget?.is_active
-              ? 'Pengguna tidak akan dapat login kembali ke sistem, sementara seluruh riwayat transaksi yang pernah dicatat tetap tersimpan utuh.'
-              : 'Pengguna akan diizinkan kembali untuk masuk dan mengoperasikan sistem sesuai perannya.'
+              ? 'Pengguna tidak akan dapat masuk kembali, sementara seluruh riwayat transaksi yang pernah dicatat tetap tersimpan utuh.'
+              : 'Pengguna akan diizinkan kembali untuk masuk dan menjalankan tugas sesuai perannya.'
           }
           variant={toggleTarget?.is_active ? 'danger' : 'primary'}
           confirmLabel={toggleTarget?.is_active ? 'Ya, Nonaktifkan' : 'Ya, Aktifkan'}

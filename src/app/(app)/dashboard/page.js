@@ -30,7 +30,7 @@ function ForbiddenToastWatcher() {
 
   useEffect(() => {
     if (searchParams.get('error') === 'forbidden') {
-      toast.error('Akses ditolak. Halaman tersebut hanya dapat diakses oleh Admin.');
+      toast.error('Halaman tersebut hanya tersedia untuk Admin.');
       router.replace('/dashboard');
     }
   }, [searchParams, router, toast]);
@@ -238,7 +238,7 @@ export default function DashboardPage() {
       key: 'reservation_code',
       label: 'Kode Booking',
       render: (row) => (
-        <span className="font-mono text-xs font-semibold uppercase text-slate-800">
+        <span className="font-mono text-xs font-semibold uppercase text-[#1B5140]">
           {row.reservation_code}
         </span>
       ),
@@ -248,8 +248,8 @@ export default function DashboardPage() {
       label: 'Nama Tamu',
       render: (row) => (
         <div>
-          <p className="font-medium text-slate-800">{row.guest_name}</p>
-          <p className="text-xs text-slate-500">{row.guest_count} tamu</p>
+          <p className="font-medium text-[#1C2622]">{row.guest_name}</p>
+          <p className="text-xs text-[#52615B]">{row.guest_count} tamu</p>
         </div>
       ),
     },
@@ -261,7 +261,7 @@ export default function DashboardPage() {
           {(row.room_numbers || []).map((num) => (
             <span
               key={num}
-              className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-xs font-medium text-slate-700"
+              className="rounded-md bg-[#F2EEE4] px-2 py-0.5 font-mono text-xs font-medium text-[#1B5140]"
             >
               {num}
             </span>
@@ -273,7 +273,7 @@ export default function DashboardPage() {
       key: 'dates',
       label: 'Jadwal Menginap',
       render: (row) => (
-        <span className="whitespace-nowrap text-slate-600">
+        <span className="whitespace-nowrap text-[#52615B]">
           {formatDateRangeID(row.check_in_date, row.check_out_date)}
         </span>
       ),
@@ -287,8 +287,8 @@ export default function DashboardPage() {
           amount={row.remaining_balance}
           className={
             Number(row.remaining_balance) > 0
-              ? 'font-semibold text-rose-600'
-              : 'font-medium text-emerald-700'
+              ? 'font-semibold text-rose-700'
+              : 'font-medium text-[#1B5140]'
           }
         />
       ),
@@ -305,7 +305,7 @@ export default function DashboardPage() {
     },
     {
       key: 'actions',
-      label: 'Aksi Cepat',
+      label: 'Tindakan',
       align: 'right',
       render: (row) => {
         if (scheduleTab === 'check_in') {
@@ -316,18 +316,18 @@ export default function DashboardPage() {
                 <button
                   type="button"
                   disabled
-                  title="Minimal pembayaran DP diperlukan sebelum check-in"
-                  className="cursor-not-allowed rounded-lg border border-slate-200 bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-400"
+                  title="Catat minimal uang muka (DP) sebelum check-in"
+                  className="cursor-not-allowed rounded-lg border border-[#C4A46A]/30 bg-[#F2EEE4] px-3 py-1.5 text-xs font-medium text-[#52615B]/60"
                 >
-                  Proses Check-in
+                  Check-in
                 </button>
               ) : (
                 <button
                   type="button"
                   onClick={() => setActionDialog({ type: 'check_in', row })}
-                  className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-700"
+                  className="btn-4space-primary rounded-lg px-3 py-1.5 text-xs"
                 >
-                  Proses Check-in
+                  Check-in
                 </button>
               )}
             </div>
@@ -341,17 +341,17 @@ export default function DashboardPage() {
               <button
                 type="button"
                 onClick={() => setActionDialog({ type: 'check_out', row })}
-                className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-700"
+                className="btn-4space-primary rounded-lg px-3 py-1.5 text-xs"
               >
-                Proses Check-out
+                Check-out
               </button>
             ) : (
               <Link
                 href="/pembayaran"
-                title={`Sisa tagihan ${formatRupiah(row.remaining_balance)} harus dilunasi sebelum check-out`}
-                className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800 transition hover:bg-amber-100"
+                title={`Selesaikan sisa tagihan ${formatRupiah(row.remaining_balance)} sebelum check-out`}
+                className="btn-4space-secondary rounded-lg px-3 py-1.5 text-xs text-[#7C5A21]"
               >
-                Lunasi Tagihan
+                Selesaikan Pembayaran
               </Link>
             )}
           </div>
@@ -372,21 +372,21 @@ export default function DashboardPage() {
       </Suspense>
 
       <PageHeader
-        title="Dashboard Operasional"
-        subtitle={`Ringkasan hunian, status kamar, dan jadwal harian per ${todayFormatted}`}
+        title="Beranda"
+        subtitle={`Pantau tingkat hunian, antrean konfirmasi tamu, dan jadwal kedatangan per ${todayFormatted}.`}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <Link
               href="/ketersediaan"
-              className="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+              className="btn-4space-secondary rounded-lg px-4 py-2 text-sm"
             >
               Cek Ketersediaan
             </Link>
             <Link
-              href="/reservasi"
-              className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-emerald-700"
+              href="/reservasi/baru"
+              className="btn-4space-primary rounded-lg px-4 py-2 text-sm"
             >
-              Kelola Reservasi
+              Buat Reservasi
             </Link>
           </div>
         }
@@ -395,13 +395,13 @@ export default function DashboardPage() {
       {errorMsg && (
         <div
           role="alert"
-          className="mb-6 flex flex-col items-start justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700 sm:flex-row sm:items-center"
+          className="mb-6 flex flex-col items-start justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800 sm:flex-row sm:items-center"
         >
           <span>{errorMsg}</span>
           <button
             type="button"
             onClick={loadDashboardData}
-            className="rounded-lg border border-rose-300 bg-white px-3 py-1.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-100"
+            className="btn-4space-danger-outline rounded-lg bg-white px-3 py-1.5 text-xs font-semibold"
           >
             Muat Ulang
           </button>
@@ -415,99 +415,99 @@ export default function DashboardPage() {
         }`}
       >
         {/* KPI 1: Tingkat Hunian Hari Ini */}
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+        <div className="surface-4space rounded-xl p-5">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#52615B]">
             Tingkat Hunian Hari Ini
           </p>
           {isLoading ? (
-            <div className="mt-3 h-8 w-24 animate-pulse rounded bg-slate-200" />
+            <div className="mt-3 h-8 w-24 animate-pulse rounded bg-[#E5DEC9]/80" />
           ) : (
             <div className="mt-2 flex items-baseline justify-between gap-2">
-              <p className="text-2xl font-bold tabular-nums text-slate-800">
+              <p className="text-2xl font-bold tabular-nums text-[#1B5140]">
                 {dashboard?.occupancy_rate ?? 0}%
               </p>
-              <span className="text-xs font-medium tabular-nums text-indigo-600">
+              <span className="text-xs font-medium tabular-nums text-[#C4A46A]">
                 {dashboard?.rooms?.terisi ?? 0} / {activeRoomsCount} kamar aktif
               </span>
             </div>
           )}
-          <p className="mt-2 text-xs text-slate-500">
-            Dihitung dari kamar terisi terhadap kamar di luar perawatan
+          <p className="mt-2 text-xs text-[#52615B]">
+            Dari seluruh kamar yang siap beroperasi
           </p>
         </div>
 
         {/* KPI 2: Kamar Tersedia */}
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+        <div className="surface-4space rounded-xl p-5">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#52615B]">
             Kamar Tersedia
           </p>
           {isLoading ? (
-            <div className="mt-3 h-8 w-24 animate-pulse rounded bg-slate-200" />
+            <div className="mt-3 h-8 w-24 animate-pulse rounded bg-[#E5DEC9]/80" />
           ) : (
             <div className="mt-2 flex items-baseline justify-between gap-2">
-              <p className="text-2xl font-bold tabular-nums text-emerald-700">
+              <p className="text-2xl font-bold tabular-nums text-[#1B5140]">
                 {dashboard?.rooms?.tersedia ?? 0}
               </p>
-              <span className="text-xs font-medium tabular-nums text-slate-500">
-                dari {dashboard?.rooms?.total ?? 0} unit total
+              <span className="text-xs font-medium tabular-nums text-[#52615B]">
+                dari {dashboard?.rooms?.total ?? 0} kamar
               </span>
             </div>
           )}
-          <p className="mt-2 text-xs text-slate-500">
-            {dashboard?.rooms?.perawatan ?? 0} unit sedang dalam status perawatan
+          <p className="mt-2 text-xs text-[#52615B]">
+            {dashboard?.rooms?.perawatan ?? 0} kamar sedang dalam perawatan
           </p>
         </div>
 
         {/* KPI 3: Aktivitas Hari Ini */}
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-            Aktivitas Hari Ini
+        <div className="surface-4space rounded-xl p-5">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#52615B]">
+            Jadwal Hari Ini
           </p>
           {isLoading ? (
-            <div className="mt-3 h-8 w-24 animate-pulse rounded bg-slate-200" />
+            <div className="mt-3 h-8 w-24 animate-pulse rounded bg-[#E5DEC9]/80" />
           ) : (
             <div className="mt-2 flex items-baseline justify-between gap-2">
-              <p className="text-2xl font-bold tabular-nums text-slate-800">
+              <p className="text-2xl font-bold tabular-nums text-[#1B5140]">
                 {checkInList.length + checkOutList.length}
               </p>
-              <span className="text-xs font-medium tabular-nums text-slate-600">
+              <span className="text-xs font-medium tabular-nums text-[#52615B]">
                 {checkInList.length} Check-in &middot; {checkOutList.length} Check-out
               </span>
             </div>
           )}
-          <p className="mt-2 text-xs text-slate-500">
-            Total {dashboard?.reservations?.dipesan ?? 0} reservasi dipesan &middot;{' '}
-            {dashboard?.reservations?.check_in ?? 0} menginap
+          <p className="mt-2 text-xs text-[#52615B]">
+            {dashboard?.reservations?.dipesan ?? 0} pesanan aktif &middot;{' '}
+            {dashboard?.reservations?.check_in ?? 0} sedang menginap
           </p>
         </div>
 
         {/* KPI 4: Pendapatan Bulan Ini (Hanya Admin) */}
         {isAdmin && (
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Pendapatan Bulan Ini
+          <div className="surface-4space rounded-xl p-5">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#52615B]">
+              Pendapatan Bersih Bulan Ini
             </p>
             {isLoading ? (
-              <div className="mt-3 h-8 w-36 animate-pulse rounded bg-slate-200" />
+              <div className="mt-3 h-8 w-36 animate-pulse rounded bg-[#E5DEC9]/80" />
             ) : (
               <div className="mt-2 flex items-baseline justify-between gap-2">
-                <p className="text-2xl font-bold text-slate-800">
+                <p className="text-2xl font-bold text-[#1B5140]">
                   <CurrencyText amount={dashboard?.revenue_this_month?.net_revenue ?? 0} />
                 </p>
               </div>
             )}
-            <div className="mt-2 flex items-center justify-between text-xs text-slate-500">
+            <div className="mt-2 flex items-center justify-between text-xs text-[#52615B]">
               <span>Masuk:</span>
               <CurrencyText
                 amount={dashboard?.revenue_this_month?.total_payments ?? 0}
-                className="font-medium text-emerald-700"
+                className="font-medium text-[#1B5140]"
               />
             </div>
-            <div className="mt-0.5 flex items-center justify-between text-xs text-slate-500">
+            <div className="mt-0.5 flex items-center justify-between text-xs text-[#52615B]">
               <span>Refund:</span>
               <CurrencyText
                 amount={dashboard?.revenue_this_month?.total_refunds ?? 0}
-                className="font-medium text-rose-600"
+                className="font-medium text-rose-700"
               />
             </div>
           </div>
@@ -532,25 +532,25 @@ export default function DashboardPage() {
       </div>
 
       {/* Antrean Validasi Resepsionis (Booking, Pembayaran, Konfirmasi Check-in & Check-out Tamu) */}
-      <section className="mb-6 space-y-4 rounded-xl border border-amber-200/80 bg-white p-5 shadow-xs">
+      <section className="surface-4space mb-6 space-y-4 rounded-xl border-[#C4A46A]/40 p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-base font-semibold text-slate-800">
-                Antrean Validasi Resepsionis
+              <h2 className="text-base font-semibold text-[#1B5140]">
+                Perlu Konfirmasi Resepsionis
               </h2>
-              <span className="inline-flex items-center rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800 ring-1 ring-inset ring-amber-600/20">
+              <span className="inline-flex items-center rounded-full bg-[#C4A46A]/18 px-2.5 py-0.5 text-xs font-semibold text-[#7C5A21] ring-1 ring-inset ring-[#C4A46A]/35">
                 {pendingValidations.counts.total} menunggu
               </span>
             </div>
-            <p className="mt-0.5 text-xs text-slate-500">
-              Validasi booking kamar, pembayaran, serta konfirmasi check-in dan check-out yang diajukan oleh akun tamu.
+            <p className="mt-0.5 text-xs text-[#52615B]">
+              Tinjau pesanan kamar baru, bukti pembayaran, serta pengajuan check-in dan check-out dari tamu.
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1">
+          <div className="flex flex-wrap gap-1 rounded-lg border border-[#C4A46A]/35 bg-[#F2EEE4]/80 p-1">
             {[
-              { key: 'bookings', label: `Booking (${pendingValidations.counts.bookings})` },
+              { key: 'bookings', label: `Pesanan (${pendingValidations.counts.bookings})` },
               { key: 'payments', label: `Pembayaran (${pendingValidations.counts.payments})` },
               { key: 'check_ins', label: `Check-in (${pendingValidations.counts.check_ins})` },
               { key: 'check_outs', label: `Check-out (${pendingValidations.counts.check_outs})` },
@@ -559,10 +559,10 @@ export default function DashboardPage() {
                 key={tab.key}
                 type="button"
                 onClick={() => setValidationTab(tab.key)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                className={`cursor-pointer rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
                   validationTab === tab.key
-                    ? 'bg-slate-900 text-white shadow-xs'
-                    : 'text-slate-600 hover:bg-white'
+                    ? 'bg-[#1B5140] text-[#F2EEE4] shadow-xs'
+                    : 'text-[#52615B] hover:text-[#1B5140]'
                 }`}
               >
                 {tab.label}
@@ -573,11 +573,11 @@ export default function DashboardPage() {
 
         {validationTab === 'bookings' && (
           pendingValidations.bookings.length === 0 ? (
-            <p className="py-4 text-center text-xs text-slate-500">
-              Tidak ada booking tamu yang menunggu validasi.
+            <p className="py-4 text-center text-xs text-[#52615B]">
+              Tidak ada pesanan baru yang menunggu konfirmasi.
             </p>
           ) : (
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-[#C4A46A]/18">
               {pendingValidations.bookings.map((row) => {
                 const busy = validatingKey === `booking-${row.id}`;
                 return (
@@ -589,16 +589,16 @@ export default function DashboardPage() {
                       <div className="flex flex-wrap items-center gap-2">
                         <Link
                           href={`/reservasi/${row.id}`}
-                          className="font-mono font-bold text-indigo-700 hover:underline"
+                          className="font-mono font-bold text-[#1B5140] underline-offset-4 hover:underline"
                         >
                           {row.reservation_code}
                         </Link>
-                        <span className="font-semibold text-slate-800">{row.guest_name}</span>
-                        <span className="text-slate-500">
+                        <span className="font-semibold text-[#1C2622]">{row.guest_name}</span>
+                        <span className="text-[#52615B]">
                           &middot; Kamar {(row.room_numbers || []).join(', ')}
                         </span>
                       </div>
-                      <p className="text-slate-500">
+                      <p className="text-[#52615B]">
                         {formatDateRangeID(row.check_in_date, row.check_out_date)} &middot;{' '}
                         {row.guest_count} tamu
                       </p>
@@ -609,7 +609,7 @@ export default function DashboardPage() {
                         type="button"
                         disabled={busy}
                         onClick={() => handleQuickValidation('booking', row.id, 'approve')}
-                        className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+                        className="btn-4space-primary rounded-lg px-3 py-1.5 text-xs"
                       >
                         Setujui
                       </button>
@@ -617,13 +617,13 @@ export default function DashboardPage() {
                         type="button"
                         disabled={busy}
                         onClick={() => handleQuickValidation('booking', row.id, 'reject')}
-                        className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-50"
+                        className="btn-4space-danger-outline rounded-lg px-3 py-1.5 text-xs font-semibold"
                       >
                         Tolak
                       </button>
                       <Link
                         href={`/reservasi/${row.id}`}
-                        className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50"
+                        className="btn-4space-secondary rounded-lg px-3 py-1.5 text-xs"
                       >
                         Detail
                       </Link>
@@ -637,11 +637,11 @@ export default function DashboardPage() {
 
         {validationTab === 'payments' && (
           pendingValidations.payments.length === 0 ? (
-            <p className="py-4 text-center text-xs text-slate-500">
-              Tidak ada pembayaran tamu yang menunggu validasi.
+            <p className="py-4 text-center text-xs text-[#52615B]">
+              Tidak ada pembayaran yang menunggu verifikasi.
             </p>
           ) : (
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-[#C4A46A]/18">
               {pendingValidations.payments.map((p) => {
                 const busy = validatingKey === `payment-${p.id}`;
                 return (
@@ -653,14 +653,14 @@ export default function DashboardPage() {
                       <div className="flex flex-wrap items-center gap-2">
                         <Link
                           href={`/reservasi/${p.reservation_id}`}
-                          className="font-mono font-bold text-indigo-700 hover:underline"
+                          className="font-mono font-bold text-[#1B5140] underline-offset-4 hover:underline"
                         >
                           {p.reservation_code}
                         </Link>
-                        <span className="font-semibold text-slate-800">{p.guest_name}</span>
-                        <CurrencyText amount={p.amount} className="font-bold text-emerald-700" />
+                        <span className="font-semibold text-[#1C2622]">{p.guest_name}</span>
+                        <CurrencyText amount={p.amount} className="font-bold text-[#1B5140]" />
                       </div>
-                      <p className="text-slate-500">
+                      <p className="text-[#52615B]">
                         Tanggal: {formatDateID(p.payment_date)} &middot; Metode: {p.payment_method}
                         {p.notes ? ` · ${p.notes}` : ''}
                       </p>
@@ -671,15 +671,15 @@ export default function DashboardPage() {
                         type="button"
                         disabled={busy}
                         onClick={() => handleQuickValidation('payment', p.id, 'approve')}
-                        className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+                        className="btn-4space-primary rounded-lg px-3 py-1.5 text-xs"
                       >
-                        Validasi
+                        Verifikasi
                       </button>
                       <button
                         type="button"
                         disabled={busy}
                         onClick={() => handleQuickValidation('payment', p.id, 'reject')}
-                        className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-50"
+                        className="btn-4space-danger-outline rounded-lg px-3 py-1.5 text-xs font-semibold"
                       >
                         Tolak
                       </button>
@@ -693,11 +693,11 @@ export default function DashboardPage() {
 
         {validationTab === 'check_ins' && (
           pendingValidations.check_ins.length === 0 ? (
-            <p className="py-4 text-center text-xs text-slate-500">
-              Tidak ada konfirmasi check-in tamu yang menunggu validasi.
+            <p className="py-4 text-center text-xs text-[#52615B]">
+              Tidak ada pengajuan check-in dari tamu saat ini.
             </p>
           ) : (
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-[#C4A46A]/18">
               {pendingValidations.check_ins.map((row) => {
                 const busy = validatingKey === `check_in-${row.id}`;
                 return (
@@ -709,14 +709,14 @@ export default function DashboardPage() {
                       <div className="flex flex-wrap items-center gap-2">
                         <Link
                           href={`/reservasi/${row.id}`}
-                          className="font-mono font-bold text-indigo-700 hover:underline"
+                          className="font-mono font-bold text-[#1B5140] underline-offset-4 hover:underline"
                         >
                           {row.reservation_code}
                         </Link>
-                        <span className="font-semibold text-slate-800">{row.guest_name}</span>
+                        <span className="font-semibold text-[#1C2622]">{row.guest_name}</span>
                         <StatusBadge type="payment" value={row.payment_status} />
                       </div>
-                      <p className="text-slate-500">
+                      <p className="text-[#52615B]">
                         Kamar {(row.room_numbers || []).join(', ')} &middot;{' '}
                         {formatDateRangeID(row.check_in_date, row.check_out_date)}
                       </p>
@@ -727,15 +727,15 @@ export default function DashboardPage() {
                         type="button"
                         disabled={busy}
                         onClick={() => handleQuickValidation('check_in', row.id, 'approve')}
-                        className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+                        className="btn-4space-primary rounded-lg px-3 py-1.5 text-xs"
                       >
-                        Validasi Check-in
+                        Setujui Check-in
                       </button>
                       <button
                         type="button"
                         disabled={busy}
                         onClick={() => handleQuickValidation('check_in', row.id, 'reject')}
-                        className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-50"
+                        className="btn-4space-danger-outline rounded-lg px-3 py-1.5 text-xs font-semibold"
                       >
                         Tolak
                       </button>
@@ -749,11 +749,11 @@ export default function DashboardPage() {
 
         {validationTab === 'check_outs' && (
           pendingValidations.check_outs.length === 0 ? (
-            <p className="py-4 text-center text-xs text-slate-500">
-              Tidak ada konfirmasi check-out tamu yang menunggu validasi.
+            <p className="py-4 text-center text-xs text-[#52615B]">
+              Tidak ada pengajuan check-out dari tamu saat ini.
             </p>
           ) : (
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-[#C4A46A]/18">
               {pendingValidations.check_outs.map((row) => {
                 const busy = validatingKey === `check_out-${row.id}`;
                 return (
@@ -765,14 +765,14 @@ export default function DashboardPage() {
                       <div className="flex flex-wrap items-center gap-2">
                         <Link
                           href={`/reservasi/${row.id}`}
-                          className="font-mono font-bold text-indigo-700 hover:underline"
+                          className="font-mono font-bold text-[#1B5140] underline-offset-4 hover:underline"
                         >
                           {row.reservation_code}
                         </Link>
-                        <span className="font-semibold text-slate-800">{row.guest_name}</span>
+                        <span className="font-semibold text-[#1C2622]">{row.guest_name}</span>
                         <StatusBadge type="payment" value={row.payment_status} />
                       </div>
-                      <p className="text-slate-500">
+                      <p className="text-[#52615B]">
                         Kamar {(row.room_numbers || []).join(', ')} &middot;{' '}
                         {formatDateRangeID(row.check_in_date, row.check_out_date)}
                       </p>
@@ -783,15 +783,15 @@ export default function DashboardPage() {
                         type="button"
                         disabled={busy}
                         onClick={() => handleQuickValidation('check_out', row.id, 'approve')}
-                        className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+                        className="btn-4space-primary rounded-lg px-3 py-1.5 text-xs"
                       >
-                        Validasi Check-out
+                        Setujui Check-out
                       </button>
                       <button
                         type="button"
                         disabled={busy}
                         onClick={() => handleQuickValidation('check_out', row.id, 'reject')}
-                        className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-50"
+                        className="btn-4space-danger-outline rounded-lg px-3 py-1.5 text-xs font-semibold"
                       >
                         Tolak
                       </button>
@@ -808,20 +808,20 @@ export default function DashboardPage() {
       <section className="space-y-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="text-lg font-semibold text-slate-800">Jadwal Operasional Hari Ini</h2>
-            <p className="text-xs text-slate-500">
-              Proses kedatangan dan kepulangan tamu secara langsung dari meja resepsionis
+            <h2 className="text-lg font-semibold text-[#1B5140]">Jadwal Kedatangan &amp; Kepulangan</h2>
+            <p className="text-xs text-[#52615B]">
+              Kelola check-in dan check-out tamu yang dijadwalkan hari ini.
             </p>
           </div>
 
-          <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-xs">
+          <div className="inline-flex rounded-lg border border-[#C4A46A]/35 bg-[#F2EEE4]/80 p-1">
             <button
               type="button"
               onClick={() => setScheduleTab('check_in')}
-              className={`rounded-lg px-3.5 py-1.5 text-sm font-medium transition ${
+              className={`cursor-pointer rounded-md px-3.5 py-1.5 text-sm font-medium transition-colors ${
                 scheduleTab === 'check_in'
-                  ? 'bg-emerald-600 text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-800'
+                  ? 'bg-[#1B5140] text-[#F2EEE4] shadow-xs'
+                  : 'text-[#52615B] hover:text-[#1B5140]'
               }`}
             >
               Jadwal Check-in ({checkInList.length})
@@ -829,10 +829,10 @@ export default function DashboardPage() {
             <button
               type="button"
               onClick={() => setScheduleTab('check_out')}
-              className={`rounded-lg px-3.5 py-1.5 text-sm font-medium transition ${
+              className={`cursor-pointer rounded-md px-3.5 py-1.5 text-sm font-medium transition-colors ${
                 scheduleTab === 'check_out'
-                  ? 'bg-indigo-600 text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-800'
+                  ? 'bg-[#1B5140] text-[#F2EEE4] shadow-xs'
+                  : 'text-[#52615B] hover:text-[#1B5140]'
               }`}
             >
               Jadwal Check-out ({checkOutList.length})
@@ -844,6 +844,7 @@ export default function DashboardPage() {
           columns={scheduleColumns}
           data={activeScheduleRows}
           isLoading={isLoading}
+          tableLabel="Jadwal kedatangan dan kepulangan hari ini"
           emptyMessage={
             scheduleTab === 'check_in'
               ? 'Tidak ada jadwal check-in untuk hari ini.'
@@ -862,8 +863,8 @@ export default function DashboardPage() {
         }
         description={
           actionDialog?.type === 'check_in'
-            ? `Tamu ${actionDialog?.row?.guest_name} akan check-in ke kamar ${(actionDialog?.row?.room_numbers || []).join(', ')}. Status kamar otomatis berubah menjadi Terisi.`
-            : `Tamu ${actionDialog?.row?.guest_name} akan check-out dari kamar ${(actionDialog?.row?.room_numbers || []).join(', ')}. Status reservasi menjadi Selesai dan kamar kembali Tersedia.`
+            ? `Tamu ${actionDialog?.row?.guest_name} akan check-in ke kamar ${(actionDialog?.row?.room_numbers || []).join(', ')}. Kamar akan ditandai terisi setelah check-in diproses.`
+            : `Tamu ${actionDialog?.row?.guest_name} akan check-out dari kamar ${(actionDialog?.row?.room_numbers || []).join(', ')}. Kamar akan kembali tersedia setelah proses check-out selesai.`
         }
         variant="primary"
         confirmLabel={actionDialog?.type === 'check_in' ? 'Ya, Proses Check-in' : 'Ya, Proses Check-out'}

@@ -143,14 +143,14 @@ export default function LaporanPage() {
     {
       key: 'room_type_name',
       label: 'Tipe Kamar',
-      render: (row) => <span className="font-semibold text-slate-800">{row.room_type_name}</span>,
+      render: (row) => <span className="font-semibold text-[#1C2622]">{row.room_type_name}</span>,
     },
     {
       key: 'total_reservations',
       label: 'Jumlah Reservasi',
       align: 'right',
       render: (row) => (
-        <span className="tabular-nums text-slate-700">{row.total_reservations}</span>
+        <span className="tabular-nums text-[#52615B]">{row.total_reservations}</span>
       ),
     },
     {
@@ -158,7 +158,7 @@ export default function LaporanPage() {
       label: 'Total Kamar-Malam',
       align: 'right',
       render: (row) => (
-        <span className="tabular-nums text-slate-700">{row.total_room_nights}</span>
+        <span className="tabular-nums text-[#52615B]">{row.total_room_nights}</span>
       ),
     },
     {
@@ -168,9 +168,9 @@ export default function LaporanPage() {
         const pct = Math.round((Number(row.total_revenue || 0) / maxTypeRevenue) * 100);
         return (
           <div className="w-36 sm:w-48">
-            <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
+            <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#E9E3D3]/80">
               <div
-                className="h-full rounded-full bg-indigo-600"
+                className="h-full rounded-full bg-[#1B5140]"
                 style={{ width: `${Math.max(0, Math.min(100, pct))}%` }}
               />
             </div>
@@ -183,7 +183,7 @@ export default function LaporanPage() {
       label: 'Total Pendapatan',
       align: 'right',
       render: (row) => (
-        <CurrencyText amount={row.total_revenue} className="font-semibold text-slate-800" />
+        <CurrencyText amount={row.total_revenue} className="font-semibold text-[#1B5140]" />
       ),
     },
   ];
@@ -200,23 +200,23 @@ export default function LaporanPage() {
     <RouteGuard allowedRoles={['admin']}>
       <div>
         <PageHeader
-          title="Laporan Hunian & Pendapatan"
-          subtitle="Rekap tingkat okupansi kamar, arus kas bersih, dan kontribusi pendapatan per tipe kamar."
+          title="Laporan"
+          subtitle="Ringkasan tingkat hunian, pendapatan bersih, dan kontribusi setiap tipe kamar."
           actions={
             <div className="flex flex-wrap items-center gap-2 print:hidden">
               <button
                 type="button"
                 disabled={!report || isLoading}
                 onClick={handleExportCsv}
-                className="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+                className="btn-4space-secondary rounded-lg px-4 py-2 text-sm"
               >
-                Export CSV
+                Unduh CSV
               </button>
               <button
                 type="button"
                 disabled={!report || isLoading}
                 onClick={() => window.print()}
-                className="rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-700 disabled:opacity-50"
+                className="btn-4space-primary rounded-lg px-4 py-2 text-sm"
               >
                 Cetak Laporan
               </button>
@@ -228,7 +228,7 @@ export default function LaporanPage() {
         <form
           onSubmit={handleApplyFilter}
           noValidate
-          className="mb-6 rounded-xl border border-slate-200 bg-white p-5 shadow-xs print:hidden"
+          className="surface-4space mb-6 p-5 print:hidden"
         >
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <FormField
@@ -293,7 +293,7 @@ export default function LaporanPage() {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-60"
+                className="btn-4space-primary w-full px-4 py-2 text-sm disabled:opacity-60"
               >
                 {isLoading ? 'Memuat...' : 'Terapkan Filter'}
               </button>
@@ -304,7 +304,7 @@ export default function LaporanPage() {
         {errorMsg && (
           <div
             role="alert"
-            className="mb-6 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
+            className="mb-6 rounded-xl border border-rose-300/60 bg-rose-50/90 px-4 py-3 text-sm text-rose-900"
           >
             {errorMsg}
           </div>
@@ -312,9 +312,9 @@ export default function LaporanPage() {
 
         {report && (
           <div className="space-y-6">
-            <div className="text-xs text-slate-500">
+            <div className="text-xs text-[#52615B]">
               Periode laporan:{' '}
-              <span className="font-semibold text-slate-700">
+              <span className="font-semibold text-[#1C2622]">
                 {formatDateID(report.period.start_date, { shortMonth: false })} &ndash;{' '}
                 {formatDateID(report.period.end_date, { shortMonth: false })}
               </span>{' '}
@@ -323,63 +323,63 @@ export default function LaporanPage() {
 
             {/* 4 Kartu KPI Laporan */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-                <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              <div className="surface-4space p-5">
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#52615B]">
                   Tingkat Hunian Periode
                 </p>
-                <p className="mt-2 text-2xl font-bold tabular-nums text-indigo-700">
+                <p className="mt-2 text-2xl font-bold tabular-nums text-[#1B5140]">
                   {report.occupancy.occupancy_rate}%
                 </p>
-                <p className="mt-2 text-xs tabular-nums text-slate-500">
+                <p className="mt-2 text-xs tabular-nums text-[#52615B]">
                   {report.occupancy.occupied_room_nights} / {report.occupancy.available_room_nights}{' '}
                   kamar-malam ({report.occupancy.total_active_rooms} kamar aktif)
                 </p>
               </div>
 
-              <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-                <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                  Pendapatan Bersih (Arus Kas)
+              <div className="surface-4space p-5">
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#52615B]">
+                  Pendapatan Bersih
                 </p>
-                <p className="mt-2 text-2xl font-bold text-slate-800">
+                <p className="mt-2 text-2xl font-bold text-[#1C2622]">
                   <CurrencyText amount={report.revenue.net_revenue} />
                 </p>
-                <p className="mt-2 text-xs text-slate-500">
-                  Pembayaran masuk dikurangi refund pada periode
+                <p className="mt-2 text-xs text-[#52615B]">
+                  Pembayaran diterima dikurangi pengembalian dana pada periode ini
                 </p>
               </div>
 
-              <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-                <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              <div className="surface-4space p-5">
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#52615B]">
                   Total Pembayaran Masuk
                 </p>
-                <p className="mt-2 text-2xl font-bold text-emerald-700">
+                <p className="mt-2 text-2xl font-bold text-[#1B5140]">
                   <CurrencyText amount={report.revenue.total_payments} />
                 </p>
-                <p className="mt-2 text-xs text-slate-500">
+                <p className="mt-2 text-xs text-[#52615B]">
                   Seluruh DP &amp; pelunasan dalam rentang tanggal
                 </p>
               </div>
 
-              <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-                <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              <div className="surface-4space p-5">
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#52615B]">
                   Total Refund
                 </p>
-                <p className="mt-2 text-2xl font-bold text-rose-600">
+                <p className="mt-2 text-2xl font-bold text-rose-700">
                   <CurrencyText amount={report.revenue.total_refunds} />
                 </p>
-                <p className="mt-2 text-xs text-slate-500">
+                <p className="mt-2 text-xs text-[#52615B]">
                   Pengembalian dana pembatalan / penyesuaian
                 </p>
               </div>
             </div>
 
             {/* Ringkasan Status Reservasi Periode */}
-            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+            <div className="surface-4space p-5">
               <div className="mb-3 flex items-center justify-between">
-                <h2 className="text-base font-semibold text-slate-800">
+                <h2 className="text-base font-semibold text-[#1B5140]">
                   Ringkasan Status Reservasi (Check-in dalam Periode)
                 </h2>
-                <span className="text-xs font-semibold tabular-nums text-slate-600">
+                <span className="text-xs font-semibold tabular-nums text-[#52615B]">
                   Total: {resByStatus.total} reservasi
                 </span>
               </div>
@@ -387,10 +387,10 @@ export default function LaporanPage() {
                 {['dipesan', 'check_in', 'selesai', 'dibatalkan'].map((st) => (
                   <div
                     key={st}
-                    className="flex items-center justify-between rounded-lg border border-slate-100 bg-slate-50 px-3.5 py-2.5"
+                    className="flex items-center justify-between rounded-lg border border-[#C4A46A]/25 bg-[#F2EEE4]/55 px-3.5 py-2.5"
                   >
                     <StatusBadge type="reservation" value={st} />
-                    <span className="text-lg font-bold tabular-nums text-slate-800">
+                    <span className="text-lg font-bold tabular-nums text-[#1C2622]">
                       {resByStatus[st] ?? 0}
                     </span>
                   </div>
@@ -401,23 +401,24 @@ export default function LaporanPage() {
             {/* Tabel Pendapatan per Tipe Kamar */}
             <section className="space-y-3">
               <div>
-                <h2 className="text-lg font-semibold text-slate-800">
+                <h2 className="text-lg font-semibold text-[#1B5140]">
                   Pendapatan per Tipe Kamar
                 </h2>
-                <p className="text-xs text-slate-500">{report.revenue_by_room_type.basis}</p>
+                <p className="text-xs text-[#52615B]">{report.revenue_by_room_type.basis}</p>
               </div>
 
               <DataTable
+                tableLabel="Pendapatan per tipe kamar"
                 columns={byTypeColumns}
                 data={byTypeRows}
                 isLoading={isLoading}
                 rowKey={(row) => row.room_type_id}
-                emptyMessage="Tidak ada data pendapatan tipe kamar pada periode ini."
+                emptyMessage="Belum ada data pendapatan tipe kamar pada periode ini."
               />
             </section>
 
             {/* Catatan Basis Perhitungan */}
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-600 space-y-1">
+            <div className="space-y-1 rounded-xl border border-[#C4A46A]/25 bg-[#F2EEE4]/55 p-4 text-xs text-[#52615B]">
               <p>
                 <strong>Basis Tingkat Hunian:</strong> {report.occupancy.basis}
               </p>

@@ -306,11 +306,11 @@ function CreateReservationForm() {
     <div>
       <PageHeader
         title="Buat Reservasi Baru"
-        subtitle="Pilih tamu, rentang tanggal menginap, serta satu atau beberapa kamar tersedia."
+        subtitle="Lengkapi data tamu, jadwal menginap, dan pilih kamar yang tersedia."
         actions={
           <Link
             href="/reservasi"
-            className="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+            className="btn-4space-secondary rounded-lg px-4 py-2 text-sm"
           >
             &larr; Kembali ke Daftar
           </Link>
@@ -320,7 +320,7 @@ function CreateReservationForm() {
       {formError && (
         <div
           role="alert"
-          className="mb-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
+          className="mb-5 rounded-xl border border-rose-300/60 bg-rose-50/90 px-4 py-3 text-sm text-rose-900"
         >
           {formError}
         </div>
@@ -329,15 +329,15 @@ function CreateReservationForm() {
       <form onSubmit={handleSubmit} noValidate className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Kolom Kiri (5 Kolom): Data Tamu, Tanggal, & Catatan */}
         <div className="space-y-5 lg:col-span-5">
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h2 className="text-base font-semibold text-slate-800">1. Informasi Tamu &amp; Jadwal</h2>
+          <div className="surface-4space space-y-4 p-5">
+            <div className="flex items-center justify-between border-b border-[#C4A46A]/20 pb-3">
+              <h2 className="text-base font-semibold text-[#1B5140]">1. Informasi Tamu &amp; Jadwal</h2>
               <button
                 type="button"
                 onClick={() => setGuestModalOpen(true)}
-                className="rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100"
+                className="btn-4space-soft rounded-lg px-3 py-1.5 text-xs"
               >
-                + Tamu Cepat
+                + Tamu Baru
               </button>
             </div>
 
@@ -345,7 +345,7 @@ function CreateReservationForm() {
               <TextInput
                 id="resv-guest-search"
                 type="search"
-                placeholder="Ketik nama, NIK, atau nomor telepon..."
+                placeholder="Cari nama, nomor identitas, atau telepon..."
                 value={guestSearch}
                 onChange={(e) => setGuestSearch(e.target.value)}
               />
@@ -372,7 +372,7 @@ function CreateReservationForm() {
                 <option value="">Pilih tamu...</option>
                 {filteredGuests.map((g) => (
                   <option key={g.id} value={g.id}>
-                    {g.full_name} ({g.identity_number}) &mdash; {g.phone}
+                    {g.full_name} ({g.identity_number}) · {g.phone}
                   </option>
                 ))}
               </SelectInput>
@@ -444,7 +444,7 @@ function CreateReservationForm() {
             </FormField>
 
             {isCapacityInsufficient && (
-              <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+              <div className="rounded-lg border border-[#C4A46A]/45 bg-[#DFC896]/30 px-3 py-2 text-xs text-[#6D5526]">
                 Jumlah tamu ({parsedGuestCount}) melebihi total kapasitas kamar terpilih (
                 {totalCapacity}). Tambahkan kamar lain atau sesuaikan jumlah tamu.
               </div>
@@ -468,26 +468,26 @@ function CreateReservationForm() {
           </div>
 
           {/* Opsi Pembayaran Awal */}
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
+          <div className="surface-4space space-y-4 p-5">
             <label className="flex cursor-pointer items-center justify-between gap-3">
               <div>
-                <p className="text-sm font-semibold text-slate-800">
+                <p className="text-sm font-semibold text-[#1C2622]">
                   Catat Pembayaran Awal (Opsional)
                 </p>
-                <p className="text-xs text-slate-500">
-                  Langsung catat DP atau pelunasan setelah reservasi tersimpan
+                <p className="text-xs text-[#52615B]">
+                  Rekam uang muka (DP) atau pelunasan bersamaan dengan pembuatan reservasi
                 </p>
               </div>
               <input
                 type="checkbox"
                 checked={payNow}
                 onChange={(e) => setPayNow(e.target.checked)}
-                className="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-600"
+                className="h-4 w-4 rounded border-[#C4A46A]/50 text-[#1B5140] accent-[#1B5140] focus:ring-[#1B5140]"
               />
             </label>
 
             {payNow && (
-              <div className="space-y-3 border-t border-slate-100 pt-3">
+              <div className="space-y-3 border-t border-[#C4A46A]/20 pt-3">
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <FormField label="Tanggal Bayar" htmlFor="init-pay-date">
                     <TextInput
@@ -541,14 +541,14 @@ function CreateReservationForm() {
                         <button
                           type="button"
                           onClick={() => setPayAmount(String(Math.round(totalAmount * 0.5)))}
-                          className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                          className="btn-4space-secondary rounded-lg px-3 py-1.5 text-xs"
                         >
                           DP 50% ({formatRupiah(Math.round(totalAmount * 0.5))})
                         </button>
                         <button
                           type="button"
                           onClick={() => setPayAmount(String(totalAmount))}
-                          className="rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 hover:bg-emerald-100"
+                          className="btn-4space-soft rounded-lg px-3 py-1.5 text-xs"
                         >
                           Lunas 100% ({formatRupiah(totalAmount)})
                         </button>
@@ -572,14 +572,14 @@ function CreateReservationForm() {
 
         {/* Kolom Kanan (7 Kolom): Pemilihan Multi-Kamar & Ringkasan Biaya */}
         <div className="space-y-5 lg:col-span-7">
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-            <div className="mb-4 flex flex-col gap-3 border-b border-slate-100 pb-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="surface-4space p-5">
+            <div className="mb-4 flex flex-col gap-3 border-b border-[#C4A46A]/20 pb-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <h2 className="text-base font-semibold text-slate-800">
+                <h2 className="text-base font-semibold text-[#1B5140]">
                   2. Pilih Kamar Tersedia ({availableRooms.length})
                 </h2>
-                <p className="text-xs text-slate-500">
-                  Menampilkan kamar non-perawatan yang bebas bentrok pada tanggal terpilih
+                <p className="text-xs text-[#52615B]">
+                  Menampilkan kamar yang siap digunakan pada jadwal menginap terpilih
                 </p>
               </div>
               <div className="w-full sm:w-48">
@@ -599,13 +599,13 @@ function CreateReservationForm() {
             </div>
 
             {getFieldError(fieldErrors, 'room_ids') && (
-              <p className="mb-3 text-xs font-medium text-rose-600" role="alert">
+              <p className="mb-3 text-xs font-medium text-rose-700" role="alert">
                 {getFieldError(fieldErrors, 'room_ids')}
               </p>
             )}
 
             {availError && (
-              <div className="mb-3 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+              <div className="mb-3 rounded-lg border border-rose-300/60 bg-rose-50/90 px-3 py-2 text-xs text-rose-900">
                 {availError}
               </div>
             )}
@@ -613,11 +613,11 @@ function CreateReservationForm() {
             {loadingAvail ? (
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {Array.from({ length: 4 }).map((_, i) => (
-                  <div key={i} className="h-24 animate-pulse rounded-xl border border-slate-200 bg-slate-50" />
+                  <div key={i} className="h-24 animate-pulse rounded-xl border border-[#C4A46A]/25 bg-[#F2EEE4]/55" />
                 ))}
               </div>
             ) : availableRooms.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 p-8 text-center text-sm text-slate-500">
+              <div className="rounded-xl border border-dashed border-[#C4A46A]/40 bg-[#F2EEE4]/45 p-8 text-center text-sm text-[#52615B]">
                 Tidak ada kamar tersedia pada rentang tanggal tersebut.
               </div>
             ) : (
@@ -629,8 +629,8 @@ function CreateReservationForm() {
                       key={room.id}
                       className={`flex cursor-pointer flex-col justify-between rounded-xl border p-3.5 transition ${
                         checked
-                          ? 'border-emerald-600 bg-emerald-50/40 ring-2 ring-emerald-600/20'
-                          : 'border-slate-200 bg-white hover:border-slate-300'
+                          ? 'border-[#1B5140] bg-[#F2EEE4]/75 ring-2 ring-[#1B5140]/18'
+                          : 'border-[#C4A46A]/30 bg-[#FCFBF8] hover:border-[#C4A46A]/60 hover:bg-[#F2EEE4]/35'
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2">
@@ -639,13 +639,13 @@ function CreateReservationForm() {
                             type="checkbox"
                             checked={checked}
                             onChange={() => toggleRoom(room.id)}
-                            className="mt-1 h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-600"
+                            className="mt-1 h-4 w-4 rounded border-[#C4A46A]/50 text-[#1B5140] accent-[#1B5140] focus:ring-[#1B5140]"
                           />
                           <div>
-                            <p className="font-mono text-sm font-bold text-slate-800">
+                            <p className="font-mono text-sm font-bold text-[#1C2622]">
                               Kamar {room.room_number}
                             </p>
-                            <p className="text-xs text-slate-500">
+                            <p className="text-xs text-[#52615B]">
                               {room.room_type_name} &middot; Lt {room.floor} &middot; Maks{' '}
                               {room.capacity} tamu
                             </p>
@@ -654,13 +654,13 @@ function CreateReservationForm() {
                         <StatusBadge type="room" value={room.status} />
                       </div>
 
-                      <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-2 text-xs">
-                        <span className="text-slate-500">
+                      <div className="mt-3 flex items-center justify-between border-t border-[#C4A46A]/20 pt-2 text-xs">
+                        <span className="text-[#52615B]">
                           <CurrencyText amount={room.price_per_night} /> / malam
                         </span>
                         <CurrencyText
                           amount={room.estimated_subtotal}
-                          className="font-semibold text-emerald-700"
+                          className="font-semibold text-[#1B5140]"
                         />
                       </div>
                     </label>
@@ -671,69 +671,69 @@ function CreateReservationForm() {
           </div>
 
           {/* Ringkasan Kalkulasi Biaya */}
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-            <h2 className="mb-3 text-base font-semibold text-slate-800">
+          <div className="surface-4space p-5">
+            <h2 className="mb-3 text-base font-semibold text-[#1B5140]">
               3. Ringkasan Biaya Reservasi
             </h2>
 
             {selectedRooms.length === 0 ? (
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-[#52615B]">
                 Pilih minimal satu kamar di atas untuk menghitung subtotal dan total tagihan.
               </p>
             ) : (
               <div className="space-y-3">
-                <div className="divide-y divide-slate-100 rounded-lg border border-slate-100 bg-slate-50/60 px-3.5 py-2">
+                <div className="divide-y divide-[#C4A46A]/20 rounded-lg border border-[#C4A46A]/25 bg-[#F2EEE4]/55 px-3.5 py-2">
                   {selectedRooms.map((room) => (
                     <div key={room.id} className="flex items-center justify-between py-2 text-sm">
                       <div>
-                        <span className="font-mono font-semibold text-slate-800">
+                        <span className="font-mono font-semibold text-[#1C2622]">
                           {room.room_number}
                         </span>{' '}
-                        <span className="text-slate-600">({room.room_type_name})</span>
-                        <p className="text-xs text-slate-500">
+                        <span className="text-[#52615B]">({room.room_type_name})</span>
+                        <p className="text-xs text-[#52615B]">
                           <CurrencyText amount={room.price_per_night} /> &times; {nights} malam
                         </p>
                       </div>
                       <CurrencyText
                         amount={room.price_per_night * nights}
-                        className="font-semibold text-slate-800"
+                        className="font-semibold text-[#1C2622]"
                       />
                     </div>
                   ))}
                 </div>
 
-                <div className="flex items-center justify-between text-xs text-slate-500">
+                <div className="flex items-center justify-between text-xs text-[#52615B]">
                   <span>Durasi Menginap</span>
-                  <span className="font-semibold tabular-nums text-slate-700">{nights} malam</span>
+                  <span className="font-semibold tabular-nums text-[#1C2622]">{nights} malam</span>
                 </div>
-                <div className="flex items-center justify-between text-xs text-slate-500">
+                <div className="flex items-center justify-between text-xs text-[#52615B]">
                   <span>Total Kapasitas Kamar Terpilih</span>
-                  <span className="font-semibold tabular-nums text-slate-700">
+                  <span className="font-semibold tabular-nums text-[#1C2622]">
                     {totalCapacity} tamu
                   </span>
                 </div>
 
-                <div className="flex items-center justify-between border-t border-slate-200 pt-3">
-                  <span className="text-sm font-semibold text-slate-800">Total Tagihan</span>
+                <div className="flex items-center justify-between border-t border-[#C4A46A]/30 pt-3">
+                  <span className="text-sm font-semibold text-[#1C2622]">Total Tagihan</span>
                   <CurrencyText
                     amount={totalAmount}
-                    className="text-xl font-bold text-emerald-700"
+                    className="text-xl font-bold text-[#1B5140]"
                   />
                 </div>
               </div>
             )}
 
-            <div className="mt-5 flex justify-end gap-3 border-t border-slate-100 pt-4">
+            <div className="mt-5 flex justify-end gap-3 border-t border-[#C4A46A]/20 pt-4">
               <Link
                 href="/reservasi"
-                className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+                className="btn-4space-secondary rounded-lg px-4 py-2 text-sm"
               >
                 Batal
               </Link>
               <button
                 type="submit"
                 disabled={isSubmitting || selectedRooms.length === 0 || isCapacityInsufficient}
-                className="rounded-lg bg-emerald-600 px-5 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
+                className="btn-4space-primary rounded-lg px-4 py-2 text-sm"
               >
                 {isSubmitting ? 'Menyimpan...' : 'Simpan Reservasi'}
               </button>
@@ -745,14 +745,14 @@ function CreateReservationForm() {
       {/* Modal Tambah Tamu Cepat */}
       <Modal
         open={guestModalOpen}
-        title="Tambah Tamu Baru Cepat"
-        subtitle="Tamu akan langsung terpilih pada formulir reservasi ini."
+        title="Tambah Tamu Baru"
+        subtitle="Profil tamu akan otomatis terpilih pada formulir reservasi ini."
         onClose={() => !isSavingGuest && setGuestModalOpen(false)}
       >
         {guestFormError && (
           <div
             role="alert"
-            className="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700"
+            className="mb-4 rounded-lg border border-rose-300/60 bg-rose-50/90 px-3.5 py-2.5 text-sm text-rose-900"
           >
             {guestFormError}
           </div>
@@ -848,19 +848,19 @@ function CreateReservationForm() {
             </FormField>
           </div>
 
-          <div className="mt-5 flex justify-end gap-2 border-t border-slate-100 pt-4">
+          <div className="mt-5 flex justify-end gap-2 border-t border-[#C4A46A]/20 pt-4">
             <button
               type="button"
               disabled={isSavingGuest}
               onClick={() => setGuestModalOpen(false)}
-              className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              className="btn-4space-secondary px-4 py-2 text-sm"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={isSavingGuest}
-              className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+              className="btn-4space-primary px-4 py-2 text-sm disabled:opacity-60"
             >
               {isSavingGuest ? 'Menyimpan...' : 'Simpan & Pilih Tamu'}
             </button>
@@ -875,7 +875,7 @@ export default function BuatReservasiPage() {
   return (
     <Suspense
       fallback={
-        <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
+        <div className="surface-4space p-8 text-center text-sm text-[#52615B]">
           Memuat formulir reservasi...
         </div>
       }

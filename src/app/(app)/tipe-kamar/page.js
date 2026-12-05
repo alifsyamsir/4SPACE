@@ -172,9 +172,9 @@ export default function TipeKamarPage() {
       label: 'Nama Tipe Kamar',
       render: (row) => (
         <div>
-          <p className="font-semibold text-slate-800">{row.name}</p>
-          <p className="mt-0.5 line-clamp-2 max-w-md text-xs text-slate-500">
-            {row.description || 'Tidak ada deskripsi fasilitas.'}
+          <p className="font-semibold text-[#1B5140]">{row.name}</p>
+          <p className="mt-0.5 line-clamp-2 max-w-md text-xs text-[#52615B]">
+            {row.description || 'Belum ada keterangan fasilitas.'}
           </p>
         </div>
       ),
@@ -184,7 +184,7 @@ export default function TipeKamarPage() {
       label: 'Kapasitas',
       align: 'right',
       render: (row) => (
-        <span className="tabular-nums font-medium text-slate-700">
+        <span className="tabular-nums font-medium text-[#1C2622]">
           {row.capacity} tamu
         </span>
       ),
@@ -194,7 +194,7 @@ export default function TipeKamarPage() {
       label: 'Tarif / Malam',
       align: 'right',
       render: (row) => (
-        <CurrencyText amount={row.price_per_night} className="font-semibold text-slate-800" />
+        <CurrencyText amount={row.price_per_night} className="font-semibold text-[#1B5140]" />
       ),
     },
     {
@@ -202,7 +202,7 @@ export default function TipeKamarPage() {
       label: 'Jumlah Kamar',
       align: 'right',
       render: (row) => (
-        <span className="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium tabular-nums text-slate-700">
+        <span className="inline-flex items-center rounded-full bg-[#F2EEE4] px-2.5 py-0.5 text-xs font-medium tabular-nums text-[#1B5140]">
           {row.room_count} unit
         </span>
       ),
@@ -220,7 +220,7 @@ export default function TipeKamarPage() {
                   <button
                     type="button"
                     onClick={() => openEditModal(row)}
-                    className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
+                    className="btn-4space-secondary rounded-lg px-3 py-1.5 text-xs"
                   >
                     Ubah
                   </button>
@@ -229,14 +229,14 @@ export default function TipeKamarPage() {
                     disabled={hasRooms}
                     title={
                       hasRooms
-                        ? `Tidak dapat dihapus karena masih memiliki ${row.room_count} kamar terkait`
+                        ? `Tidak dapat dihapus karena masih memiliki ${row.room_count} kamar terdaftar`
                         : 'Hapus tipe kamar'
                     }
                     onClick={() => setDeleteTarget(row)}
-                    className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition ${
+                    className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
                       hasRooms
-                        ? 'cursor-not-allowed border border-slate-200 bg-slate-100 text-slate-400'
-                        : 'border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100'
+                        ? 'cursor-not-allowed border border-[#C4A46A]/25 bg-[#F2EEE4] text-[#52615B]/55'
+                        : 'btn-4space-danger-outline'
                     }`}
                   >
                     Hapus
@@ -252,34 +252,34 @@ export default function TipeKamarPage() {
   return (
     <div>
       <PageHeader
-        title="Manajemen Tipe Kamar"
-        subtitle="Kelola kategori kamar, kapasitas maksimal tamu, dan tarif standar per malam."
+        title="Tipe Kamar"
+        subtitle="Atur kategori kamar, kapasitas tamu, fasilitas, dan tarif per malam."
         actions={
           isAdmin ? (
             <button
               type="button"
               onClick={openCreateModal}
-              className="inline-flex items-center rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-emerald-700"
+              className="btn-4space-primary rounded-lg px-4 py-2 text-sm"
             >
-              + Tambah Tipe Kamar
+              Tambah Tipe Kamar
             </button>
           ) : (
-            <span className="inline-flex items-center rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
-              Mode Lihat (Read-only)
+            <span className="inline-flex items-center rounded-full bg-[#F2EEE4] px-3 py-1 text-xs font-medium text-[#52615B]">
+              Mode Tinjau
             </span>
           )
         }
       />
 
       {/* Filter & Pencarian */}
-      <div className="mb-5 flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-xs sm:flex-row sm:items-center">
+      <div className="surface-4space mb-5 flex flex-col gap-3 rounded-xl p-4 sm:flex-row sm:items-center">
         <div className="flex-1">
           <input
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Cari nama tipe kamar atau deskripsi fasilitas..."
-            className="block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
+            placeholder="Cari nama tipe kamar atau fasilitas..."
+            className="block w-full rounded-xl border border-[#C4A46A]/45 bg-white px-3.5 py-2 text-sm text-[#1C2622] placeholder:text-[#52615B]/55 focus:border-[#1B5140] focus:outline-none focus:ring-2 focus:ring-[#1B5140]/18"
           />
         </div>
         <div className="w-full sm:w-56">
@@ -300,7 +300,8 @@ export default function TipeKamarPage() {
         columns={columns}
         data={filteredRoomTypes}
         isLoading={isLoading}
-        emptyMessage="Tidak ada tipe kamar yang sesuai dengan filter pencarian."
+        tableLabel="Daftar tipe dan tarif kamar"
+        emptyMessage="Tidak ada tipe kamar yang sesuai dengan pencarian Anda."
       />
 
       {/* Modal Form 2 Kolom (Admin Only) */}
@@ -309,7 +310,7 @@ export default function TipeKamarPage() {
         title={editingItem ? `Ubah Tipe Kamar: ${editingItem.name}` : 'Tambah Tipe Kamar Baru'}
         subtitle={
           editingItem
-            ? 'Perubahan tarif hanya berlaku untuk reservasi baru (tidak mengubah snapshot harga reservasi lama).'
+            ? 'Perubahan tarif hanya berlaku untuk pemesanan baru dan tidak memengaruhi reservasi sebelumnya.'
             : 'Lengkapi detail kategori kamar beserta kapasitas dan tarif per malam.'
         }
         onClose={closeModal}
@@ -317,7 +318,7 @@ export default function TipeKamarPage() {
         {formError && (
           <div
             role="alert"
-            className="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700"
+            className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-800"
           >
             {formError}
           </div>
@@ -401,19 +402,19 @@ export default function TipeKamarPage() {
             </FormField>
           </div>
 
-          <div className="mt-6 flex justify-end gap-2.5 border-t border-slate-100 pt-4">
+          <div className="mt-6 flex justify-end gap-2.5 border-t border-[#C4A46A]/20 pt-4">
             <button
               type="button"
               disabled={isSubmitting}
               onClick={closeModal}
-              className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+              className="btn-4space-secondary rounded-lg px-4 py-2 text-sm"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-60"
+              className="btn-4space-primary rounded-lg px-4 py-2 text-sm"
             >
               {isSubmitting ? 'Menyimpan...' : editingItem ? 'Simpan Perubahan' : 'Simpan Tipe Kamar'}
             </button>
@@ -425,7 +426,7 @@ export default function TipeKamarPage() {
       <ConfirmDialog
         open={Boolean(deleteTarget)}
         title={`Hapus Tipe Kamar "${deleteTarget?.name}"?`}
-        description="Tindakan ini tidak dapat dibatalkan. Tipe kamar akan dihapus permanen dari sistem."
+        description="Tipe kamar ini akan dihapus secara permanen dari daftar dan tidak dapat dikembalikan."
         variant="danger"
         confirmLabel="Ya, Hapus Tipe Kamar"
         isLoading={isDeleting}

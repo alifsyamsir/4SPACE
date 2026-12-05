@@ -230,22 +230,22 @@ export default function ReservationDetailPage() {
   if (isLoading && !reservation) {
     return (
       <div className="space-y-4">
-        <div className="h-10 w-72 animate-pulse rounded-lg bg-slate-200" />
-        <div className="h-44 animate-pulse rounded-xl border border-slate-200 bg-white" />
-        <div className="h-64 animate-pulse rounded-xl border border-slate-200 bg-white" />
+        <div className="h-10 w-72 animate-pulse rounded-lg bg-[#E9E3D3]" />
+        <div className="h-44 animate-pulse rounded-xl border border-[#C4A46A]/25 bg-[#FCFBF8]" />
+        <div className="h-64 animate-pulse rounded-xl border border-[#C4A46A]/25 bg-[#FCFBF8]" />
       </div>
     );
   }
 
   if (errorMsg || !reservation) {
     return (
-      <div className="rounded-xl border border-rose-200 bg-rose-50 p-6 text-center">
-        <p className="text-sm font-medium text-rose-700">
+      <div className="rounded-xl border border-rose-300/60 bg-rose-50/90 p-6 text-center">
+        <p className="text-sm font-medium text-rose-900">
           {errorMsg || 'Reservasi tidak ditemukan.'}
         </p>
         <Link
           href="/reservasi"
-          className="mt-4 inline-flex rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+          className="btn-4space-secondary mt-4 inline-flex px-4 py-2 text-sm"
         >
           Kembali ke Daftar Reservasi
         </Link>
@@ -278,18 +278,18 @@ export default function ReservationDetailPage() {
   const canCheckIn =
     isBooked && !checkInBlockedByValidation && !checkInBlockedByPayment && !checkInBlockedByRoom;
   const checkInTooltip = checkInBlockedByValidation
-    ? 'Booking kamar harus divalidasi dan disetujui terlebih dahulu'
+    ? 'Setujui pesanan kamar terlebih dahulu sebelum check-in'
     : checkInBlockedByPayment
-      ? 'Minimal pembayaran DP tervalidasi diperlukan sebelum check-in'
+      ? 'Catat minimal uang muka (DP) terverifikasi sebelum check-in'
       : checkInBlockedByRoom
-        ? `Kamar ${roomsNotReady.map((r) => `${r.room_number} (${r.room_status})`).join(', ')} belum siap`
-        : 'Proses check-in tamu';
+        ? `Kamar ${roomsNotReady.map((r) => `${r.room_number} (${r.room_status})`).join(', ')} belum siap digunakan`
+        : 'Konfirmasi check-in tamu';
 
   const canCheckOut = isCheckedIn && paymentStatus === 'lunas';
   const checkOutTooltip =
     paymentStatus !== 'lunas'
-      ? `Sisa tagihan ${formatRupiah(remainingBalance)} harus dilunasi sebelum check-out`
-      : 'Proses check-out dan kosongkan kamar';
+      ? `Selesaikan sisa tagihan ${formatRupiah(remainingBalance)} sebelum check-out`
+      : 'Konfirmasi check-out dan kosongkan kamar';
 
   const activeStepIndex = TIMELINE_STEPS.findIndex((s) => s.key === reservation.status);
 
@@ -298,7 +298,7 @@ export default function ReservationDetailPage() {
       key: 'room_number',
       label: 'No. Kamar',
       render: (row) => (
-        <span className="font-mono text-sm font-bold text-slate-800">{row.room_number}</span>
+        <span className="font-mono text-sm font-bold text-[#1C2622]">{row.room_number}</span>
       ),
     },
     {
@@ -306,8 +306,8 @@ export default function ReservationDetailPage() {
       label: 'Tipe Kamar',
       render: (row) => (
         <div>
-          <p className="font-medium text-slate-800">{row.room_type_name}</p>
-          <p className="text-xs text-slate-500">
+          <p className="font-medium text-[#1C2622]">{row.room_type_name}</p>
+          <p className="text-xs text-[#52615B]">
             Lantai {row.floor} &middot; Maks {row.capacity} tamu
           </p>
         </div>
@@ -315,12 +315,12 @@ export default function ReservationDetailPage() {
     },
     {
       key: 'room_status',
-      label: 'Status Kamar Saat Ini',
+      label: 'Status Kamar',
       render: (row) => <StatusBadge type="room" value={row.room_status} />,
     },
     {
       key: 'price_per_night',
-      label: 'Tarif / Malam (Snapshot)',
+      label: 'Tarif per Malam',
       align: 'right',
       render: (row) => <CurrencyText amount={row.price_per_night} />,
     },
@@ -328,14 +328,14 @@ export default function ReservationDetailPage() {
       key: 'nights',
       label: 'Malam',
       align: 'right',
-      render: (row) => <span className="tabular-nums">{row.nights}</span>,
+      render: (row) => <span className="tabular-nums text-[#52615B]">{row.nights}</span>,
     },
     {
       key: 'subtotal',
       label: 'Subtotal',
       align: 'right',
       render: (row) => (
-        <CurrencyText amount={row.subtotal} className="font-semibold text-slate-800" />
+        <CurrencyText amount={row.subtotal} className="font-semibold text-[#1B5140]" />
       ),
     },
   ];
@@ -345,7 +345,7 @@ export default function ReservationDetailPage() {
       key: 'payment_date',
       label: 'Tanggal',
       render: (row) => (
-        <span className="whitespace-nowrap text-slate-700">
+        <span className="whitespace-nowrap text-[#1C2622]">
           {formatDateID(row.payment_date)}
         </span>
       ),
@@ -359,7 +359,7 @@ export default function ReservationDetailPage() {
       key: 'payment_method',
       label: 'Metode',
       render: (row) => (
-        <span className="text-slate-700">{formatPaymentMethod(row.payment_method)}</span>
+        <span className="text-[#52615B]">{formatPaymentMethod(row.payment_method)}</span>
       ),
     },
     {
@@ -371,8 +371,8 @@ export default function ReservationDetailPage() {
           amount={row.transaction_type === 'refund' ? -Number(row.amount) : row.amount}
           className={
             row.transaction_type === 'refund'
-              ? 'font-semibold text-rose-600'
-              : 'font-semibold text-emerald-700'
+              ? 'font-semibold text-rose-700'
+              : 'font-semibold text-[#1B5140]'
           }
         />
       ),
@@ -384,14 +384,14 @@ export default function ReservationDetailPage() {
     },
     {
       key: 'recorded_by_name',
-      label: 'Penginput',
-      render: (row) => <span className="text-slate-700">{row.recorded_by_name}</span>,
+      label: 'Petugas Pencatat',
+      render: (row) => <span className="text-[#52615B]">{row.recorded_by_name}</span>,
     },
     {
       key: 'notes',
       label: 'Catatan',
       render: (row) => (
-        <span className="text-xs text-slate-500">{row.validation_note || row.notes || '-'}</span>
+        <span className="text-xs text-[#52615B]">{row.validation_note || row.notes || '-'}</span>
       ),
     },
     {
@@ -400,7 +400,7 @@ export default function ReservationDetailPage() {
       align: 'right',
       render: (row) => {
         if (row.transaction_type !== 'pembayaran' || row.validation_status !== 'menunggu') {
-          return <span className="text-xs text-slate-400">-</span>;
+          return <span className="text-xs text-[#52615B]/60">-</span>;
         }
         return (
           <div className="flex items-center justify-end gap-1.5">
@@ -408,15 +408,15 @@ export default function ReservationDetailPage() {
               type="button"
               disabled={isProcessing}
               onClick={() => handleValidatePayment(row.id, 'approve')}
-              className="rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+              className="btn-4space-primary rounded-lg px-3 py-1.5 text-xs"
             >
-              Validasi
+              Verifikasi
             </button>
             <button
               type="button"
               disabled={isProcessing}
               onClick={() => handleValidatePayment(row.id, 'reject')}
-              className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-50"
+              className="btn-4space-danger-outline rounded-lg px-3 py-1.5 text-xs font-semibold"
             >
               Tolak
             </button>
@@ -437,13 +437,13 @@ export default function ReservationDetailPage() {
             <StatusBadge type="payment" value={paymentStatus} />
           </span>
         }
-        subtitle={`Dibuat oleh ${reservation.created_by?.full_name || '-'} pada ${formatDateTimeID(
+        subtitle={`Dicatat oleh ${reservation.created_by?.full_name || '-'} pada ${formatDateTimeID(
           reservation.created_at
         )}`}
         actions={
           <Link
             href="/reservasi"
-            className="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+            className="btn-4space-secondary rounded-lg px-4 py-2 text-sm"
           >
             &larr; Kembali ke Daftar
           </Link>
@@ -451,18 +451,18 @@ export default function ReservationDetailPage() {
       />
 
       {/* Timeline & Panel Aksi Operasional */}
-      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+      <div className="surface-4space p-5">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
           {/* Status Timeline */}
           <div>
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
-              Alur Status Reservasi
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-[#52615B]">
+              Tahapan Reservasi
             </p>
             {reservation.status === 'dibatalkan' ? (
               <div className="flex flex-wrap items-center gap-2">
                 <StatusBadge type="reservation" value="dibatalkan" />
                 {reservation.cancellation_reason && (
-                  <span className="text-xs text-slate-600">
+                  <span className="text-xs text-[#52615B]">
                     Alasan: {reservation.cancellation_reason}
                   </span>
                 )}
@@ -477,16 +477,16 @@ export default function ReservationDetailPage() {
                       <span
                         className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold ${
                           isCurrent
-                            ? 'bg-emerald-600 text-white shadow-xs'
+                            ? 'bg-[#1B5140] text-[#F2EEE4] shadow-xs'
                             : isPassed
-                              ? 'bg-emerald-100 text-emerald-800'
-                              : 'bg-slate-100 text-slate-400'
+                              ? 'bg-[#1B5140]/12 text-[#1B5140]'
+                              : 'bg-[#E9E3D3]/80 text-[#52615B]/75'
                         }`}
                       >
                         {idx + 1}. {step.label}
                       </span>
                       {idx < TIMELINE_STEPS.length - 1 && (
-                        <span className="text-slate-300">&rarr;</span>
+                        <span className="text-[#C4A46A]">&rarr;</span>
                       )}
                     </div>
                   );
@@ -501,7 +501,7 @@ export default function ReservationDetailPage() {
               <button
                 type="button"
                 onClick={() => setPaymentModalOpen(true)}
-                className="rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-100"
+                className="btn-4space-soft rounded-lg px-4 py-2 text-sm"
               >
                 + Catat Pembayaran
               </button>
@@ -515,8 +515,8 @@ export default function ReservationDetailPage() {
                 onClick={() => setCheckInOpen(true)}
                 className={`rounded-lg px-4 py-2 text-sm font-semibold transition ${
                   canCheckIn
-                    ? 'bg-emerald-600 text-white shadow-xs hover:bg-emerald-700'
-                    : 'cursor-not-allowed border border-slate-200 bg-slate-100 text-slate-400'
+                    ? 'btn-4space-primary'
+                    : 'cursor-not-allowed border border-[#C4A46A]/25 bg-[#E9E3D3]/70 text-[#52615B]/60'
                 }`}
               >
                 Proses Check-in
@@ -529,7 +529,7 @@ export default function ReservationDetailPage() {
                   <button
                     type="button"
                     onClick={() => setPaymentModalOpen(true)}
-                    className="rounded-lg border border-amber-300 bg-amber-50 px-3.5 py-2 text-sm font-semibold text-amber-800 transition hover:bg-amber-100"
+                    className="btn-4space-secondary rounded-lg border-[#C4A46A]/50 bg-[#DFC896]/35 px-4 py-2 text-sm font-semibold text-[#6D5526] hover:bg-[#DFC896]/50"
                   >
                     Lunasi Tagihan
                   </button>
@@ -541,8 +541,8 @@ export default function ReservationDetailPage() {
                   onClick={() => setCheckOutOpen(true)}
                   className={`rounded-lg px-4 py-2 text-sm font-semibold transition ${
                     canCheckOut
-                      ? 'bg-indigo-600 text-white shadow-xs hover:bg-indigo-700'
-                      : 'cursor-not-allowed border border-slate-200 bg-slate-100 text-slate-400'
+                      ? 'btn-4space-primary'
+                      : 'cursor-not-allowed border border-[#C4A46A]/25 bg-[#E9E3D3]/70 text-[#52615B]/60'
                   }`}
                 >
                   Proses Check-out
@@ -553,7 +553,7 @@ export default function ReservationDetailPage() {
             {canEdit && (
               <Link
                 href={`/reservasi/${reservation.id}/edit`}
-                className="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+                className="btn-4space-secondary rounded-lg px-4 py-2 text-sm"
               >
                 Edit Reservasi
               </Link>
@@ -563,7 +563,7 @@ export default function ReservationDetailPage() {
               <button
                 type="button"
                 onClick={openCancelModal}
-                className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2 text-sm font-medium text-rose-700 transition hover:bg-rose-100"
+                className="btn-4space-danger-outline rounded-lg px-4 py-2 text-sm"
               >
                 Batalkan Reservasi
               </button>
@@ -573,9 +573,9 @@ export default function ReservationDetailPage() {
               <button
                 type="button"
                 onClick={() => setDeleteOpen(true)}
-                className="rounded-lg bg-rose-600 px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-rose-700"
+                className="btn-4space-danger rounded-lg px-4 py-2 text-sm"
               >
-                Hapus Fisik
+                Hapus Reservasi
               </button>
             )}
           </div>
@@ -583,35 +583,35 @@ export default function ReservationDetailPage() {
 
         {/* Banner Validasi Booking Tamu & Konfirmasi Check-in / Check-out */}
         {isBooked && isBookingPending && (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-900">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#C4A46A]/55 bg-[#F2EEE4] px-4 py-3 text-xs text-[#1C2622]">
             <span>
-              <strong>Booking Baru dari Tamu:</strong> Reservasi ini diajukan oleh akun tamu dan menunggu validasi resepsionis sebelum check-in dapat diproses.
+              <strong>Pesanan Baru dari Tamu:</strong> Reservasi ini diajukan oleh tamu dan menunggu konfirmasi resepsionis sebelum check-in.
             </span>
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 disabled={isProcessing}
                 onClick={() => handleValidateBooking('approve')}
-                className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+                className="btn-4space-primary rounded-lg px-3 py-1.5 text-xs"
               >
-                Setujui Booking
+                Setujui Pesanan
               </button>
               <button
                 type="button"
                 disabled={isProcessing}
                 onClick={() => handleValidateBooking('reject')}
-                className="rounded-lg border border-rose-300 bg-white px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-50"
+                className="btn-4space-danger-outline rounded-lg bg-[#FCFBF8] px-3 py-1.5 text-xs font-semibold"
               >
-                Tolak Booking
+                Tolak Pesanan
               </button>
             </div>
           </div>
         )}
 
         {isBooked && reservation.checkin_request_status === 'menunggu_validasi' && (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-3 text-xs text-emerald-900">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#1B5140]/25 bg-[#1B5140]/8 px-4 py-3 text-xs text-[#1C2622]">
             <span>
-              <strong>Konfirmasi Check-in dari Tamu:</strong> Tamu telah mengirim konfirmasi check-in dan menunggu validasi resepsionis.
+              <strong>Pengajuan Check-in dari Tamu:</strong> Tamu telah mengonfirmasi kedatangan dan menunggu persetujuan resepsionis.
             </span>
             <div className="flex items-center gap-2">
               <button
@@ -619,26 +619,26 @@ export default function ReservationDetailPage() {
                 disabled={!canCheckIn || isProcessing}
                 title={checkInTooltip}
                 onClick={() => setCheckInOpen(true)}
-                className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+                className="btn-4space-primary rounded-lg px-3 py-1.5 text-xs"
               >
-                Validasi Check-in
+                Setujui Check-in
               </button>
               <button
                 type="button"
                 disabled={isProcessing}
                 onClick={handleRejectCheckInRequest}
-                className="rounded-lg border border-rose-300 bg-white px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-50"
+                className="btn-4space-danger-outline rounded-lg bg-[#FCFBF8] px-3 py-1.5 text-xs font-semibold"
               >
-                Tolak Permintaan
+                Tolak Pengajuan
               </button>
             </div>
           </div>
         )}
 
         {isCheckedIn && reservation.checkout_request_status === 'menunggu_validasi' && (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-indigo-300 bg-indigo-50 px-4 py-3 text-xs text-indigo-900">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#C4A46A]/45 bg-[#DFC896]/25 px-4 py-3 text-xs text-[#1C2622]">
             <span>
-              <strong>Konfirmasi Check-out dari Tamu:</strong> Tamu telah mengirim konfirmasi check-out dan menunggu validasi resepsionis.
+              <strong>Pengajuan Check-out dari Tamu:</strong> Tamu telah mengonfirmasi kepulangan dan menunggu persetujuan resepsionis.
             </span>
             <div className="flex items-center gap-2">
               <button
@@ -646,17 +646,17 @@ export default function ReservationDetailPage() {
                 disabled={!canCheckOut || isProcessing}
                 title={checkOutTooltip}
                 onClick={() => setCheckOutOpen(true)}
-                className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+                className="btn-4space-primary rounded-lg px-3 py-1.5 text-xs"
               >
-                Validasi Check-out
+                Setujui Check-out
               </button>
               <button
                 type="button"
                 disabled={isProcessing}
                 onClick={handleRejectCheckOutRequest}
-                className="rounded-lg border border-rose-300 bg-white px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-50"
+                className="btn-4space-danger-outline rounded-lg bg-[#FCFBF8] px-3 py-1.5 text-xs font-semibold"
               >
-                Tolak Permintaan
+                Tolak Pengajuan
               </button>
             </div>
           </div>
@@ -664,7 +664,7 @@ export default function ReservationDetailPage() {
 
         {/* Guardrail Info Banners */}
         {isBooked && checkInBlockedByPayment && (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-800">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#C4A46A]/40 bg-[#DFC896]/25 px-3.5 py-2.5 text-xs text-[#6D5526]">
             <span>
               Tombol <strong>Proses Check-in</strong> dinonaktifkan karena status pembayaran masih{' '}
               <strong>Belum Bayar</strong>. Catat DP atau pelunasan terlebih dahulu.
@@ -672,7 +672,7 @@ export default function ReservationDetailPage() {
             <button
               type="button"
               onClick={() => setPaymentModalOpen(true)}
-              className="rounded-md bg-amber-600 px-2.5 py-1 font-semibold text-white hover:bg-amber-700"
+              className="btn-4space-primary rounded-lg px-3 py-1.5 text-xs"
             >
               Catat DP Sekarang
             </button>
@@ -680,7 +680,7 @@ export default function ReservationDetailPage() {
         )}
 
         {isCheckedIn && paymentStatus !== 'lunas' && (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-800">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#C4A46A]/40 bg-[#DFC896]/25 px-3.5 py-2.5 text-xs text-[#6D5526]">
             <span>
               Tombol <strong>Proses Check-out</strong> dinonaktifkan karena masih terdapat sisa
               tagihan sebesar <strong>{formatRupiah(remainingBalance)}</strong>.
@@ -688,7 +688,7 @@ export default function ReservationDetailPage() {
             <button
               type="button"
               onClick={() => setPaymentModalOpen(true)}
-              className="rounded-md bg-amber-600 px-2.5 py-1 font-semibold text-white hover:bg-amber-700"
+              className="btn-4space-primary rounded-lg px-3 py-1.5 text-xs"
             >
               Lunasi Sekarang
             </button>
@@ -699,95 +699,95 @@ export default function ReservationDetailPage() {
       {/* Info Tamu, Jadwal, dan Ringkasan Tagihan */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Tamu & Jadwal (7 Cols) */}
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-7">
-          <div className="mb-4 flex items-center justify-between border-b border-slate-100 pb-3">
-            <h2 className="text-base font-semibold text-slate-800">Detail Tamu &amp; Jadwal</h2>
+        <div className="surface-4space p-5 lg:col-span-7">
+          <div className="mb-4 flex items-center justify-between border-b border-[#C4A46A]/20 pb-3">
+            <h2 className="text-base font-semibold text-[#1B5140]">Detail Tamu &amp; Jadwal</h2>
             <Link
               href={`/tamu/${guest?.id}`}
-              className="text-xs font-medium text-indigo-600 hover:underline"
+              className="text-xs font-medium text-[#1B5140] hover:underline"
             >
               Lihat Profil Tamu &rarr;
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 text-sm">
+          <div className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
             <div>
-              <p className="text-xs text-slate-500">Nama Tamu</p>
-              <p className="mt-0.5 font-semibold text-slate-800">{guest?.full_name}</p>
+              <p className="text-xs text-[#52615B]">Nama Tamu</p>
+              <p className="mt-0.5 font-semibold text-[#1C2622]">{guest?.full_name}</p>
             </div>
             <div>
-              <p className="text-xs text-slate-500">NIK / Nomor Identitas</p>
-              <p className="mt-0.5 font-mono text-xs font-medium text-slate-800">
+              <p className="text-xs text-[#52615B]">NIK / Nomor Identitas</p>
+              <p className="mt-0.5 font-mono text-xs font-medium text-[#1C2622]">
                 {guest?.identity_number}
               </p>
             </div>
             <div>
-              <p className="text-xs text-slate-500">Nomor Telepon</p>
-              <p className="mt-0.5 tabular-nums text-slate-800">{guest?.phone}</p>
+              <p className="text-xs text-[#52615B]">Nomor Telepon</p>
+              <p className="mt-0.5 tabular-nums text-[#1C2622]">{guest?.phone}</p>
             </div>
             <div>
-              <p className="text-xs text-slate-500">Email</p>
-              <p className="mt-0.5 text-slate-800">{guest?.email || '-'}</p>
+              <p className="text-xs text-[#52615B]">Email</p>
+              <p className="mt-0.5 text-[#1C2622]">{guest?.email || '-'}</p>
             </div>
             <div>
-              <p className="text-xs text-slate-500">Jadwal Check-in &ndash; Check-out</p>
-              <p className="mt-0.5 font-medium text-slate-800">
+              <p className="text-xs text-[#52615B]">Jadwal Check-in &ndash; Check-out</p>
+              <p className="mt-0.5 font-medium text-[#1C2622]">
                 {formatDateRangeID(reservation.check_in_date, reservation.check_out_date)} (
                 {reservation.nights} malam)
               </p>
             </div>
             <div>
-              <p className="text-xs text-slate-500">Jumlah Tamu / Kapasitas</p>
-              <p className="mt-0.5 tabular-nums text-slate-800">
+              <p className="text-xs text-[#52615B]">Jumlah Tamu / Kapasitas</p>
+              <p className="mt-0.5 tabular-nums text-[#1C2622]">
                 {reservation.guest_count} / {reservation.total_capacity} tamu
               </p>
             </div>
-            <div className="sm:col-span-2 border-t border-slate-100 pt-3">
-              <p className="text-xs text-slate-500">Catatan Reservasi</p>
-              <p className="mt-0.5 text-slate-700">{reservation.notes || '-'}</p>
+            <div className="border-t border-[#C4A46A]/20 pt-3 sm:col-span-2">
+              <p className="text-xs text-[#52615B]">Catatan Reservasi</p>
+              <p className="mt-0.5 text-[#1C2622]">{reservation.notes || '-'}</p>
             </div>
           </div>
         </div>
 
         {/* Ringkasan Tagihan (5 Cols) */}
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs lg:col-span-5">
-          <div className="mb-4 flex items-center justify-between border-b border-slate-100 pb-3">
-            <h2 className="text-base font-semibold text-slate-800">Ringkasan Tagihan</h2>
+        <div className="surface-4space p-5 lg:col-span-5">
+          <div className="mb-4 flex items-center justify-between border-b border-[#C4A46A]/20 pb-3">
+            <h2 className="text-base font-semibold text-[#1B5140]">Ringkasan Tagihan</h2>
             <StatusBadge type="payment" value={paymentStatus} />
           </div>
 
           <div className="space-y-3 text-sm">
             <div className="flex items-center justify-between">
-              <span className="text-slate-600">Total Biaya Kamar</span>
+              <span className="text-[#52615B]">Total Biaya Kamar</span>
               <CurrencyText
                 amount={billing?.total_amount}
-                className="font-semibold text-slate-800"
+                className="font-semibold text-[#1C2622]"
               />
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-slate-600">Total Pembayaran Tervalidasi</span>
-              <CurrencyText amount={billing?.total_paid} className="text-emerald-700" />
+              <span className="text-[#52615B]">Pembayaran Terverifikasi</span>
+              <CurrencyText amount={billing?.total_paid} className="text-[#1B5140]" />
             </div>
             {Number(billing?.pending_payment_amount || 0) > 0 && (
-              <div className="flex items-center justify-between text-amber-700">
-                <span>Menunggu Validasi Resepsionis</span>
+              <div className="flex items-center justify-between text-[#8A6A2F]">
+                <span>Menunggu Verifikasi</span>
                 <CurrencyText amount={billing?.pending_payment_amount} className="font-semibold" />
               </div>
             )}
             <div className="flex items-center justify-between">
-              <span className="text-slate-600">Total Refund</span>
-              <CurrencyText amount={billing?.total_refunded} className="text-rose-600" />
+              <span className="text-[#52615B]">Total Pengembalian Dana</span>
+              <CurrencyText amount={billing?.total_refunded} className="text-rose-700" />
             </div>
-            <div className="flex items-center justify-between border-t border-slate-100 pt-2">
-              <span className="font-medium text-slate-700">Pembayaran Bersih</span>
-              <CurrencyText amount={netPaid} className="font-semibold text-slate-800" />
+            <div className="flex items-center justify-between border-t border-[#C4A46A]/20 pt-2">
+              <span className="font-medium text-[#1C2622]">Total Terbayar (Bersih)</span>
+              <CurrencyText amount={netPaid} className="font-semibold text-[#1C2622]" />
             </div>
-            <div className="flex items-center justify-between border-t border-slate-200 pt-3">
-              <span className="font-semibold text-slate-800">Sisa Tagihan</span>
+            <div className="flex items-center justify-between border-t border-[#C4A46A]/35 pt-3">
+              <span className="font-semibold text-[#1C2622]">Sisa Tagihan</span>
               <CurrencyText
                 amount={remainingBalance}
                 className={`text-lg font-bold ${
-                  remainingBalance > 0 ? 'text-rose-600' : 'text-emerald-700'
+                  remainingBalance > 0 ? 'text-rose-700' : 'text-[#1B5140]'
                 }`}
               />
             </div>
@@ -797,18 +797,19 @@ export default function ReservationDetailPage() {
 
       {/* Rincian Kamar */}
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold text-slate-800">
+        <h2 className="text-lg font-semibold text-[#1B5140]">
           Rincian Kamar Dipesan ({rooms.length} unit)
         </h2>
-        <DataTable columns={roomColumns} data={rooms} />
+        <DataTable tableLabel="Rincian kamar yang dipesan" columns={roomColumns} data={rooms} />
       </section>
 
       {/* Riwayat Pembayaran & Refund */}
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold text-slate-800">
+        <h2 className="text-lg font-semibold text-[#1B5140]">
           Riwayat Pembayaran &amp; Refund ({payments.length} transaksi)
         </h2>
         <DataTable
+          tableLabel="Riwayat transaksi pembayaran dan refund"
           columns={paymentColumns}
           data={payments}
           emptyMessage="Belum ada catatan transaksi pembayaran pada reservasi ini."
@@ -861,7 +862,7 @@ export default function ReservationDetailPage() {
         {cancelFormError && (
           <div
             role="alert"
-            className="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700"
+            className="mb-4 rounded-lg border border-rose-300/60 bg-rose-50/90 px-3.5 py-2.5 text-sm text-rose-900"
           >
             {cancelFormError}
           </div>
@@ -869,19 +870,18 @@ export default function ReservationDetailPage() {
 
         <form onSubmit={handleCancelReservation} noValidate className="space-y-4">
           {netPaid > 0 && (
-            <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 space-y-3">
+            <div className="space-y-3 rounded-xl border border-rose-200/80 bg-rose-50/80 p-4">
               <div className="flex items-center justify-between">
-                <span className="text-sm font-semibold text-rose-800">
+                <span className="text-sm font-semibold text-rose-900">
                   Pengembalian Dana (Refund) Otomatis
                 </span>
                 <CurrencyText
                   amount={netPaid}
-                  className="text-base font-bold text-rose-700"
+                  className="text-base font-bold text-rose-800"
                 />
               </div>
-              <p className="text-xs text-rose-700">
-                Karena reservasi ini sudah memiliki pembayaran bersih masuk, sistem akan mencatat
-                transaksi refund penuh sebesar {formatRupiah(netPaid)}.
+              <p className="text-xs text-rose-800">
+                Karena reservasi ini sudah memiliki pembayaran bersih masuk, pengembalian dana penuh sebesar {formatRupiah(netPaid)} akan otomatis tercatat.
               </p>
 
               <FormField
@@ -929,19 +929,19 @@ export default function ReservationDetailPage() {
             />
           </FormField>
 
-          <div className="flex justify-end gap-2.5 border-t border-slate-100 pt-4">
+          <div className="flex justify-end gap-2.5 border-t border-[#C4A46A]/20 pt-4">
             <button
               type="button"
               disabled={isProcessing}
               onClick={() => setCancelModalOpen(false)}
-              className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              className="btn-4space-secondary rounded-lg px-4 py-2 text-sm"
             >
               Tutup
             </button>
             <button
               type="submit"
               disabled={isProcessing}
-              className="rounded-lg bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-60"
+              className="btn-4space-danger rounded-lg px-4 py-2 text-sm"
             >
               {isProcessing ? 'Memproses...' : 'Ya, Batalkan Reservasi'}
             </button>
@@ -952,8 +952,8 @@ export default function ReservationDetailPage() {
       {/* Dialog Konfirmasi Hapus Fisik (Admin Only) */}
       <ConfirmDialog
         open={deleteOpen}
-        title={`Hapus Permanen Reservasi ${reservation.reservation_code}?`}
-        description="Penghapusan fisik hanya tersedia untuk Admin pada reservasi 'dipesan' tanpa transaksi pembayaran. Data tidak dapat dipulihkan."
+        title={`Hapus Reservasi ${reservation.reservation_code}?`}
+        description="Hanya reservasi berstatus Dipesan yang belum memiliki pembayaran yang dapat dihapus permanen. Tindakan ini tidak dapat dibatalkan."
         variant="danger"
         confirmLabel="Ya, Hapus Permanen"
         isLoading={isProcessing}

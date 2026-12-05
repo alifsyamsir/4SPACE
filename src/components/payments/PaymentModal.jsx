@@ -134,8 +134,8 @@ function PaymentModalForm({ onClose, onSuccess, fixedReservation }) {
   return (
     <Modal
       open
-      title="Catat Pembayaran Reservasi"
-      subtitle="Catat penerimaan DP, cicilan, atau pelunasan tagihan tamu."
+      title="Catat Pembayaran"
+      subtitle="Rekam uang muka (DP), cicilan, atau pelunasan dari tamu."
       onClose={() => !isSubmitting && onClose?.()}
     >
       {formError && (
@@ -150,20 +150,20 @@ function PaymentModalForm({ onClose, onSuccess, fixedReservation }) {
       <form onSubmit={handleSubmit} noValidate>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <FormField
-            label="Reservasi Terkait"
+            label="Pilih Reservasi"
             htmlFor="pay-reservation-id"
             required
             error={getFieldError(fieldErrors, 'reservation_id')}
             className="sm:col-span-2"
           >
             {fixedReservation ? (
-              <div className="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm">
+              <div className="flex items-center justify-between rounded-xl border border-[#C4A46A]/30 bg-[#F2EEE4]/70 px-3.5 py-2.5 text-sm">
                 <div>
-                  <span className="font-mono text-xs font-semibold uppercase text-slate-800">
+                  <span className="font-mono text-xs font-semibold uppercase text-[#1B5140]">
                     {selectedReservation?.reservation_code}
                   </span>
-                  <span className="ml-2 text-slate-600">
-                    &mdash; {selectedReservation?.guest_name}
+                  <span className="ml-2 text-[#52615B]">
+                    &middot; {selectedReservation?.guest_name}
                   </span>
                 </div>
                 {selectedReservation?.payment_status && (
@@ -181,12 +181,12 @@ function PaymentModalForm({ onClose, onSuccess, fixedReservation }) {
               >
                 <option value="">
                   {loadingReservations
-                    ? 'Memuat reservasi aktif...'
-                    : 'Pilih kode reservasi yang belum lunas...'}
+                    ? 'Memuat daftar reservasi...'
+                    : 'Pilih reservasi dengan sisa tagihan...'}
                 </option>
                 {eligibleReservations.map((r) => (
                   <option key={r.id} value={r.id}>
-                    {r.reservation_code} — {r.guest_name} (Sisa {formatRupiah(r.remaining_balance)})
+                    {r.reservation_code} · {r.guest_name} (Sisa {formatRupiah(r.remaining_balance)})
                   </option>
                 ))}
               </SelectInput>
@@ -194,22 +194,22 @@ function PaymentModalForm({ onClose, onSuccess, fixedReservation }) {
           </FormField>
 
           {selectedReservation && (
-            <div className="sm:col-span-2 grid grid-cols-3 gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs">
+            <div className="sm:col-span-2 grid grid-cols-3 gap-3 rounded-xl border border-[#C4A46A]/30 bg-[#F2EEE4]/65 p-3.5 text-xs">
               <div>
-                <p className="text-slate-500">Total Tagihan</p>
-                <p className="mt-1 text-sm font-semibold text-slate-800">
+                <p className="text-[#52615B]">Total Tagihan</p>
+                <p className="mt-1 text-sm font-semibold text-[#1C2622]">
                   <CurrencyText amount={selectedReservation.total_amount} />
                 </p>
               </div>
               <div>
-                <p className="text-slate-500">Sudah Dibayar</p>
-                <p className="mt-1 text-sm font-semibold text-emerald-700">
+                <p className="text-[#52615B]">Sudah Dibayar</p>
+                <p className="mt-1 text-sm font-semibold text-[#1B5140]">
                   <CurrencyText amount={selectedReservation.net_paid} />
                 </p>
               </div>
               <div>
-                <p className="text-slate-500">Sisa Tagihan</p>
-                <p className="mt-1 text-sm font-bold text-rose-600">
+                <p className="text-[#52615B]">Sisa Tagihan</p>
+                <p className="mt-1 text-sm font-bold text-rose-700">
                   <CurrencyText amount={remainingBalance} />
                 </p>
               </div>
@@ -298,14 +298,14 @@ function PaymentModalForm({ onClose, onSuccess, fixedReservation }) {
                   <button
                     type="button"
                     onClick={() => setAmount(String(Math.max(1, Math.round(remainingBalance * 0.5))))}
-                    className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:bg-slate-100"
+                    className="btn-4space-secondary rounded-lg px-3 py-1.5 text-xs"
                   >
                     50% ({formatRupiah(Math.max(1, Math.round(remainingBalance * 0.5)))})
                   </button>
                   <button
                     type="button"
                     onClick={() => setAmount(String(remainingBalance))}
-                    className="rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 transition hover:bg-emerald-100"
+                    className="btn-4space-soft rounded-lg px-3 py-1.5 text-xs"
                   >
                     Lunasi Sisa ({formatRupiah(remainingBalance)})
                   </button>
@@ -315,7 +315,7 @@ function PaymentModalForm({ onClose, onSuccess, fixedReservation }) {
           </FormField>
 
           <FormField
-            label="Catatan Transaksi"
+            label="Keterangan"
             htmlFor="pay-notes"
             error={getFieldError(fieldErrors, 'notes')}
             className="sm:col-span-2"
@@ -324,7 +324,7 @@ function PaymentModalForm({ onClose, onSuccess, fixedReservation }) {
               id="pay-notes"
               name="notes"
               rows={2}
-              placeholder="Contoh: Pembayaran DP 50% via transfer BCA"
+              placeholder="Contoh: Uang muka 50% melalui transfer BCA"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               error={getFieldError(fieldErrors, 'notes')}
@@ -332,19 +332,19 @@ function PaymentModalForm({ onClose, onSuccess, fixedReservation }) {
           </FormField>
         </div>
 
-        <div className="mt-6 flex justify-end gap-2.5 border-t border-slate-100 pt-4">
+        <div className="mt-6 flex justify-end gap-2.5 border-t border-[#C4A46A]/20 pt-4">
           <button
             type="button"
             disabled={isSubmitting}
             onClick={onClose}
-            className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+            className="btn-4space-secondary rounded-lg px-4 py-2 text-sm"
           >
             Batal
           </button>
           <button
             type="submit"
             disabled={isSubmitting || !reservationId}
-            className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
+            className="btn-4space-primary rounded-lg px-4 py-2 text-sm"
           >
             {isSubmitting ? 'Menyimpan...' : 'Simpan Pembayaran'}
           </button>

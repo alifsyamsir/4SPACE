@@ -5,21 +5,21 @@ import { useEffect, useRef, useState } from 'react';
 const VARIANT_STYLES = {
   light: {
     container:
-      'border-slate-200/90 bg-white/95 text-slate-800 shadow-[0_2px_10px_-3px_rgba(15,23,42,0.06)] hover:border-emerald-300/90 hover:shadow-[0_18px_36px_-14px_rgba(5,150,105,0.18)]',
-    spotlightColor: 'rgba(16, 185, 129, 0.13)',
-    borderSpotlight: 'rgba(16, 185, 129, 0.35)',
+      'border-[#C4A46A]/28 bg-[#FCFBF8] text-[#1C2622] shadow-[0_6px_22px_-16px_rgba(27,81,64,0.16)] hover:border-[#1B5140]/40 hover:shadow-[0_14px_30px_-16px_rgba(27,81,64,0.22)]',
+    spotlightColor: 'rgba(27, 81, 64, 0.08)',
+    borderSpotlight: 'rgba(196, 164, 106, 0.4)',
   },
   warm: {
     container:
-      'border-stone-200/90 bg-[#FDFCF9] text-slate-800 shadow-[0_2px_10px_-3px_rgba(15,23,42,0.06)] hover:border-amber-300/90 hover:shadow-[0_18px_36px_-14px_rgba(217,119,6,0.16)]',
-    spotlightColor: 'rgba(245, 158, 11, 0.13)',
-    borderSpotlight: 'rgba(217, 119, 6, 0.35)',
+      'border-[#C4A46A]/35 bg-[#F2EEE4] text-[#1C2622] shadow-[0_6px_22px_-16px_rgba(27,81,64,0.16)] hover:border-[#C4A46A]/65 hover:shadow-[0_14px_30px_-16px_rgba(196,164,106,0.25)]',
+    spotlightColor: 'rgba(196, 164, 106, 0.16)',
+    borderSpotlight: 'rgba(196, 164, 106, 0.5)',
   },
   dark: {
     container:
-      'border-slate-700/80 bg-slate-900/85 text-white shadow-[0_18px_40px_-16px_rgba(2,6,23,0.75)] hover:border-emerald-400/50',
-    spotlightColor: 'rgba(52, 211, 153, 0.16)',
-    borderSpotlight: 'rgba(52, 211, 153, 0.4)',
+      'border-[#1B5140] bg-[#1B5140] text-[#F2EEE4] shadow-[0_16px_36px_-18px_rgba(20,32,28,0.55)] hover:border-[#C4A46A]/60',
+    spotlightColor: 'rgba(223, 200, 150, 0.15)',
+    borderSpotlight: 'rgba(223, 200, 150, 0.45)',
   },
 };
 
@@ -66,8 +66,8 @@ export function HotelSpotlightCard({
         '--spot-y': '50%',
         '--spot-opacity': '0',
       }}
-      className={`group relative overflow-hidden rounded-2xl border transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-        interactive ? 'hover:-translate-y-1 active:translate-y-0 active:scale-[0.99]' : ''
+      className={`group relative overflow-hidden rounded-2xl border transition-[border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        interactive ? 'active:scale-[0.995]' : ''
       } ${onClick ? 'cursor-pointer' : ''} ${style.container} ${className}`}
     >
       {/* Lapisan Spotlight radial mengikuti pointer */}
@@ -100,18 +100,16 @@ export function HotelSpotlightCard({
 }
 
 const TACTILE_VARIANTS = {
-  primary:
-    'bg-emerald-600 text-white border border-emerald-500 shadow-[0_4px_0_0_#047857,0_10px_20px_-8px_rgba(5,150,105,0.45)] hover:bg-emerald-500 active:shadow-[0_1px_0_0_#047857]',
+  primary: 'btn-4space-primary',
   concierge:
-    'bg-slate-900 text-white border border-slate-700 shadow-[0_4px_0_0_#020617,0_10px_20px_-8px_rgba(15,23,42,0.4)] hover:bg-emerald-700 hover:border-emerald-600 hover:shadow-[0_4px_0_0_#065f46,0_10px_20px_-8px_rgba(5,150,105,0.35)] active:shadow-[0_1px_0_0_#020617]',
-  secondary:
-    'bg-white text-slate-700 border border-slate-300 shadow-[0_3px_0_0_#cbd5e1] hover:bg-slate-50 hover:border-slate-400 active:shadow-[0_1px_0_0_#cbd5e1]',
+    'bg-[#1B5140] text-[#F2EEE4] border border-[#1B5140] hover:bg-[#133B2E] shadow-[0_8px_20px_-12px_rgba(27,81,64,0.5)]',
+  secondary: 'btn-4space-secondary',
   darkGhost:
-    'bg-slate-800/80 text-slate-100 border border-slate-600/80 shadow-[0_3px_0_0_#0f172a] hover:bg-slate-700/90 active:shadow-[0_1px_0_0_#0f172a]',
+    'bg-[#14201C]/80 text-[#F2EEE4] border border-[#C4A46A]/45 hover:bg-[#14201C]',
 };
 
 /**
- * Tombol dengan sensasi tekan fisik (tactile depth) dan efek kilau halus.
+ * Tombol dengan interaksi responsif yang selaras dengan design system 4SPACE.
  */
 export function TactileActionButton({
   children,
@@ -123,7 +121,7 @@ export function TactileActionButton({
   return (
     <button
       type={type}
-      className={`tactile-press tactile-shine inline-flex items-center justify-center gap-2 rounded-xl font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 ${
+      className={`tactile-press inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg font-semibold focus:outline-none focus:ring-2 focus:ring-[#1B5140] focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-55 ${
         TACTILE_VARIANTS[variant] || TACTILE_VARIANTS.primary
       } ${className}`}
       {...props}

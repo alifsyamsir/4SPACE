@@ -130,7 +130,7 @@ export default function GuestDetailPage() {
       key: 'reservation_code',
       label: 'Kode Booking',
       render: (row) => (
-        <span className="font-mono text-xs font-semibold uppercase text-slate-800">
+        <span className="font-mono text-xs font-semibold uppercase text-[#1B5140]">
           {row.reservation_code}
         </span>
       ),
@@ -143,7 +143,7 @@ export default function GuestDetailPage() {
           {(row.room_numbers || []).map((num) => (
             <span
               key={num}
-              className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-xs font-medium text-slate-700"
+              className="rounded-md bg-[#E9E3D3]/80 px-2 py-0.5 font-mono text-xs font-medium text-[#1C2622]"
             >
               {num}
             </span>
@@ -155,7 +155,7 @@ export default function GuestDetailPage() {
       key: 'dates',
       label: 'Tanggal Menginap',
       render: (row) => (
-        <span className="whitespace-nowrap text-slate-600">
+        <span className="whitespace-nowrap text-[#52615B]">
           {formatDateRangeID(row.check_in_date, row.check_out_date)}
         </span>
       ),
@@ -164,14 +164,14 @@ export default function GuestDetailPage() {
       key: 'guest_count',
       label: 'Tamu',
       align: 'right',
-      render: (row) => <span className="tabular-nums text-slate-700">{row.guest_count} org</span>,
+      render: (row) => <span className="tabular-nums text-[#52615B]">{row.guest_count} org</span>,
     },
     {
       key: 'total_amount',
       label: 'Total Biaya',
       align: 'right',
       render: (row) => (
-        <CurrencyText amount={row.total_amount} className="font-semibold text-slate-800" />
+        <CurrencyText amount={row.total_amount} className="font-semibold text-[#1C2622]" />
       ),
     },
     {
@@ -183,8 +183,8 @@ export default function GuestDetailPage() {
           amount={row.remaining_balance}
           className={
             Number(row.remaining_balance) > 0
-              ? 'font-semibold text-rose-600'
-              : 'font-medium text-emerald-700'
+              ? 'font-semibold text-rose-700'
+              : 'font-medium text-[#1B5140]'
           }
         />
       ),
@@ -204,24 +204,24 @@ export default function GuestDetailPage() {
   if (isLoading) {
     return (
       <div className="space-y-4">
-        <div className="h-10 w-64 animate-pulse rounded-lg bg-slate-200" />
-        <div className="h-44 animate-pulse rounded-xl border border-slate-200 bg-white" />
-        <div className="h-64 animate-pulse rounded-xl border border-slate-200 bg-white" />
+        <div className="h-10 w-64 animate-pulse rounded-lg bg-[#E9E3D3]" />
+        <div className="h-44 animate-pulse rounded-xl border border-[#C4A46A]/25 bg-[#FCFBF8]" />
+        <div className="h-64 animate-pulse rounded-xl border border-[#C4A46A]/25 bg-[#FCFBF8]" />
       </div>
     );
   }
 
   if (errorMsg || !guest) {
     return (
-      <div className="rounded-xl border border-rose-200 bg-rose-50 p-6 text-center">
-        <p className="text-sm font-medium text-rose-700">
+      <div className="rounded-xl border border-rose-300/60 bg-rose-50/90 p-6 text-center">
+        <p className="text-sm font-medium text-rose-900">
           {errorMsg || 'Data tamu tidak ditemukan.'}
         </p>
         <Link
           href="/tamu"
-          className="mt-4 inline-flex rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+          className="btn-4space-secondary mt-4 rounded-lg px-4 py-2 text-sm"
         >
-          Kembali ke Data Tamu
+          Kembali ke Daftar Tamu
         </Link>
       </div>
     );
@@ -234,19 +234,19 @@ export default function GuestDetailPage() {
     <div>
       <PageHeader
         title={guest.full_name}
-        subtitle={`Profil tamu & riwayat reservasi · Terdaftar ${formatDateTimeID(guest.created_at)}`}
+        subtitle={`Profil tamu · Terdaftar sejak ${formatDateTimeID(guest.created_at)}`}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <Link
               href="/tamu"
-              className="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+              className="btn-4space-secondary rounded-lg px-4 py-2 text-sm"
             >
               &larr; Kembali
             </Link>
             <button
               type="button"
               onClick={openEditModal}
-              className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-emerald-700"
+              className="btn-4space-primary rounded-lg px-4 py-2 text-sm"
             >
               Ubah Profil
             </button>
@@ -259,10 +259,10 @@ export default function GuestDetailPage() {
                   : 'Tamu yang memiliki riwayat reservasi tidak dapat dihapus'
               }
               onClick={() => setDeleteDialogOpen(true)}
-              className={`rounded-lg px-3.5 py-2 text-sm font-medium transition ${
+              className={`rounded-lg px-4 py-2 text-sm font-medium transition ${
                 canDelete
-                  ? 'border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100'
-                  : 'cursor-not-allowed border border-slate-200 bg-slate-100 text-slate-400'
+                  ? 'btn-4space-danger-outline'
+                  : 'cursor-not-allowed border border-[#C4A46A]/20 bg-[#E9E3D3]/70 text-[#52615B]/60'
               }`}
             >
               Hapus Tamu
@@ -272,49 +272,50 @@ export default function GuestDetailPage() {
       />
 
       {/* Kartu Profil Tamu */}
-      <div className="mb-6 rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
-        <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-slate-500">
+      <div className="surface-4space mb-6 p-6">
+        <h2 className="mb-4 text-xs font-semibold uppercase tracking-[0.12em] text-[#1B5140]">
           Informasi Identitas &amp; Kontak
         </h2>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div>
-            <p className="text-xs text-slate-500">Nomor Identitas (KTP/SIM/Paspor)</p>
-            <p className="mt-1 font-mono text-sm font-semibold text-slate-800">
+            <p className="text-xs text-[#52615B]">Nomor Identitas (KTP/SIM/Paspor)</p>
+            <p className="mt-1 font-mono text-sm font-semibold text-[#1C2622]">
               {guest.identity_number}
             </p>
           </div>
           <div>
-            <p className="text-xs text-slate-500">Nomor Telepon</p>
-            <p className="mt-1 text-sm font-semibold tabular-nums text-slate-800">
+            <p className="text-xs text-[#52615B]">Nomor Telepon</p>
+            <p className="mt-1 text-sm font-semibold tabular-nums text-[#1C2622]">
               {guest.phone}
             </p>
           </div>
           <div>
-            <p className="text-xs text-slate-500">Email</p>
-            <p className="mt-1 text-sm text-slate-800">{guest.email || '-'}</p>
+            <p className="text-xs text-[#52615B]">Email</p>
+            <p className="mt-1 text-sm text-[#1C2622]">{guest.email || '-'}</p>
           </div>
           <div>
-            <p className="text-xs text-slate-500">Total Menginap / Reservasi</p>
-            <p className="mt-1 text-sm font-semibold tabular-nums text-indigo-700">
+            <p className="text-xs text-[#52615B]">Total Menginap / Reservasi</p>
+            <p className="mt-1 text-sm font-semibold tabular-nums text-[#1B5140]">
               {reservations.length} reservasi
             </p>
           </div>
-          <div className="sm:col-span-2 lg:col-span-4 border-t border-slate-100 pt-3">
-            <p className="text-xs text-slate-500">Alamat Domisili</p>
-            <p className="mt-1 text-sm text-slate-700">{guest.address || '-'}</p>
+          <div className="border-t border-[#C4A46A]/20 pt-3 sm:col-span-2 lg:col-span-4">
+            <p className="text-xs text-[#52615B]">Alamat Domisili</p>
+            <p className="mt-1 text-sm text-[#1C2622]">{guest.address || '-'}</p>
           </div>
         </div>
       </div>
 
       {/* Tabel Riwayat Reservasi Tamu */}
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold text-slate-800">
+        <h2 className="text-lg font-semibold text-[#1B5140]">
           Riwayat Reservasi ({reservations.length})
         </h2>
         <DataTable
+          tableLabel="Riwayat reservasi tamu"
           columns={historyColumns}
           data={reservations}
-          emptyMessage="Tamu ini belum memiliki riwayat reservasi."
+          emptyMessage="Tamu ini belum memiliki catatan kunjungan."
         />
       </section>
 
@@ -327,7 +328,7 @@ export default function GuestDetailPage() {
         {formError && (
           <div
             role="alert"
-            className="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700"
+            className="mb-4 rounded-lg border border-rose-300/60 bg-rose-50/90 px-3.5 py-2.5 text-sm text-rose-900"
           >
             {formError}
           </div>
@@ -418,19 +419,19 @@ export default function GuestDetailPage() {
             </FormField>
           </div>
 
-          <div className="mt-6 flex justify-end gap-2.5 border-t border-slate-100 pt-4">
+          <div className="mt-6 flex justify-end gap-2.5 border-t border-[#C4A46A]/20 pt-4">
             <button
               type="button"
               disabled={isSubmitting}
               onClick={() => setModalOpen(false)}
-              className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+              className="btn-4space-secondary px-4 py-2 text-sm disabled:opacity-50"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-60"
+              className="btn-4space-primary px-4 py-2 text-sm disabled:opacity-60"
             >
               {isSubmitting ? 'Menyimpan...' : 'Simpan Perubahan'}
             </button>
@@ -441,7 +442,7 @@ export default function GuestDetailPage() {
       <ConfirmDialog
         open={deleteDialogOpen}
         title={`Hapus Data Tamu "${guest.full_name}"?`}
-        description="Profil tamu akan dihapus permanen dari sistem."
+        description="Profil tamu akan dihapus permanen."
         variant="danger"
         confirmLabel="Ya, Hapus Tamu"
         isLoading={isDeleting}

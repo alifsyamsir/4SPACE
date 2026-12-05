@@ -252,21 +252,21 @@ export default function EditReservationPage() {
   if (isLoading) {
     return (
       <div className="space-y-4">
-        <div className="h-10 w-64 animate-pulse rounded-lg bg-slate-200" />
-        <div className="h-80 animate-pulse rounded-xl border border-slate-200 bg-white" />
+        <div className="h-10 w-64 animate-pulse rounded-lg bg-[#E9E3D3]" />
+        <div className="h-80 animate-pulse rounded-xl border border-[#C4A46A]/25 bg-[#FCFBF8]" />
       </div>
     );
   }
 
   if (loadError || !reservation) {
     return (
-      <div className="rounded-xl border border-rose-200 bg-rose-50 p-6 text-center">
-        <p className="text-sm font-medium text-rose-700">
+      <div className="rounded-xl border border-rose-300/60 bg-rose-50/90 p-6 text-center">
+        <p className="text-sm font-medium text-rose-900">
           {loadError || 'Reservasi tidak ditemukan.'}
         </p>
         <Link
           href="/reservasi"
-          className="mt-4 inline-flex rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700"
+          className="btn-4space-secondary mt-4 inline-flex px-4 py-2 text-sm"
         >
           Kembali ke Daftar Reservasi
         </Link>
@@ -276,15 +276,14 @@ export default function EditReservationPage() {
 
   if (reservation.status !== 'dipesan') {
     return (
-      <div className="rounded-xl border border-amber-200 bg-amber-50 p-6 text-center">
-        <p className="text-sm font-medium text-amber-800">
-          Reservasi <span className="font-mono">{reservation.reservation_code}</span> berstatus{' '}
-          <strong>{reservation.status}</strong> sehingga tidak dapat diubah lagi (hanya reservasi{' '}
-          <strong>dipesan</strong> yang dapat diubah).
+      <div className="rounded-xl border border-[#C4A46A]/45 bg-[#DFC896]/30 p-6 text-center">
+        <p className="text-sm font-medium text-[#6D5526]">
+          Reservasi <span className="font-mono">{reservation.reservation_code}</span> sudah berstatus{' '}
+          <strong>{reservation.status}</strong> sehingga jadwal dan kamar tidak dapat diubah lagi.
         </p>
         <Link
           href={`/reservasi/${reservation.id}`}
-          className="mt-4 inline-flex rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700"
+          className="btn-4space-primary mt-4 inline-flex px-4 py-2 text-sm"
         >
           Kembali ke Detail Reservasi
         </Link>
@@ -295,12 +294,12 @@ export default function EditReservationPage() {
   return (
     <div>
       <PageHeader
-        title={`Edit Reservasi ${reservation.reservation_code}`}
-        subtitle={`Tamu: ${reservation.guest?.full_name} · Tarif kamar lama tetap memakai snapshot harga awal.`}
+        title={`Ubah Reservasi ${reservation.reservation_code}`}
+        subtitle={`Tamu: ${reservation.guest?.full_name} · Tarif kamar yang sudah dipesan tetap mengikuti harga awal.`}
         actions={
           <Link
             href={`/reservasi/${reservation.id}`}
-            className="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+            className="btn-4space-secondary rounded-lg px-4 py-2 text-sm"
           >
             &larr; Kembali ke Detail
           </Link>
@@ -310,7 +309,7 @@ export default function EditReservationPage() {
       {formError && (
         <div
           role="alert"
-          className="mb-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
+          className="mb-5 rounded-xl border border-rose-300/60 bg-rose-50/90 px-4 py-3 text-sm text-rose-900"
         >
           {formError}
         </div>
@@ -319,15 +318,15 @@ export default function EditReservationPage() {
       <form onSubmit={handleFormSubmit} noValidate className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Kolom Kiri */}
         <div className="space-y-5 lg:col-span-5">
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
-            <h2 className="border-b border-slate-100 pb-3 text-base font-semibold text-slate-800">
+          <div className="surface-4space space-y-4 p-5">
+            <h2 className="border-b border-[#C4A46A]/20 pb-3 text-base font-semibold text-[#1B5140]">
               1. Jadwal &amp; Jumlah Tamu
             </h2>
 
-            <div className="rounded-lg border border-slate-100 bg-slate-50 px-3.5 py-2.5 text-sm">
-              <p className="text-xs text-slate-500">Tamu Terdaftar</p>
-              <p className="font-semibold text-slate-800">{reservation.guest?.full_name}</p>
-              <p className="font-mono text-xs text-slate-500">
+            <div className="rounded-lg border border-[#C4A46A]/25 bg-[#F2EEE4]/55 px-3.5 py-2.5 text-sm">
+              <p className="text-xs text-[#52615B]">Tamu Terdaftar</p>
+              <p className="font-semibold text-[#1C2622]">{reservation.guest?.full_name}</p>
+              <p className="font-mono text-xs text-[#52615B]">
                 {reservation.guest?.identity_number}
               </p>
             </div>
@@ -394,7 +393,7 @@ export default function EditReservationPage() {
             </FormField>
 
             {isCapacityInsufficient && (
-              <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+              <div className="rounded-lg border border-[#C4A46A]/45 bg-[#DFC896]/30 px-3 py-2 text-xs text-[#6D5526]">
                 Jumlah tamu ({parsedGuestCount}) melebihi kapasitas kamar terpilih ({totalCapacity}).
               </div>
             )}
@@ -418,13 +417,13 @@ export default function EditReservationPage() {
 
         {/* Kolom Kanan */}
         <div className="space-y-5 lg:col-span-7">
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-            <div className="mb-4 flex flex-col gap-3 border-b border-slate-100 pb-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="surface-4space p-5">
+            <div className="mb-4 flex flex-col gap-3 border-b border-[#C4A46A]/20 pb-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <h2 className="text-base font-semibold text-slate-800">
+                <h2 className="text-base font-semibold text-[#1B5140]">
                   2. Kamar Tersedia ({availableRooms.length})
                 </h2>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-[#52615B]">
                   Kamar yang sedang dipilih pada reservasi ini otomatis diikutsertakan dalam pengecekan
                 </p>
               </div>
@@ -444,13 +443,13 @@ export default function EditReservationPage() {
             </div>
 
             {getFieldError(fieldErrors, 'room_ids') && (
-              <p className="mb-3 text-xs font-medium text-rose-600" role="alert">
+              <p className="mb-3 text-xs font-medium text-rose-700" role="alert">
                 {getFieldError(fieldErrors, 'room_ids')}
               </p>
             )}
 
             {availError && (
-              <div className="mb-3 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+              <div className="mb-3 rounded-lg border border-rose-300/60 bg-rose-50/90 px-3 py-2 text-xs text-rose-900">
                 {availError}
               </div>
             )}
@@ -458,7 +457,7 @@ export default function EditReservationPage() {
             {loadingAvail ? (
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {Array.from({ length: 4 }).map((_, i) => (
-                  <div key={i} className="h-24 animate-pulse rounded-xl border border-slate-200 bg-slate-50" />
+                  <div key={i} className="h-24 animate-pulse rounded-xl border border-[#C4A46A]/25 bg-[#F2EEE4]/55" />
                 ))}
               </div>
             ) : (
@@ -472,8 +471,8 @@ export default function EditReservationPage() {
                       key={room.id}
                       className={`flex cursor-pointer flex-col justify-between rounded-xl border p-3.5 transition ${
                         checked
-                          ? 'border-emerald-600 bg-emerald-50/40 ring-2 ring-emerald-600/20'
-                          : 'border-slate-200 bg-white hover:border-slate-300'
+                          ? 'border-[#1B5140] bg-[#F2EEE4]/75 ring-2 ring-[#1B5140]/18'
+                          : 'border-[#C4A46A]/30 bg-[#FCFBF8] hover:border-[#C4A46A]/60 hover:bg-[#F2EEE4]/35'
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2">
@@ -482,28 +481,28 @@ export default function EditReservationPage() {
                             type="checkbox"
                             checked={checked}
                             onChange={() => toggleRoom(room.id)}
-                            className="mt-1 h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-600"
+                            className="mt-1 h-4 w-4 rounded border-[#C4A46A]/50 text-[#1B5140] accent-[#1B5140] focus:ring-[#1B5140]"
                           />
                           <div>
-                            <p className="font-mono text-sm font-bold text-slate-800">
+                            <p className="font-mono text-sm font-bold text-[#1C2622]">
                               Kamar {room.room_number}
                             </p>
-                            <p className="text-xs text-slate-500">
+                            <p className="text-xs text-[#52615B]">
                               {room.room_type_name} &middot; Maks {room.capacity} tamu
-                              {isSnapshot && ' · Snapshot'}
+                              {isSnapshot && ' · Tarif awal'}
                             </p>
                           </div>
                         </div>
                         <StatusBadge type="room" value={room.status} />
                       </div>
 
-                      <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-2 text-xs">
-                        <span className="text-slate-500">
+                      <div className="mt-3 flex items-center justify-between border-t border-[#C4A46A]/20 pt-2 text-xs">
+                        <span className="text-[#52615B]">
                           <CurrencyText amount={effectivePrice} /> / malam
                         </span>
                         <CurrencyText
                           amount={effectivePrice * nights}
-                          className="font-semibold text-emerald-700"
+                          className="font-semibold text-[#1B5140]"
                         />
                       </div>
                     </label>
@@ -514,60 +513,60 @@ export default function EditReservationPage() {
           </div>
 
           {/* Ringkasan Biaya Baru vs Pembayaran Masuk */}
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-3">
-            <h2 className="text-base font-semibold text-slate-800">
+          <div className="surface-4space space-y-3 p-5">
+            <h2 className="text-base font-semibold text-[#1B5140]">
               3. Perbandingan Biaya &amp; Penyesuaian Refund
             </h2>
 
             <div className="space-y-2 text-sm">
-              <div className="flex items-center justify-between text-slate-600">
+              <div className="flex items-center justify-between text-[#52615B]">
                 <span>Total Biaya Sebelumnya</span>
                 <CurrencyText amount={reservation.billing?.total_amount} />
               </div>
-              <div className="flex items-center justify-between text-slate-600">
+              <div className="flex items-center justify-between text-[#52615B]">
                 <span>Dana Bersih Sudah Masuk</span>
-                <CurrencyText amount={netPaid} className="font-semibold text-emerald-700" />
+                <CurrencyText amount={netPaid} className="font-semibold text-[#1B5140]" />
               </div>
-              <div className="flex items-center justify-between border-t border-slate-100 pt-2">
-                <span className="font-semibold text-slate-800">
+              <div className="flex items-center justify-between border-t border-[#C4A46A]/25 pt-2">
+                <span className="font-semibold text-[#1C2622]">
                   Total Biaya Baru ({nights} malam)
                 </span>
                 <CurrencyText
                   amount={newTotalAmount}
-                  className="text-lg font-bold text-slate-800"
+                  className="text-lg font-bold text-[#1B5140]"
                 />
               </div>
             </div>
 
             {needsRefund && (
-              <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-xs text-amber-900">
-                <div className="flex items-center justify-between font-semibold text-sm">
-                  <span>Kelebihan Bayar (Wajib Refund Otomatis)</span>
-                  <CurrencyText amount={refundAmount} className="text-rose-700 font-bold" />
+              <div className="rounded-xl border border-[#C4A46A]/45 bg-[#DFC896]/30 p-4 text-xs text-[#6D5526]">
+                <div className="flex items-center justify-between text-sm font-semibold">
+                  <span>Kelebihan Pembayaran (Pengembalian Selisih)</span>
+                  <CurrencyText amount={refundAmount} className="font-bold text-rose-700" />
                 </div>
                 <p className="mt-1">
-                  Total biaya baru lebih kecil dari pembayaran yang sudah masuk. Saat menyimpan,
-                  Anda wajib memilih metode pengembalian dana (<code>refund_method</code>).
+                  Total biaya baru lebih kecil dari jumlah yang telah dibayarkan tamu. Pilih metode
+                  pengembalian selisih dana saat menyimpan perubahan.
                 </p>
               </div>
             )}
 
-            <div className="flex justify-end gap-3 border-t border-slate-100 pt-4">
+            <div className="flex justify-end gap-3 border-t border-[#C4A46A]/20 pt-4">
               <Link
                 href={`/reservasi/${reservation.id}`}
-                className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                className="btn-4space-secondary rounded-lg px-4 py-2 text-sm"
               >
                 Batal
               </Link>
               <button
                 type="submit"
                 disabled={isSubmitting || selectedRooms.length === 0 || isCapacityInsufficient}
-                className="rounded-lg bg-emerald-600 px-5 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
+                className="btn-4space-primary rounded-lg px-4 py-2 text-sm"
               >
                 {isSubmitting
                   ? 'Menyimpan...'
                   : needsRefund
-                    ? 'Lanjut Konfirmasi Refund & Simpan'
+                    ? 'Pilih Metode Refund & Simpan'
                     : 'Simpan Perubahan'}
               </button>
             </div>
@@ -578,21 +577,21 @@ export default function EditReservationPage() {
       {/* Modal Konfirmasi Penyesuaian Biaya & Pilihan Refund Method */}
       <Modal
         open={refundModalOpen}
-        title="Konfirmasi Pengembalian Dana Selisih"
-        subtitle="Perubahan reservasi menurunkan total tagihan di bawah dana yang telah dibayarkan."
+        title="Pengembalian Selisih Dana"
+        subtitle="Perubahan reservasi menurunkan total tagihan di bawah jumlah yang telah dibayarkan tamu."
         onClose={() => !isSubmitting && setRefundModalOpen(false)}
       >
         <form onSubmit={handleConfirmRefundModal} noValidate className="space-y-4">
-          <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 space-y-2 text-sm">
-            <div className="flex items-center justify-between text-slate-700">
+          <div className="space-y-2 rounded-xl border border-rose-200/80 bg-rose-50/80 p-4 text-sm">
+            <div className="flex items-center justify-between text-[#1C2622]">
               <span>Dana Bersih Masuk</span>
               <CurrencyText amount={netPaid} className="font-medium" />
             </div>
-            <div className="flex items-center justify-between text-slate-700">
+            <div className="flex items-center justify-between text-[#1C2622]">
               <span>Total Biaya Baru</span>
               <CurrencyText amount={newTotalAmount} className="font-medium" />
             </div>
-            <div className="flex items-center justify-between border-t border-rose-200 pt-2 font-bold text-rose-700">
+            <div className="flex items-center justify-between border-t border-rose-200 pt-2 font-bold text-rose-800">
               <span>Nominal Refund Otomatis</span>
               <CurrencyText amount={refundAmount} />
             </div>
@@ -625,19 +624,19 @@ export default function EditReservationPage() {
             </SelectInput>
           </FormField>
 
-          <div className="flex justify-end gap-2.5 border-t border-slate-100 pt-4">
+          <div className="flex justify-end gap-2.5 border-t border-[#C4A46A]/20 pt-4">
             <button
               type="button"
               disabled={isSubmitting}
               onClick={() => setRefundModalOpen(false)}
-              className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              className="btn-4space-secondary px-4 py-2 text-sm"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+              className="btn-4space-primary px-4 py-2 text-sm disabled:opacity-60"
             >
               {isSubmitting ? 'Memproses...' : 'Konfirmasi Refund & Simpan Perubahan'}
             </button>

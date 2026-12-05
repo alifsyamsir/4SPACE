@@ -92,7 +92,7 @@ export default function PembayaranPage() {
       key: 'payment_date',
       label: 'Tanggal',
       render: (row) => (
-        <span className="whitespace-nowrap text-slate-700">
+        <span className="whitespace-nowrap text-[#1C2622]">
           {formatDateID(row.payment_date)}
         </span>
       ),
@@ -108,7 +108,7 @@ export default function PembayaranPage() {
       render: (row) => (
         <Link
           href={`/reservasi/${row.reservation_id}`}
-          className="font-mono text-xs font-semibold uppercase text-indigo-700 hover:underline"
+          className="font-mono text-xs font-semibold uppercase text-[#1B5140] underline-offset-4 hover:underline"
         >
           {row.reservation_code}
         </Link>
@@ -117,13 +117,13 @@ export default function PembayaranPage() {
     {
       key: 'guest_name',
       label: 'Nama Tamu',
-      render: (row) => <span className="font-medium text-slate-800">{row.guest_name}</span>,
+      render: (row) => <span className="font-medium text-[#1C2622]">{row.guest_name}</span>,
     },
     {
       key: 'payment_method',
       label: 'Metode',
       render: (row) => (
-        <span className="text-slate-700">{formatPaymentMethod(row.payment_method)}</span>
+        <span className="text-[#52615B]">{formatPaymentMethod(row.payment_method)}</span>
       ),
     },
     {
@@ -135,7 +135,7 @@ export default function PembayaranPage() {
         return (
           <CurrencyText
             amount={isRefund ? -Number(row.amount) : row.amount}
-            className={`font-semibold ${isRefund ? 'text-rose-600' : 'text-emerald-700'}`}
+            className={`font-semibold ${isRefund ? 'text-rose-700' : 'text-[#1B5140]'}`}
           />
         );
       },
@@ -147,12 +147,12 @@ export default function PembayaranPage() {
     },
     {
       key: 'recorded_by_name',
-      label: 'Penginput / Validasi',
+      label: 'Petugas Pencatat',
       render: (row) => (
         <div>
-          <p className="text-slate-700">{row.recorded_by_name}</p>
+          <p className="text-[#1C2622]">{row.recorded_by_name}</p>
           {row.validated_by_name && (
-            <p className="text-[11px] text-slate-400">Oleh: {row.validated_by_name}</p>
+            <p className="text-[11px] text-[#52615B]">Diverifikasi: {row.validated_by_name}</p>
           )}
         </div>
       ),
@@ -161,7 +161,7 @@ export default function PembayaranPage() {
       key: 'notes',
       label: 'Catatan',
       render: (row) => (
-        <span className="line-clamp-1 max-w-xs text-xs text-slate-500">
+        <span className="line-clamp-1 max-w-xs text-xs text-[#52615B]">
           {row.validation_note || row.notes || '-'}
         </span>
       ),
@@ -175,7 +175,7 @@ export default function PembayaranPage() {
           return (
             <Link
               href={`/reservasi/${row.reservation_id}`}
-              className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50"
+              className="btn-4space-secondary rounded-lg px-3 py-1.5 text-xs"
             >
               Reservasi
             </Link>
@@ -188,15 +188,15 @@ export default function PembayaranPage() {
               type="button"
               disabled={busy}
               onClick={() => handleValidatePayment(row.id, 'approve')}
-              className="rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+              className="btn-4space-primary rounded-lg px-3 py-1.5 text-xs"
             >
-              Validasi
+              Verifikasi
             </button>
             <button
               type="button"
               disabled={busy}
               onClick={() => handleValidatePayment(row.id, 'reject')}
-              className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-50"
+              className="btn-4space-danger-outline rounded-lg px-3 py-1.5 text-xs font-semibold"
             >
               Tolak
             </button>
@@ -209,21 +209,21 @@ export default function PembayaranPage() {
   return (
     <div>
       <PageHeader
-        title="Riwayat & Input Pembayaran"
-        subtitle="Pantau seluruh transaksi pembayaran masuk (DP/pelunasan) maupun pengembalian dana (refund)."
+        title="Pembayaran"
+        subtitle="Kelola penerimaan pembayaran tamu, verifikasi transfer, dan catatan pengembalian dana."
         actions={
           <button
             type="button"
             onClick={() => setPaymentModalOpen(true)}
-            className="inline-flex items-center rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-emerald-700"
+            className="btn-4space-primary rounded-lg px-4 py-2 text-sm"
           >
-            + Catat Pembayaran
+            Catat Pembayaran
           </button>
         }
       />
 
       {/* Filter Bar */}
-      <div className="mb-5 space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+      <div className="surface-4space mb-5 space-y-3 rounded-xl p-4">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <TextInput
             name="search"
@@ -233,7 +233,7 @@ export default function PembayaranPage() {
               setSearch(e.target.value);
               setPage(1);
             }}
-            placeholder="Cari kode booking atau nama tamu..."
+            placeholder="Cari kode reservasi atau nama tamu..."
             className="lg:col-span-2"
           />
 
@@ -245,9 +245,9 @@ export default function PembayaranPage() {
               setPage(1);
             }}
           >
-            <option value="">Semua Tipe Transaksi</option>
+            <option value="">Semua Jenis Transaksi</option>
             <option value="pembayaran">Pembayaran Masuk</option>
-            <option value="refund">Refund</option>
+            <option value="refund">Pengembalian Dana (Refund)</option>
           </SelectInput>
 
           <SelectInput
@@ -269,16 +269,16 @@ export default function PembayaranPage() {
           <button
             type="button"
             onClick={handleResetFilters}
-            className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-100"
+            className="btn-4space-secondary rounded-lg px-3.5 py-2 text-xs"
           >
-            Reset Filter
+            Atur Ulang
           </button>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 border-t border-slate-100 pt-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 border-t border-[#C4A46A]/20 pt-3 sm:grid-cols-2 lg:grid-cols-4">
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-500">
-              Status Validasi
+            <label className="mb-1 block text-xs font-medium text-[#52615B]">
+              Status Verifikasi
             </label>
             <SelectInput
               name="validation_status"
@@ -288,15 +288,15 @@ export default function PembayaranPage() {
                 setPage(1);
               }}
             >
-              <option value="">Semua Status Validasi</option>
-              <option value="menunggu">Menunggu Validasi</option>
-              <option value="tervalidasi">Tervalidasi</option>
+              <option value="">Semua Status</option>
+              <option value="menunggu">Menunggu Verifikasi</option>
+              <option value="tervalidasi">Terverifikasi</option>
               <option value="ditolak">Ditolak</option>
             </SelectInput>
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-500">
-              Transaksi Dari Tanggal
+            <label className="mb-1 block text-xs font-medium text-[#52615B]">
+              Dari Tanggal
             </label>
             <TextInput
               name="date_from"
@@ -309,8 +309,8 @@ export default function PembayaranPage() {
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-500">
-              Transaksi Sampai Tanggal
+            <label className="mb-1 block text-xs font-medium text-[#52615B]">
+              Sampai Tanggal
             </label>
             <TextInput
               name="date_to"
@@ -329,7 +329,8 @@ export default function PembayaranPage() {
         columns={columns}
         data={payments}
         isLoading={isLoading}
-        emptyMessage="Belum ada catatan transaksi pembayaran yang sesuai filter."
+        tableLabel="Daftar transaksi pembayaran dan refund"
+        emptyMessage="Belum ada catatan pembayaran yang sesuai dengan pencarian."
         pagination={pagination}
         onPageChange={(nextPage) => setPage(nextPage)}
       />

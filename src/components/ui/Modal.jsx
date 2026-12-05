@@ -27,7 +27,7 @@ export default function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-900/50 p-4 backdrop-blur-[1px]"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto overscroll-contain bg-[#14201C]/50 p-4 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
     >
@@ -37,24 +37,24 @@ export default function Modal({
         aria-hidden="true"
       />
       <div
-        className={`relative z-10 w-full ${maxWidthClass} rounded-2xl border border-slate-200 bg-white shadow-xl`}
+        className={`relative z-10 w-full ${maxWidthClass} rounded-2xl border border-[#C4A46A]/35 bg-[#F8F5EE] shadow-[0_24px_56px_-22px_rgba(20,32,28,0.45)]`}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-6 py-4">
+        <div className="flex items-start justify-between gap-4 border-b border-[#C4A46A]/25 px-6 py-4">
           <div>
-            <h2 className="text-lg font-semibold text-slate-800">{title}</h2>
-            {subtitle && <p className="mt-0.5 text-sm text-slate-500">{subtitle}</p>}
+            <h2 className="text-lg font-semibold text-[#1B5140]">{title}</h2>
+            {subtitle && <p className="mt-0.5 text-sm text-[#52615B]">{subtitle}</p>}
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Tutup modal"
-            className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
+            aria-label="Tutup dialog"
+            className="cursor-pointer rounded-lg p-1.5 text-[#52615B] transition hover:bg-[#1B5140]/8 hover:text-[#1B5140]"
           >
             <IconX className="h-5 w-5" />
           </button>
         </div>
 
-        <div className="max-h-[80vh] overflow-y-auto px-6 py-5">{children}</div>
+        <div className="max-h-[80vh] overflow-y-auto overscroll-contain px-6 py-5">{children}</div>
       </div>
     </div>
   );

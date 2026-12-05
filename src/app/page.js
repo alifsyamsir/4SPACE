@@ -4,9 +4,9 @@ import { getPublicHotelOverview } from '@/lib/services/publicHotel';
 export const dynamic = 'force-dynamic';
 
 export const metadata = {
-  title: '4SPACE — Informasi Hotel, Kamar Tersedia & Tamu Aktif',
+  title: '4SPACE Hotel & Homestay | Kenyamanan dalam Setiap Ruang',
   description:
-    'Portal informasi publik (Guest) 4SPACE Hotel & Homestay untuk melihat profil hotel, daftar tipe kamar, kamar tersedia, dan tamu aktif secara realtime.',
+    'Jelajahi pilihan kamar, periksa ketersediaan tanggal menginap, dan rencanakan waktu istirahat Anda bersama 4SPACE Hotel & Homestay.',
 };
 
 export default async function HomePage() {
@@ -16,7 +16,7 @@ export default async function HomePage() {
   try {
     initialData = await getPublicHotelOverview();
   } catch (err) {
-    initialError = err?.message || 'Tidak dapat memuat data hotel saat ini.';
+    initialError = err?.message || 'Informasi hotel belum dapat dimuat saat ini. Silakan coba beberapa saat lagi.';
   }
 
   return <GuestLandingClient initialData={initialData} initialError={initialError} />;

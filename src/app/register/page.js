@@ -1,11 +1,13 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/components/providers/AuthProvider';
 import { useToast } from '@/components/ui/ToastProvider';
 import { extractFormErrors } from '@/lib/api/client';
+import BrandLogo from '@/components/ui/BrandLogo';
 import {
   FormField,
   TextareaInput,
@@ -13,7 +15,7 @@ import {
   getFieldError,
   inputClassName,
 } from '@/components/ui/FormField';
-import { IconBuilding, IconEye, IconEyeOff } from '@/components/icons';
+import { IconEye, IconEyeOff } from '@/components/icons';
 
 export default function RegisterTamuPage() {
   const { user, isLoading: isAuthLoading, register } = useAuth();
@@ -55,12 +57,12 @@ export default function RegisterTamuPage() {
     const errs = {};
     if (!form.full_name.trim()) errs.full_name = 'Nama lengkap wajib diisi.';
     if (!form.username.trim()) errs.username = 'Username wajib diisi.';
-    if (!form.identity_number.trim()) errs.identity_number = 'Nomor identitas (KTP/Paspor) wajib diisi.';
-    if (!form.phone.trim()) errs.phone = 'Nomor telepon / WhatsApp wajib diisi.';
-    if (!form.password) errs.password = 'Password wajib diisi.';
-    else if (form.password.length < 8) errs.password = 'Password minimal 8 karakter.';
+    if (!form.identity_number.trim()) errs.identity_number = 'Nomor KTP atau paspor wajib diisi.';
+    if (!form.phone.trim()) errs.phone = 'Nomor telepon atau WhatsApp wajib diisi.';
+    if (!form.password) errs.password = 'Kata sandi wajib diisi.';
+    else if (form.password.length < 8) errs.password = 'Kata sandi minimal 8 karakter.';
     if (form.password !== form.confirm_password) {
-      errs.confirm_password = 'Konfirmasi password tidak cocok.';
+      errs.confirm_password = 'Konfirmasi kata sandi tidak cocok.';
     }
 
     if (Object.keys(errs).length > 0) {
@@ -96,25 +98,41 @@ export default function RegisterTamuPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-[#F7F6F2] px-4 py-10">
-      <div className="w-full max-w-xl">
+    <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-[#F2EEE4] px-4 py-10 text-[#1C2622]">
+      <Image
+        src="/lp_tentang.png"
+        alt=""
+        fill
+        priority
+        sizes="100vw"
+        className="object-cover object-right lg:object-center"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#F2EEE4]/82 via-[#F2EEE4]/90 to-[#F2EEE4]/95 backdrop-blur-[2px]"
+      />
+
+      <div className="relative z-10 w-full max-w-xl animate-hotel-fade-up">
         <div className="mb-6 flex flex-col items-center text-center">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-slate-900 text-emerald-400 shadow-sm">
-            <IconBuilding className="h-6 w-6" />
-          </div>
-          <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900">
-            Daftar Akun Tamu 4SPACE
+          <BrandLogo size="md" />
+          <h1 className="mt-4 text-2xl font-bold tracking-tight text-[#1B5140]">
+            Buat Akun Tamu
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Buat akun untuk membooking kamar, melakukan pembayaran, dan konfirmasi check-in/out.
+          <p className="mt-1 text-sm text-[#52615B]">
+            Lengkapi data diri Anda untuk memesan kamar dan memantau rencana menginap di 4SPACE.
           </p>
         </div>
 
-        <div className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm sm:p-8">
+        <div className="relative overflow-hidden rounded-2xl border border-[#C4A46A]/35 bg-[#F8F5EE]/96 p-6 shadow-[0_24px_56px_-24px_rgba(27,81,64,0.28)] backdrop-blur-sm sm:p-8">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-[#C4A46A]/70 to-transparent"
+          />
+
           {formError && (
             <div
               role="alert"
-              className="mb-5 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700"
+              className="mb-5 rounded-xl border border-rose-200 bg-rose-50/95 px-3.5 py-2.5 text-sm text-rose-800"
             >
               {formError}
             </div>
@@ -130,7 +148,7 @@ export default function RegisterTamuPage() {
               >
                 <TextInput
                   id="full_name"
-                  placeholder="Contoh: Budi Santoso"
+                  placeholder="Sesuai kartu identitas"
                   value={form.full_name}
                   onChange={(e) => setField('full_name', e.target.value)}
                   error={Boolean(getFieldError(fieldErrors, 'full_name'))}
@@ -155,14 +173,14 @@ export default function RegisterTamuPage() {
 
             <div className="grid gap-4 sm:grid-cols-2">
               <FormField
-                label="Nomor Identitas (KTP / Paspor)"
+                label="Nomor KTP / Paspor"
                 htmlFor="identity_number"
                 required
                 error={getFieldError(fieldErrors, 'identity_number')}
               >
                 <TextInput
                   id="identity_number"
-                  placeholder="Masukkan nomor identitas"
+                  placeholder="Masukkan nomor KTP atau paspor"
                   value={form.identity_number}
                   onChange={(e) => setField('identity_number', e.target.value)}
                   error={Boolean(getFieldError(fieldErrors, 'identity_number'))}
@@ -170,7 +188,7 @@ export default function RegisterTamuPage() {
               </FormField>
 
               <FormField
-                label="Nomor HP / WhatsApp"
+                label="Nomor Telepon / WhatsApp"
                 htmlFor="phone"
                 required
                 error={getFieldError(fieldErrors, 'phone')}
@@ -208,7 +226,7 @@ export default function RegisterTamuPage() {
               <TextareaInput
                 id="address"
                 rows={2}
-                placeholder="Alamat tempat tinggal"
+                placeholder="Alamat tempat tinggal saat ini"
                 value={form.address}
                 onChange={(e) => setField('address', e.target.value)}
                 error={Boolean(getFieldError(fieldErrors, 'address'))}
@@ -217,7 +235,7 @@ export default function RegisterTamuPage() {
 
             <div className="grid gap-4 sm:grid-cols-2">
               <FormField
-                label="Password"
+                label="Kata Sandi"
                 htmlFor="password"
                 required
                 hint="Minimal 8 karakter"
@@ -234,8 +252,10 @@ export default function RegisterTamuPage() {
                   />
                   <button
                     type="button"
+                    aria-pressed={showPassword}
                     onClick={() => setShowPassword((prev) => !prev)}
-                    className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 hover:text-slate-600"
+                    aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}
+                    className="absolute inset-y-0 right-0 flex cursor-pointer items-center px-3 text-[#52615B]/75 transition hover:text-[#1B5140]"
                   >
                     {showPassword ? <IconEyeOff className="h-4 w-4" /> : <IconEye className="h-4 w-4" />}
                   </button>
@@ -243,7 +263,7 @@ export default function RegisterTamuPage() {
               </FormField>
 
               <FormField
-                label="Konfirmasi Password"
+                label="Konfirmasi Kata Sandi"
                 htmlFor="confirm_password"
                 required
                 error={getFieldError(fieldErrors, 'confirm_password')}
@@ -251,7 +271,7 @@ export default function RegisterTamuPage() {
                 <input
                   id="confirm_password"
                   type={showPassword ? 'text' : 'password'}
-                  placeholder="Ulangi password"
+                  placeholder="Ulangi kata sandi"
                   value={form.confirm_password}
                   onChange={(e) => setField('confirm_password', e.target.value)}
                   className={inputClassName(Boolean(getFieldError(fieldErrors, 'confirm_password')))}
@@ -262,24 +282,24 @@ export default function RegisterTamuPage() {
             <button
               type="submit"
               disabled={isSubmitting || isAuthLoading}
-              className="mt-2 flex w-full items-center justify-center rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
+              className="btn-4space-primary mt-2 flex w-full rounded-lg px-4 py-2.5 text-sm"
             >
-              {isSubmitting ? 'Mendaftarkan Akun...' : 'Buat Akun Tamu'}
+              {isSubmitting ? 'Menyimpan akun...' : 'Daftar Sekarang'}
             </button>
           </form>
 
-          <div className="mt-6 flex flex-col gap-2 border-t border-slate-100 pt-5 text-center text-sm">
-            <p className="text-xs text-slate-500">
+          <div className="mt-6 flex flex-col items-center gap-2 border-t border-[#C4A46A]/20 pt-5 text-center text-sm">
+            <p className="text-xs text-[#52615B]">
               Sudah memiliki akun?{' '}
-              <Link href="/login" className="font-semibold text-emerald-700 hover:underline">
+              <Link href="/login" className="font-semibold text-[#1B5140] underline-offset-4 hover:underline">
                 Masuk di sini
               </Link>
             </p>
             <Link
               href="/"
-              className="text-xs font-medium text-slate-600 hover:text-slate-900"
+              className="text-xs font-medium text-[#52615B] underline-offset-4 transition hover:text-[#1B5140] hover:underline"
             >
-              &larr; Kembali ke Informasi Hotel (Mode Guest)
+              Kembali ke Beranda
             </Link>
           </div>
         </div>

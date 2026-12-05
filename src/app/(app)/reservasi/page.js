@@ -73,7 +73,7 @@ export default function ReservasiListPage() {
       render: (row) => (
         <Link
           href={`/reservasi/${row.id}`}
-          className="font-mono text-xs font-semibold uppercase text-indigo-700 hover:underline"
+          className="font-mono text-xs font-semibold uppercase text-[#1B5140] hover:text-[#133B2E] hover:underline"
         >
           {row.reservation_code}
         </Link>
@@ -86,11 +86,11 @@ export default function ReservasiListPage() {
         <div>
           <Link
             href={`/tamu/${row.guest_id}`}
-            className="font-medium text-slate-800 hover:text-emerald-700"
+            className="font-medium text-[#1C2622] hover:text-[#1B5140]"
           >
             {row.guest_name}
           </Link>
-          <p className="text-xs text-slate-500">{row.guest_count} tamu</p>
+          <p className="text-xs text-[#52615B]">{row.guest_count} tamu</p>
         </div>
       ),
     },
@@ -102,7 +102,7 @@ export default function ReservasiListPage() {
           {(row.room_numbers || []).map((num) => (
             <span
               key={num}
-              className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-xs font-medium text-slate-700"
+              className="rounded-md bg-[#E9E3D3]/80 px-2 py-0.5 font-mono text-xs font-medium text-[#1C2622]"
             >
               {num}
             </span>
@@ -115,8 +115,8 @@ export default function ReservasiListPage() {
       label: 'Jadwal Menginap',
       render: (row) => (
         <div className="whitespace-nowrap">
-          <p className="text-slate-700">{formatDateRangeID(row.check_in_date, row.check_out_date)}</p>
-          <p className="text-xs text-slate-500">{row.nights} malam</p>
+          <p className="text-[#1C2622]">{formatDateRangeID(row.check_in_date, row.check_out_date)}</p>
+          <p className="text-xs text-[#52615B]">{row.nights} malam</p>
         </div>
       ),
     },
@@ -125,7 +125,7 @@ export default function ReservasiListPage() {
       label: 'Total Biaya',
       align: 'right',
       render: (row) => (
-        <CurrencyText amount={row.total_amount} className="font-semibold text-slate-800" />
+        <CurrencyText amount={row.total_amount} className="font-semibold text-[#1C2622]" />
       ),
     },
     {
@@ -137,8 +137,8 @@ export default function ReservasiListPage() {
           amount={row.remaining_balance}
           className={
             Number(row.remaining_balance) > 0
-              ? 'font-semibold text-rose-600'
-              : 'font-medium text-emerald-700'
+              ? 'font-semibold text-rose-700'
+              : 'font-medium text-[#1B5140]'
           }
         />
       ),
@@ -158,12 +158,12 @@ export default function ReservasiListPage() {
             <StatusBadge type="booking_validation" value="menunggu" />
           )}
           {row.checkin_request_status === 'menunggu_validasi' && (
-            <span className="inline-flex items-center rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-800 ring-1 ring-inset ring-amber-600/20">
+            <span className="inline-flex items-center rounded-full bg-[#DFC896]/35 px-2 py-0.5 text-[11px] font-medium text-[#6D5526] ring-1 ring-inset ring-[#C4A46A]/45">
               Konfirmasi Check-in
             </span>
           )}
           {row.checkout_request_status === 'menunggu_validasi' && (
-            <span className="inline-flex items-center rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] font-medium text-indigo-800 ring-1 ring-inset ring-indigo-600/20">
+            <span className="inline-flex items-center rounded-full bg-sky-900/10 px-2 py-0.5 text-[11px] font-medium text-sky-900 ring-1 ring-inset ring-sky-800/20">
               Konfirmasi Check-out
             </span>
           )}
@@ -178,14 +178,14 @@ export default function ReservasiListPage() {
         <div className="flex items-center justify-end gap-2">
           <Link
             href={`/reservasi/${row.id}`}
-            className="rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1.5 text-xs font-medium text-indigo-700 transition hover:bg-indigo-100"
+            className="btn-4space-soft rounded-lg px-3 py-1.5 text-xs"
           >
             Detail
           </Link>
           {row.status === 'dipesan' && (
             <Link
               href={`/reservasi/${row.id}/edit`}
-              className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
+              className="btn-4space-secondary rounded-lg px-3 py-1.5 text-xs"
             >
               Ubah
             </Link>
@@ -198,28 +198,28 @@ export default function ReservasiListPage() {
   return (
     <div>
       <PageHeader
-        title="Daftar Reservasi"
-        subtitle="Kelola pemesanan multi-kamar, proses check-in/check-out, dan pantau sisa tagihan."
+        title="Reservasi"
+        subtitle="Pantau seluruh pemesanan kamar, status kedatangan tamu, dan rincian pembayaran."
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <Link
               href="/ketersediaan"
-              className="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+              className="btn-4space-secondary rounded-lg px-4 py-2 text-sm"
             >
               Cek Ketersediaan
             </Link>
             <Link
               href="/reservasi/baru"
-              className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-emerald-700"
+              className="btn-4space-primary rounded-lg px-4 py-2 text-sm"
             >
-              + Buat Reservasi Baru
+              Buat Reservasi
             </Link>
           </div>
         }
       />
 
       {/* Filter Bar */}
-      <div className="mb-5 space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
+      <div className="surface-4space mb-5 space-y-3 p-4">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <TextInput
             name="search"
@@ -229,7 +229,7 @@ export default function ReservasiListPage() {
               setSearch(e.target.value);
               setPage(1);
             }}
-            placeholder="Cari kode booking atau nama tamu..."
+            placeholder="Cari kode reservasi atau nama tamu..."
             className="lg:col-span-2"
           />
 
@@ -258,23 +258,23 @@ export default function ReservasiListPage() {
           >
             <option value="">Semua Status Bayar</option>
             <option value="belum_bayar">Belum Bayar</option>
-            <option value="dp">DP / Sebagian</option>
+            <option value="dp">Uang Muka (DP)</option>
             <option value="lunas">Lunas</option>
           </SelectInput>
 
           <button
             type="button"
             onClick={handleResetFilters}
-            className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-100"
+            className="btn-4space-secondary px-3 py-2 text-xs"
           >
-            Reset Filter
+            Atur Ulang
           </button>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 border-t border-slate-100 pt-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 border-t border-[#C4A46A]/20 pt-3 sm:grid-cols-2 lg:grid-cols-4">
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-500">
-              Validasi Booking
+            <label className="mb-1 block text-xs font-medium text-[#52615B]">
+              Konfirmasi Pesanan
             </label>
             <SelectInput
               name="booking_validation_filter"
@@ -284,15 +284,15 @@ export default function ReservasiListPage() {
                 setPage(1);
               }}
             >
-              <option value="">Semua Validasi</option>
-              <option value="menunggu">Menunggu Validasi</option>
+              <option value="">Semua Status Konfirmasi</option>
+              <option value="menunggu">Menunggu Konfirmasi</option>
               <option value="disetujui">Disetujui</option>
               <option value="ditolak">Ditolak</option>
             </SelectInput>
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-500">
-              Check-in Dari Tanggal
+            <label className="mb-1 block text-xs font-medium text-[#52615B]">
+              Check-in Mulai
             </label>
             <TextInput
               name="date_from"
@@ -305,8 +305,8 @@ export default function ReservasiListPage() {
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-500">
-              Check-in Sampai Tanggal
+            <label className="mb-1 block text-xs font-medium text-[#52615B]">
+              Check-in Hingga
             </label>
             <TextInput
               name="date_to"
@@ -322,10 +322,11 @@ export default function ReservasiListPage() {
       </div>
 
       <DataTable
+        tableLabel="Daftar seluruh reservasi"
         columns={columns}
         data={reservations}
         isLoading={isLoading}
-        emptyMessage="Tidak ada data reservasi yang cocok dengan filter."
+        emptyMessage="Belum ada reservasi yang sesuai dengan kriteria pencarian Anda."
         pagination={pagination}
         onPageChange={(nextPage) => setPage(nextPage)}
       />

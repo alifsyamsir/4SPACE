@@ -7,135 +7,135 @@ const STATUS_CONFIG = {
   room: {
     tersedia: {
       label: 'Tersedia',
-      classes: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
+      classes: 'bg-[#1B5140]/10 text-[#1B5140] ring-[#1B5140]/20',
     },
     terisi: {
       label: 'Terisi',
-      classes: 'bg-blue-50 text-blue-700 ring-blue-600/20',
+      classes: 'bg-sky-900/8 text-sky-900 ring-sky-800/20',
     },
     perawatan: {
       label: 'Perawatan',
-      classes: 'bg-amber-50 text-amber-700 ring-amber-600/20',
+      classes: 'bg-[#C4A46A]/18 text-[#7C5A21] ring-[#C4A46A]/35',
     },
   },
   // Status Reservasi (reservations.status)
   reservation: {
     dipesan: {
       label: 'Dipesan',
-      classes: 'bg-indigo-50 text-indigo-700 ring-indigo-600/20',
+      classes: 'bg-[#DFC896]/35 text-[#6E4F1E] ring-[#C4A46A]/40',
     },
     check_in: {
       label: 'Check-in',
-      classes: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
+      classes: 'bg-[#1B5140]/10 text-[#1B5140] ring-[#1B5140]/20',
     },
     selesai: {
       label: 'Selesai',
-      classes: 'bg-slate-100 text-slate-700 ring-slate-500/20',
+      classes: 'bg-[#E5DEC9]/65 text-[#495550] ring-[#C4A46A]/30',
     },
     dibatalkan: {
       label: 'Dibatalkan',
-      classes: 'bg-rose-50 text-rose-700 ring-rose-600/20',
+      classes: 'bg-rose-50 text-rose-800 ring-rose-600/20',
     },
   },
   // Status Pembayaran (reservation_payment_summaries.payment_status)
   payment: {
     belum_bayar: {
       label: 'Belum Bayar',
-      classes: 'bg-rose-50 text-rose-700 ring-rose-600/20',
+      classes: 'bg-rose-50 text-rose-800 ring-rose-600/20',
     },
     dp: {
-      label: 'DP / Sebagian',
-      classes: 'bg-amber-50 text-amber-700 ring-amber-600/20',
+      label: 'Uang Muka (DP)',
+      classes: 'bg-[#C4A46A]/18 text-[#7C5A21] ring-[#C4A46A]/35',
     },
     lunas: {
       label: 'Lunas',
-      classes: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
+      classes: 'bg-[#1B5140]/10 text-[#1B5140] ring-[#1B5140]/20',
     },
   },
   // Tipe Transaksi Pembayaran (payments.transaction_type)
   transaction: {
     pembayaran: {
       label: 'Pembayaran',
-      classes: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
+      classes: 'bg-[#1B5140]/10 text-[#1B5140] ring-[#1B5140]/20',
     },
     refund: {
       label: 'Refund',
-      classes: 'bg-rose-50 text-rose-700 ring-rose-600/20',
+      classes: 'bg-rose-50 text-rose-800 ring-rose-600/20',
     },
   },
   // Peran Pengguna (users.role)
   role: {
     admin: {
       label: 'Admin',
-      classes: 'bg-indigo-50 text-indigo-700 ring-indigo-600/20',
+      classes: 'bg-[#1B5140]/12 text-[#1B5140] ring-[#1B5140]/25',
     },
     resepsionis: {
       label: 'Resepsionis',
-      classes: 'bg-slate-100 text-slate-700 ring-slate-500/20',
+      classes: 'bg-[#E5DEC9]/75 text-[#495550] ring-[#C4A46A]/35',
     },
     tamu: {
       label: 'Tamu',
-      classes: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
+      classes: 'bg-[#DFC896]/35 text-[#6E4F1E] ring-[#C4A46A]/40',
     },
   },
   // Validasi Booking (reservations.booking_validation_status)
   booking_validation: {
     menunggu: {
-      label: 'Menunggu Validasi',
-      classes: 'bg-amber-50 text-amber-700 ring-amber-600/20',
+      label: 'Menunggu Konfirmasi',
+      classes: 'bg-[#C4A46A]/18 text-[#7C5A21] ring-[#C4A46A]/35',
     },
     disetujui: {
-      label: 'Booking Disetujui',
-      classes: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
+      label: 'Disetujui',
+      classes: 'bg-[#1B5140]/10 text-[#1B5140] ring-[#1B5140]/20',
     },
     ditolak: {
-      label: 'Booking Ditolak',
-      classes: 'bg-rose-50 text-rose-700 ring-rose-600/20',
+      label: 'Ditolak',
+      classes: 'bg-rose-50 text-rose-800 ring-rose-600/20',
     },
   },
   // Validasi Pembayaran (payments.validation_status)
   payment_validation: {
     menunggu: {
-      label: 'Menunggu Validasi',
-      classes: 'bg-amber-50 text-amber-700 ring-amber-600/20',
+      label: 'Menunggu Verifikasi',
+      classes: 'bg-[#C4A46A]/18 text-[#7C5A21] ring-[#C4A46A]/35',
     },
     tervalidasi: {
-      label: 'Tervalidasi',
-      classes: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
+      label: 'Terverifikasi',
+      classes: 'bg-[#1B5140]/10 text-[#1B5140] ring-[#1B5140]/20',
     },
     ditolak: {
       label: 'Ditolak',
-      classes: 'bg-rose-50 text-rose-700 ring-rose-600/20',
+      classes: 'bg-rose-50 text-rose-800 ring-rose-600/20',
     },
   },
   // Konfirmasi Check-in / Check-out Tamu
   request_validation: {
     belum_konfirmasi: {
-      label: 'Belum Konfirmasi',
-      classes: 'bg-slate-100 text-slate-600 ring-slate-500/20',
+      label: 'Belum Diajukan',
+      classes: 'bg-[#E5DEC9]/65 text-[#495550] ring-[#C4A46A]/30',
     },
     menunggu_validasi: {
-      label: 'Menunggu Validasi',
-      classes: 'bg-amber-50 text-amber-700 ring-amber-600/20',
+      label: 'Menunggu Konfirmasi',
+      classes: 'bg-[#C4A46A]/18 text-[#7C5A21] ring-[#C4A46A]/35',
     },
     disetujui: {
-      label: 'Divalidasi',
-      classes: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
+      label: 'Disetujui',
+      classes: 'bg-[#1B5140]/10 text-[#1B5140] ring-[#1B5140]/20',
     },
     ditolak: {
       label: 'Ditolak',
-      classes: 'bg-rose-50 text-rose-700 ring-rose-600/20',
+      classes: 'bg-rose-50 text-rose-800 ring-rose-600/20',
     },
   },
   // Status Aktif Pengguna (users.is_active)
   active: {
     true: {
       label: 'Aktif',
-      classes: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
+      classes: 'bg-[#1B5140]/10 text-[#1B5140] ring-[#1B5140]/20',
     },
     false: {
       label: 'Nonaktif',
-      classes: 'bg-slate-100 text-slate-600 ring-slate-500/20',
+      classes: 'bg-[#E5DEC9]/65 text-[#495550] ring-[#C4A46A]/30',
     },
   },
 };
@@ -146,7 +146,7 @@ export default function StatusBadge({ type, value, className = '' }) {
 
   const label = entry?.label ?? (value ?? '-');
   const styleClasses =
-    entry?.classes ?? 'bg-slate-100 text-slate-600 ring-slate-500/20';
+    entry?.classes ?? 'bg-[#E5DEC9]/65 text-[#495550] ring-[#C4A46A]/30';
 
   return (
     <span

@@ -1,6 +1,7 @@
 import { query, withTransaction } from '../db.js';
 import { ApiError } from '../http.js';
 import { Where, buildSet } from '../sql.js';
+import { todayString } from '../dates.js';
 import { FieldErrors, readString, readInteger, readEnum, queryEnum, queryId } from '../validators.js';
 
 const ROOM_STATUSES = ['tersedia', 'terisi', 'perawatan'];
@@ -84,6 +85,27 @@ export async function updateRoom(id, body) {
                 409,
                 'Status kamar yang sedang terisi tidak dapat diubah manual. Lakukan check-out terlebih dahulu.'
             );
+        }
+        if (f.status === 'perawatan') {
+            const upcoming = await client.query(
+                `SELECT r.reservation_code
+                 FROM reservation_details rd
+                 JOIN reservations r ON r.id = rd.reservation_id
+                 WHERE rd.room_id = $1
+                   AND r.status IN ('dipesan', 'check_in')
+                   AND r.check_out_date > $2::date
+                 ORDER BY r.check_in_date
+                 LIMIT 3`,
+                [id, todayString()]
+            );
+            if (upcoming.rows.length > 0) {
+                throw new ApiError(
+                    409,
+                    `Kamar tidak dapat diubah ke perawatan karena masih memiliki reservasi aktif/mendatang (${upcoming.rows
+                        .map((row) => row.reservation_code)
+                        .join(', ')}).`
+                );
+            }
         }
         if (f.room_type_id !== undefined) await assertRoomTypeExists(client, f.room_type_id);
 

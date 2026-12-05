@@ -90,6 +90,9 @@ export async function createPayment(user, body) {
     const method = readEnum(errs, body, 'payment_method', 'Metode pembayaran', PAYMENT_METHODS, { required: true });
     const paymentDate = readDate(errs, body, 'payment_date', 'Tanggal bayar');
     const notes = readString(errs, body, 'notes', 'Catatan');
+    if (paymentDate && paymentDate > todayString()) {
+        errs.add('payment_date', 'Tanggal bayar tidak boleh melebihi hari ini.');
+    }
     errs.throwIfAny();
 
     const isTamu = user.role === 'tamu';
@@ -217,35 +220,41 @@ export async function validatePayment(paymentId, user, body) {
         const payment = payRes.rows[0];
         if (!payment) throw new ApiError(404, 'Transaksi pembayaran tidak ditemukan.');
 
-        if (payment.transaction_type !== 'pembayaran') {
-            throw new ApiError(409, 'Hanya transaksi pembayaran masuk yang dapat divalidasi.');
-        }
+        const isRefund = payment.transaction_type === 'refund';
         if (payment.validation_status !== 'menunggu') {
             throw new ApiError(
                 409,
-                `Pembayaran ini sudah berstatus '${payment.validation_status}'.`
+                `Transaksi ini sudah berstatus '${payment.validation_status}'.`
+            );
+        }
+        if (isRefund && action === 'reject') {
+            throw new ApiError(
+                409,
+                'Refund tidak dapat ditolak. Konfirmasi refund setelah dana dikembalikan kepada tamu.'
             );
         }
 
         if (action === 'approve') {
-            if (!['dipesan', 'check_in'].includes(payment.reservation_status)) {
-                throw new ApiError(
-                    409,
-                    `Pembayaran tidak dapat disetujui karena reservasi berstatus '${payment.reservation_status}'.`
-                );
-            }
+            if (!isRefund) {
+                if (!['dipesan', 'check_in'].includes(payment.reservation_status)) {
+                    throw new ApiError(
+                        409,
+                        `Pembayaran tidak dapat disetujui karena reservasi berstatus '${payment.reservation_status}'.`
+                    );
+                }
 
-            const summaryRes = await client.query(
-                `SELECT remaining_balance, payment_status
-                 FROM reservation_payment_summaries WHERE reservation_id = $1`,
-                [payment.reservation_id]
-            );
-            const summary = summaryRes.rows[0];
-            if (summary.payment_status === 'lunas' || payment.amount > summary.remaining_balance) {
-                throw new ApiError(
-                    409,
-                    `Nominal pembayaran (${formatRupiah(payment.amount)}) melebihi sisa tagihan (${formatRupiah(summary.remaining_balance)}).`
+                const summaryRes = await client.query(
+                    `SELECT remaining_balance, payment_status
+                     FROM reservation_payment_summaries WHERE reservation_id = $1`,
+                    [payment.reservation_id]
                 );
+                const summary = summaryRes.rows[0];
+                if (summary.payment_status === 'lunas' || payment.amount > summary.remaining_balance) {
+                    throw new ApiError(
+                        409,
+                        `Nominal pembayaran (${formatRupiah(payment.amount)}) melebihi sisa tagihan (${formatRupiah(summary.remaining_balance)}).`
+                    );
+                }
             }
 
             await client.query(

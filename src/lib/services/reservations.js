@@ -302,14 +302,25 @@ async function generateReservationCode(client) {
     return `${prefix}${String(rows[0].last_seq + 1).padStart(3, '0')}`;
 }
 
-async function insertRefund(client, { reservationId, userId, amount, method, notes }) {
+async function insertRefund(client, { reservationId, userId, amount, method, notes, pending = false }) {
+    // Refund dari tamu berstatus 'menunggu' sampai dikonfirmasi resepsionis/admin.
     const { rows } = await client.query(
         `INSERT INTO payments
             (reservation_id, recorded_by, transaction_type, validation_status,
              validated_by, validated_at, payment_date, amount, payment_method, notes)
-         VALUES ($1, $2, 'refund', 'tervalidasi', $2, NOW(), $3::date, $4, $5, $6)
+         VALUES ($1, $2, 'refund', $7, $8, $9, $3::date, $4, $5, $6)
          RETURNING id, transaction_type, validation_status, payment_date, amount, payment_method, notes`,
-        [reservationId, userId, todayString(), amount, method, notes]
+        [
+            reservationId,
+            userId,
+            todayString(),
+            amount,
+            method,
+            notes,
+            pending ? 'menunggu' : 'tervalidasi',
+            pending ? null : userId,
+            pending ? null : new Date().toISOString(),
+        ]
     );
     return rows[0];
 }
@@ -519,6 +530,14 @@ export async function updateReservation(id, user, body) {
             throw new ApiError(409, 'Reservasi yang sudah ditolak tidak dapat diubah.');
         }
 
+        // Tamu tidak boleh mengubah booking yang sudah disetujui (akan melewati validasi resepsionis).
+        if (user.role === 'tamu' && current.booking_validation_status !== 'menunggu') {
+            throw new ApiError(
+                409,
+                'Pesanan yang sudah disetujui tidak dapat diubah sendiri. Hubungi resepsionis atau batalkan pesanan.'
+            );
+        }
+
         // BR-18
         if (current.status !== 'dipesan') {
             throw new ApiError(
@@ -560,6 +579,13 @@ export async function updateReservation(id, user, body) {
         let createdRefund = null;
         if (totalAmount < summary.net_paid) {
             const excess = summary.net_paid - totalAmount;
+            // Refund akibat perubahan reservasi hanya boleh diproses oleh resepsionis/admin.
+            if (user.role === 'tamu') {
+                throw new ApiError(
+                    409,
+                    'Perubahan ini menyebabkan kelebihan bayar dan harus diproses oleh resepsionis. Silakan hubungi resepsionis.'
+                );
+            }
             if (!refundMethod) {
                 throw new ApiError(
                     422,
@@ -778,6 +804,13 @@ export async function checkIn(id, body = {}) {
             return;
         }
 
+        if (current.check_in_date > todayString()) {
+            throw new ApiError(
+                409,
+                `Check-in belum dapat dilakukan karena tanggal check-in reservasi ini adalah ${current.check_in_date}.`
+            );
+        }
+
         // BR-19
         const summary = await getSummary(client, id);
         if (summary.payment_status === 'belum_bayar') {
@@ -895,6 +928,7 @@ export async function cancelReservation(id, user, body) {
                 amount: summary.net_paid,
                 method: refundMethod,
                 notes: `Refund otomatis pembatalan reservasi ${current.reservation_code}`,
+                pending: user.role === 'tamu',
             });
         }
 
@@ -902,7 +936,7 @@ export async function cancelReservation(id, user, body) {
             `UPDATE payments
              SET validation_status = 'ditolak',
                  validation_note = COALESCE(validation_note, 'Otomatis dibatalkan karena reservasi dibatalkan.')
-             WHERE reservation_id = $1 AND validation_status = 'menunggu'`,
+             WHERE reservation_id = $1 AND transaction_type = 'pembayaran' AND validation_status = 'menunggu'`,
             [id]
         );
 

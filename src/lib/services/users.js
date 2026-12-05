@@ -75,6 +75,30 @@ export async function updateUser(id, body, currentUser) {
         });
     }
 
+    const target = await query('SELECT role, is_active FROM users WHERE id = $1', [id]);
+    if (!target.rows[0]) throw new ApiError(404, 'Pengguna tidak ditemukan.');
+
+    if (id === currentUser.id && role !== undefined && role !== target.rows[0].role) {
+        throw new ApiError(422, 'Data yang dikirim tidak valid.', {
+            role: 'Anda tidak dapat mengubah peran akun Anda sendiri.',
+        });
+    }
+
+    // Pastikan selalu ada minimal satu admin aktif.
+    const losesAdmin =
+        target.rows[0].role === 'admin' &&
+        target.rows[0].is_active &&
+        ((role !== undefined && role !== 'admin') || isActive === false);
+    if (losesAdmin) {
+        const others = await query(
+            "SELECT COUNT(*) AS total FROM users WHERE role = 'admin' AND is_active = TRUE AND id <> $1",
+            [id]
+        );
+        if (Number(others.rows[0].total) === 0) {
+            throw new ApiError(409, 'Tidak dapat dilakukan karena ini adalah satu-satunya admin aktif.');
+        }
+    }
+
     const passwordHash = password ? await bcrypt.hash(password, 10) : undefined;
     const { sets, values } = buildSet({
         full_name: fullName,

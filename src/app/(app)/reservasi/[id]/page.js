@@ -399,7 +399,7 @@ export default function ReservationDetailPage() {
       label: 'Aksi',
       align: 'right',
       render: (row) => {
-        if (row.transaction_type !== 'pembayaran' || row.validation_status !== 'menunggu') {
+        if (row.validation_status !== 'menunggu') {
           return <span className="text-xs text-[#52615B]/60">-</span>;
         }
         return (
@@ -410,16 +410,18 @@ export default function ReservationDetailPage() {
               onClick={() => handleValidatePayment(row.id, 'approve')}
               className="btn-4space-primary rounded-lg px-3 py-1.5 text-xs"
             >
-              Verifikasi
+              {row.transaction_type === 'refund' ? 'Konfirmasi Refund' : 'Verifikasi'}
             </button>
-            <button
-              type="button"
-              disabled={isProcessing}
-              onClick={() => handleValidatePayment(row.id, 'reject')}
-              className="btn-4space-danger-outline rounded-lg px-3 py-1.5 text-xs font-semibold"
-            >
-              Tolak
-            </button>
+            {row.transaction_type === 'pembayaran' && (
+              <button
+                type="button"
+                disabled={isProcessing}
+                onClick={() => handleValidatePayment(row.id, 'reject')}
+                className="btn-4space-danger-outline rounded-lg px-3 py-1.5 text-xs font-semibold"
+              >
+                Tolak
+              </button>
+            )}
           </div>
         );
       },

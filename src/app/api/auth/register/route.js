@@ -40,13 +40,28 @@ export const POST = route(async (request) => {
         }
 
         const existingGuest = await client.query(
-            'SELECT id, user_id FROM guests WHERE identity_number = $1 FOR UPDATE',
+            'SELECT id, user_id, phone FROM guests WHERE identity_number = $1 FOR UPDATE',
             [identityNumber]
         );
         if (existingGuest.rows[0] && existingGuest.rows[0].user_id) {
             throw new ApiError(409, 'Nomor identitas sudah terdaftar pada akun lain.', {
                 identity_number: 'Nomor identitas sudah terdaftar pada akun lain.',
             });
+        }
+
+        // Profil lama hanya boleh ditautkan jika nomor telepon cocok dengan data yang tercatat di hotel.
+        if (existingGuest.rows[0]) {
+            const digits = (value) => String(value ?? '').replace(/\D/g, '');
+            if (digits(existingGuest.rows[0].phone) !== digits(phone)) {
+                throw new ApiError(
+                    409,
+                    'Nomor identitas sudah terdaftar di hotel. Gunakan nomor telepon yang sama dengan data tamu, atau hubungi resepsionis.',
+                    {
+                        identity_number:
+                            'Nomor identitas sudah terdaftar di hotel. Gunakan nomor telepon yang sama dengan data tamu, atau hubungi resepsionis.',
+                    }
+                );
+            }
         }
 
         const insertedUser = await client.query(
@@ -63,14 +78,12 @@ export const POST = route(async (request) => {
             const updatedGuest = await client.query(
                 `UPDATE guests
                  SET user_id = $1,
-                     full_name = $2,
-                     phone = $3,
-                     email = COALESCE($4, email),
-                     address = COALESCE($5, address),
+                     email = COALESCE(email, $2),
+                     address = COALESCE(address, $3),
                      updated_at = NOW()
-                 WHERE id = $6
+                 WHERE id = $4
                  RETURNING id`,
-                [newUser.id, fullName, phone, email ?? null, address ?? null, existingGuest.rows[0].id]
+                [newUser.id, email ?? null, address ?? null, existingGuest.rows[0].id]
             );
             guestId = updatedGuest.rows[0].id;
         } else {

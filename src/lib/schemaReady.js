@@ -27,21 +27,11 @@ async function runSchemaMigration(pool) {
             ALTER TABLE guests ADD COLUMN IF NOT EXISTS user_id BIGINT NULL;
         `);
         await client.query(`
-            DO $$
-            BEGIN
-                IF NOT EXISTS (
-                    SELECT 1 FROM pg_constraint WHERE conname = 'fk_guests_user'
-                ) THEN
-                    ALTER TABLE guests
-                        ADD CONSTRAINT fk_guests_user FOREIGN KEY (user_id)
-                        REFERENCES users (id) ON DELETE SET NULL ON UPDATE RESTRICT;
-                END IF;
-                IF NOT EXISTS (
-                    SELECT 1 FROM pg_constraint WHERE conname = 'uq_guests_user_id'
-                ) THEN
-                    ALTER TABLE guests ADD CONSTRAINT uq_guests_user_id UNIQUE (user_id);
-                END IF;
-            END $$;
+            ALTER TABLE guests DROP CONSTRAINT IF EXISTS fk_guests_user;
+            ALTER TABLE guests ADD CONSTRAINT fk_guests_user FOREIGN KEY (user_id)
+                REFERENCES users (id) ON DELETE SET NULL ON UPDATE RESTRICT;
+            ALTER TABLE guests DROP CONSTRAINT IF EXISTS uq_guests_user_id;
+            ALTER TABLE guests ADD CONSTRAINT uq_guests_user_id UNIQUE (user_id);
         `);
 
         // 3. Kolom validasi booking & konfirmasi check-in/check-out di reservations
@@ -57,37 +47,18 @@ async function runSchemaMigration(pool) {
                 ADD COLUMN IF NOT EXISTS checkout_requested_at TIMESTAMPTZ NULL;
         `);
         await client.query(`
-            DO $$
-            BEGIN
-                IF NOT EXISTS (
-                    SELECT 1 FROM pg_constraint WHERE conname = 'fk_reservations_booking_validated_by'
-                ) THEN
-                    ALTER TABLE reservations
-                        ADD CONSTRAINT fk_reservations_booking_validated_by FOREIGN KEY (booking_validated_by)
-                        REFERENCES users (id) ON DELETE RESTRICT ON UPDATE RESTRICT;
-                END IF;
-                IF NOT EXISTS (
-                    SELECT 1 FROM pg_constraint WHERE conname = 'ck_reservations_booking_validation_status'
-                ) THEN
-                    ALTER TABLE reservations
-                        ADD CONSTRAINT ck_reservations_booking_validation_status
-                        CHECK (booking_validation_status IN ('menunggu', 'disetujui', 'ditolak'));
-                END IF;
-                IF NOT EXISTS (
-                    SELECT 1 FROM pg_constraint WHERE conname = 'ck_reservations_checkin_request_status'
-                ) THEN
-                    ALTER TABLE reservations
-                        ADD CONSTRAINT ck_reservations_checkin_request_status
-                        CHECK (checkin_request_status IN ('belum_konfirmasi', 'menunggu_validasi', 'disetujui', 'ditolak'));
-                END IF;
-                IF NOT EXISTS (
-                    SELECT 1 FROM pg_constraint WHERE conname = 'ck_reservations_checkout_request_status'
-                ) THEN
-                    ALTER TABLE reservations
-                        ADD CONSTRAINT ck_reservations_checkout_request_status
-                        CHECK (checkout_request_status IN ('belum_konfirmasi', 'menunggu_validasi', 'disetujui', 'ditolak'));
-                END IF;
-            END $$;
+            ALTER TABLE reservations DROP CONSTRAINT IF EXISTS fk_reservations_booking_validated_by;
+            ALTER TABLE reservations ADD CONSTRAINT fk_reservations_booking_validated_by FOREIGN KEY (booking_validated_by)
+                REFERENCES users (id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+            ALTER TABLE reservations DROP CONSTRAINT IF EXISTS ck_reservations_booking_validation_status;
+            ALTER TABLE reservations ADD CONSTRAINT ck_reservations_booking_validation_status
+                CHECK (booking_validation_status IN ('menunggu', 'disetujui', 'ditolak'));
+            ALTER TABLE reservations DROP CONSTRAINT IF EXISTS ck_reservations_checkin_request_status;
+            ALTER TABLE reservations ADD CONSTRAINT ck_reservations_checkin_request_status
+                CHECK (checkin_request_status IN ('belum_konfirmasi', 'menunggu_validasi', 'disetujui', 'ditolak'));
+            ALTER TABLE reservations DROP CONSTRAINT IF EXISTS ck_reservations_checkout_request_status;
+            ALTER TABLE reservations ADD CONSTRAINT ck_reservations_checkout_request_status
+                CHECK (checkout_request_status IN ('belum_konfirmasi', 'menunggu_validasi', 'disetujui', 'ditolak'));
         `);
 
         // 4. Kolom validasi pembayaran di payments
@@ -99,23 +70,12 @@ async function runSchemaMigration(pool) {
                 ADD COLUMN IF NOT EXISTS validation_note TEXT NULL;
         `);
         await client.query(`
-            DO $$
-            BEGIN
-                IF NOT EXISTS (
-                    SELECT 1 FROM pg_constraint WHERE conname = 'fk_payments_validated_by'
-                ) THEN
-                    ALTER TABLE payments
-                        ADD CONSTRAINT fk_payments_validated_by FOREIGN KEY (validated_by)
-                        REFERENCES users (id) ON DELETE RESTRICT ON UPDATE RESTRICT;
-                END IF;
-                IF NOT EXISTS (
-                    SELECT 1 FROM pg_constraint WHERE conname = 'ck_payments_validation_status'
-                ) THEN
-                    ALTER TABLE payments
-                        ADD CONSTRAINT ck_payments_validation_status
-                        CHECK (validation_status IN ('menunggu', 'tervalidasi', 'ditolak'));
-                END IF;
-            END $$;
+            ALTER TABLE payments DROP CONSTRAINT IF EXISTS fk_payments_validated_by;
+            ALTER TABLE payments ADD CONSTRAINT fk_payments_validated_by FOREIGN KEY (validated_by)
+                REFERENCES users (id) ON DELETE RESTRICT ON UPDATE RESTRICT;
+            ALTER TABLE payments DROP CONSTRAINT IF EXISTS ck_payments_validation_status;
+            ALTER TABLE payments ADD CONSTRAINT ck_payments_validation_status
+                CHECK (validation_status IN ('menunggu', 'tervalidasi', 'ditolak'));
         `);
 
         // 5. Perbarui view reservation_payment_summaries agar hanya menghitung pembayaran tervalidasi

@@ -14,11 +14,6 @@ export const PAYMENT_METHOD_LABELS = {
   qris_edc: 'QRIS / EDC',
 };
 
-export const ROLE_LABELS = {
-  admin: 'Admin',
-  resepsionis: 'Resepsionis',
-  tamu: 'Tamu',
-};
 
 /**
  * Format nominal angka menjadi Rupiah Indonesia (contoh: Rp 1.250.000).
@@ -107,9 +102,3 @@ export function formatPaymentMethod(method) {
   return PAYMENT_METHOD_LABELS[method] || method || '-';
 }
 
-/**
- * Format enum role pengguna dari backend.
- */
-export function formatRole(role) {
-  return ROLE_LABELS[role] || role || '-';
-}

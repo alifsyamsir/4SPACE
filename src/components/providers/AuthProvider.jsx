@@ -3,7 +3,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import {
-  setAuthTokenProvider,
   setForbiddenHandler,
   setUnauthorizedHandler,
 } from '@/lib/api/client';
@@ -53,8 +52,6 @@ export function AuthProvider({ children }) {
 
   // Konfigurasi interceptor HTTP client terpusat untuk 401 & 403
   useEffect(() => {
-    setAuthTokenProvider(() => null);
-
     setUnauthorizedHandler((err) => {
       setUser(null);
       if (pathname !== '/login' && !authRedirectingRef.current) {

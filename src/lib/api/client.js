@@ -1,5 +1,5 @@
 /**
- * HTTP Client terpusat untuk 4SPACE dengan request/response interceptor dan normalisasi error backend.
+ * HTTP Client terpusat untuk 4SPACE dengan normalisasi error backend.
  */
 
 export class ApiClientError extends Error {
@@ -41,16 +41,8 @@ function buildQueryString(params) {
   return str ? `?${str}` : '';
 }
 
-let tokenProvider = () => null;
 let onUnauthorized = null;
 let onForbidden = null;
-
-const requestInterceptors = [];
-const responseInterceptors = [];
-
-export function setAuthTokenProvider(fn) {
-  tokenProvider = typeof fn === 'function' ? fn : () => null;
-}
 
 export function setUnauthorizedHandler(fn) {
   onUnauthorized = typeof fn === 'function' ? fn : null;
@@ -58,22 +50,6 @@ export function setUnauthorizedHandler(fn) {
 
 export function setForbiddenHandler(fn) {
   onForbidden = typeof fn === 'function' ? fn : null;
-}
-
-export function addRequestInterceptor(fn) {
-  requestInterceptors.push(fn);
-  return () => {
-    const idx = requestInterceptors.indexOf(fn);
-    if (idx >= 0) requestInterceptors.splice(idx, 1);
-  };
-}
-
-export function addResponseInterceptor(fn) {
-  responseInterceptors.push(fn);
-  return () => {
-    const idx = responseInterceptors.indexOf(fn);
-    if (idx >= 0) responseInterceptors.splice(idx, 1);
-  };
 }
 
 async function request(path, options = {}) {
@@ -97,13 +73,7 @@ async function request(path, options = {}) {
     headers['Content-Type'] = 'application/json';
   }
 
-  // Interceptor token autentikasi (mendukung Bearer token jika diset, selain HTTP-only cookie sesi)
-  const token = tokenProvider?.();
-  if (token && !headers.Authorization) {
-    headers.Authorization = `Bearer ${token}`;
-  }
-
-  let fetchConfig = {
+  const fetchConfig = {
     method,
     headers,
     credentials: 'same-origin',
@@ -112,10 +82,6 @@ async function request(path, options = {}) {
       ? { body: body instanceof FormData ? body : JSON.stringify(body) }
       : {}),
   };
-
-  for (const interceptor of requestInterceptors) {
-    fetchConfig = (await interceptor(fetchConfig, url)) || fetchConfig;
-  }
 
   let response;
   try {
@@ -136,10 +102,6 @@ async function request(path, options = {}) {
     } catch {
       payload = null;
     }
-  }
-
-  for (const interceptor of responseInterceptors) {
-    await interceptor(response, payload);
   }
 
   if (!response.ok || payload?.success === false) {
